@@ -8,13 +8,22 @@ when test/voice_coverage_test.dart finds some without a recording, it writes the
 build/voice_missing.txt (pass it with --extra) and missing number pieces to build/voice_pieces.txt
 (pass it with --pieces).
 
-It needs network access to swedencentral.api.cognitive.microsoft.com (with the Azure Speech key
-sent as the Ocp-Apim-Subscription-Key header, for example as a network secret of the cloud
-environment) and to swedencentral.tts.speech.microsoft.com. The key is never stored in the project.
-"""
-import argparse, glob, hashlib, html, os, re, subprocess, time, urllib.error, urllib.request
+It needs network access to <region>.api.cognitive.microsoft.com and <region>.tts.speech.microsoft.com.
+Give it your Azure Speech key in the AZURE_SPEECH_KEY environment variable (and the region in
+AZURE_SPEECH_REGION if it isn't swedencentral). On Windows, in PowerShell:
+    $env:AZURE_SPEECH_KEY = "your key";  python tool/make_voice.py
+Without the variable, the key must be added to the requests on the way (e.g. a network secret of a
+cloud environment). The key is never stored in the project. ffmpeg must be installed (winget install ffmpeg).
 
-REGION = 'swedencentral'
+Tone recordings (py-<syllable><tone>.mp3, e.g. py-bei1) say one syllable in one exact tone. They are
+recorded with the tone forced, because a character with two readings (背 bēi / bèi) is otherwise read
+in its most common one. They are made for every character in the pinyin chart and every tone-drill
+syllable in lib/data/course.dart.
+"""
+import argparse, glob, hashlib, html, os, re, shutil, subprocess, time, unicodedata, urllib.error, urllib.request
+
+REGION = os.environ.get('AZURE_SPEECH_REGION', 'swedencentral')
+KEY = os.environ.get('AZURE_SPEECH_KEY')
 VOICE = 'zh-CN-XiaoxiaoNeural'
 FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 OUT = 'assets/voice'
@@ -53,7 +62,8 @@ class Azure:
     def _token(self):
         if not self.token or time.time() - self.at > 480:
             req = urllib.request.Request(f'https://{REGION}.api.cognitive.microsoft.com/sts/v1.0/issueToken',
-                                         data=b'', method='POST')
+                                         data=b'', method='POST',
+                                         headers={'Ocp-Apim-Subscription-Key': KEY} if KEY else {})
             self.token, self.at = urllib.request.urlopen(req, timeout=30).read().decode(), time.time()
         return self.token
 
@@ -68,6 +78,8 @@ class Azure:
                                             'X-Microsoft-OutputFormat': FORMAT, 'User-Agent': 'hanzi-steps'})
                 return urllib.request.urlopen(req, timeout=60).read()
             except urllib.error.HTTPError as e:
+                if e.code == 400:
+                    raise RuntimeError(f'Azure refused the request (bad SSML?): {e.read()[:300]!r}')
                 if e.code == 401:
                     self.token = None
                 wait = int(e.headers.get('Retry-After') or 0) or min(60, 2 ** attempt)
@@ -97,6 +109,50 @@ def piece_ssml(text):
             f"<mstts:silence type='Tailing-exact' value='60ms'/>{html.escape(text)}</voice></speak>")
 
 
+def marks_to_letters(marked):
+    """mǎ -> ma, lǜ -> lv: the letters of a syllable, as the pinyin chart writes them."""
+    plain = unicodedata.normalize('NFD', marked.lower()).replace('u\u0308', 'v')
+    return ''.join(c for c in plain if not unicodedata.combining(c))
+
+
+def find_tone_clips():
+    """{(syllable, tone): character} for every pinyin-chart cell and tone-drill syllable."""
+    out = {}
+    chart = open('lib/data/pinyin_chart.dart', encoding='utf-8').read()
+    for syl, body in re.findall(r"^  '(\w+)': \[(.*)\],$", chart, re.M):
+        for tone, cell in enumerate(re.findall(r"\('(.)', '(?:[^'\\]|\\.)*'\)|null", body), 1):
+            if cell:
+                out[(syl, tone)] = cell
+    course = open('lib/data/course.dart', encoding='utf-8').read()
+    for marked, tone, char in re.findall(r"ToneSyllable\('([^']+)', (\d), hanzi: '(.)'", course):
+        out.setdefault((marks_to_letters(marked), int(tone)), char)
+    return out
+
+
+def tone_clip_name(syl, tone):
+    """Must match toneClip() in lib/logic/speech.dart."""
+    return f'py-{syl}{tone}'
+
+
+def tone_ssml(char, syl, tone):
+    """One syllable in one forced tone, a little slower than normal so the tone shape is clear.
+    Azure writes ü as v (nv 3) but üe as ue (lue 4); the chart writes lve / nve."""
+    ph = re.sub(r'^([ln])ve$', r'\1ue', syl)
+    return ("<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='zh-CN'>"
+            f"<voice name='{VOICE}'><prosody rate='-25%'>"
+            f"<phoneme alphabet='sapi' ph='{ph} {tone}'>{html.escape(char)}</phoneme>"
+            "</prosody></voice></speak>")
+
+
+def trim(path_in, path_out, tail_ms=150):
+    """Cuts the silence Azure adds before and after a short clip, keeping a short pause at the end."""
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'mp3', '-i', path_in, '-af',
+                    'silenceremove=start_periods=1:start_threshold=-50dB,'
+                    'areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,'
+                    f'apad=pad_dur={tail_ms / 1000}',
+                    '-b:a', '48k', '-ac', '1', '-ar', '24000', '-f', 'mp3', path_out], check=True)
+
+
 def listening_ssml(lines):
     parts = [f"<voice name='{VOICES[s]}'>{html.escape(t)}<break time='350ms'/></voice>" for s, t in lines]
     return "<speak version='1.0' xml:lang='zh-CN'>" + ''.join(parts) + '</speak>'
@@ -107,15 +163,30 @@ def main():
     ap.add_argument('--extra', help='a file with more text to record, one per line')
     ap.add_argument('--pieces', help='a file of number pieces (see splitIntoPieces in lib/logic/speech.dart)')
     ap.add_argument('--list', action='store_true', help='only show what would be recorded')
+    ap.add_argument('--redo-tones', action='store_true', help='record the tone recordings again')
     args = ap.parse_args()
     texts = find_texts(args.extra)
     os.makedirs(OUT, exist_ok=True)
     todo = [t for t in texts if not os.path.exists(f'{OUT}/{clip_name(t)}.mp3')]
-    print(f'{len(texts)} texts, {len(todo)} to record', flush=True)
+    tones = find_tone_clips()
+    tone_todo = [k for k in sorted(tones) if args.redo_tones or not os.path.exists(f'{OUT}/{tone_clip_name(*k)}.mp3')]
+    print(f'{len(texts)} texts, {len(todo)} to record; {len(tones)} tone recordings, {len(tone_todo)} to record',
+          flush=True)
     if args.list:
-        print('\n'.join(todo))
+        print('\n'.join(todo + [f'{tone_clip_name(*k)} ({tones[k]})' for k in tone_todo]))
         return
+    if (tone_todo or args.pieces) and not shutil.which('ffmpeg'):
+        raise SystemExit('ffmpeg is needed to trim short recordings. On Windows: winget install ffmpeg')
     azure = Azure()
+    # Tone recordings: one syllable in one forced tone, with the silence around it cut off.
+    for i, (syl, tone) in enumerate(tone_todo, 1):
+        path = f'{OUT}/{tone_clip_name(syl, tone)}.mp3'
+        open(path + '.tmp', 'wb').write(azure.record(ssml=tone_ssml(tones[(syl, tone)], syl, tone)))
+        trim(path + '.tmp', path + '.cut')
+        os.remove(path + '.tmp')
+        os.replace(path + '.cut', path)
+        if i % 100 == 0:
+            print(f'{i} of {len(tone_todo)} tone recordings', flush=True)
     # Listening clips are recorded whole, at natural speed, with a voice for each speaker.
     for cid, lines in find_listening():
         path = f'{OUT}/listen-{cid}.mp3'

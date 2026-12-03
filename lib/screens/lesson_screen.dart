@@ -57,7 +57,7 @@ class _LessonScreenState extends State<LessonScreen> {
   /// The Chinese that belongs to the current screen, if any.
   String? get _stepAudio => switch (_step) {
         TeachWordStep s => s.word.hanzi,
-        TeachToneStep s => s.example.hanzi,
+        TeachToneStep s => toneSyllableAudio(s.example),
         GrammarStep() || CultureStep() => null,
         ChoiceStep s => s.speak,
         // Don't give the sentence away before it's built.
@@ -506,7 +506,7 @@ class _TeachTone extends StatelessWidget {
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(step.example.marked, style: TextStyle(fontSize: 56, color: scheme.primary, fontWeight: FontWeight.w600)),
         const SizedBox(width: 8),
-        SpeakButton(step.example.hanzi!),
+        SpeakButton(toneSyllableAudio(step.example)!),
       ]),
       Text('${step.example.hanzi}  ·  ${step.example.meaning}', style: const TextStyle(fontSize: 22)),
       const SizedBox(height: 16),
@@ -534,7 +534,7 @@ class _ChoiceView extends StatelessWidget {
         const SizedBox(height: 24),
         Center(child: SpeakButton(step.speak!, size: 96, filled: true)),
         if (checked && step.speak != null)
-          Center(child: Text(step.speak!, style: const TextStyle(fontSize: 40))),
+          Center(child: Text(shownText(step.speak!), style: const TextStyle(fontSize: 40))),
       ],
       if (step.prompt != null) ...[
         const SizedBox(height: 24),
