@@ -6,6 +6,8 @@ import 'package:hanzi_steps/data/dialogues.dart';
 import 'package:hanzi_steps/data/idioms.dart';
 import 'package:hanzi_steps/data/pinyin_chart.dart';
 import 'package:hanzi_steps/data/survival.dart';
+import 'package:hanzi_steps/logic/exercises.dart';
+import 'package:hanzi_steps/logic/pinyin_input.dart';
 import 'package:hanzi_steps/logic/speech.dart';
 
 void main() {
@@ -40,5 +42,28 @@ void main() {
           if (t != null && !index.contains(clipName(t.$1))) t.$1,
     ];
     expect(missing, isEmpty, reason: 'run python3 tool/make_voice.py to record new text');
+  });
+
+  test('tone audio names a tone recording and still shows the plain character', () {
+    expect(toneClip('bei', 1), 'py-bei1');
+    expect(toneAudio('背', 'bei', 1), '背|bei1');
+    expect(shownText(toneAudio('背', 'bei', 1)), '背');
+    expect(shownText('我是学生'), '我是学生');
+    expect(toneSyllableAudio(const ToneSyllable('lǜ', 4, hanzi: '绿')), '绿|lv4');
+  });
+
+  test('every pinyin chart cell and tone-drill syllable has a tone recording', () {
+    final missing = <String>[
+      for (final MapEntry(key: syl, value: tones) in pinyinChart.entries)
+        for (final (i, t) in tones.indexed)
+          if (t != null && !index.contains(toneClip(syl, i + 1))) toneClip(syl, i + 1),
+      for (final level in levels)
+        for (final unit in unitsOf(level))
+          for (final lesson in unit.lessons)
+            for (final s in lesson.syllables)
+              if (s.hanzi != null && !index.contains(toneClip(pinyinLetters(s.marked), s.tone)))
+                toneClip(pinyinLetters(s.marked), s.tone),
+    ];
+    expect(missing, isEmpty, reason: 'run python3 tool/make_voice.py to record the tone recordings');
   });
 }

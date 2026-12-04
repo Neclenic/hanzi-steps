@@ -115,11 +115,17 @@ class _InitialCard extends StatelessWidget {
   }
 }
 
+/// Says [syllable] in every tone that has a character, from the tone recordings.
+void _sayAll(String syllable, List<(String, String)?> tones) {
+  final heard = [for (final c in tones) if (c != null) c.$1];
+  Speech.instance.sayTones(syllable, [for (final (i, c) in tones.indexed) if (c != null) i + 1], heard.join('，'));
+}
+
 /// A sheet with one syllable in all four tones. Tap a tone to hear it.
 Future<void> showSyllableTones(BuildContext context, String syllable) {
   final tones = pinyinChart[syllable]!;
   final heard = [for (final c in tones) if (c != null) c.$1];
-  if (heard.isNotEmpty) Speech.instance.say(heard.join('，'), slow: true);
+  if (heard.isNotEmpty) _sayAll(syllable, tones);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -136,7 +142,6 @@ class _ToneSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final heard = [for (final c in tones) if (c != null) c.$1];
     final tip = initialTips[initialOf(syllable)];
     return SafeArea(
       child: Padding(
@@ -149,7 +154,7 @@ class _ToneSheet extends StatelessWidget {
               valueListenable: Speech.instance.available,
               builder: (context, ok, _) => ok
                   ? FilledButton.tonalIcon(
-                      onPressed: () => Speech.instance.say(heard.join('，'), slow: true),
+                      onPressed: () => _sayAll(syllable, tones),
                       icon: const Icon(Icons.volume_up),
                       label: const Text('All four'),
                     )
@@ -195,7 +200,7 @@ class _ToneBox extends StatelessWidget {
       color: e == null ? scheme.surfaceContainerLow : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: e == null ? null : () => Speech.instance.say(e.$1, slow: true),
+        onTap: e == null ? null : () => Speech.instance.say(toneAudio(e.$1, syllable, tone), slow: true),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Column(children: [

@@ -3,6 +3,8 @@ import 'dart:math';
 import '../data/course.dart';
 import '../data/culture.dart';
 import '../data/grammar.dart';
+import 'pinyin_input.dart';
+import 'speech.dart';
 
 /// One screen inside a lesson.
 sealed class LessonStep {
@@ -143,6 +145,10 @@ SentenceStep _sentenceStep(Sentence s, Lesson lesson, Random rnd) {
 
 String _toneName(int n) => tones[n - 1].name;
 
+/// What to play for a tone-drill syllable: its tone recording, so 马 is always heard as mǎ.
+String? toneSyllableAudio(ToneSyllable s) =>
+    s.hanzi == null ? null : toneAudio(s.hanzi!, pinyinLetters(s.marked), s.tone);
+
 ChoiceStep _whichTone(ToneSyllable s, Random rnd) => ChoiceStep(
       instruction: 'Which tone is this?',
       prompt: s.marked,
@@ -150,7 +156,7 @@ ChoiceStep _whichTone(ToneSyllable s, Random rnd) => ChoiceStep(
       options: [for (final t in tones) ChoiceOption(t.name, sub: t.mark, tone: t.number)],
       correct: s.tone - 1,
       tone: s.tone,
-      speak: s.hanzi,
+      speak: toneSyllableAudio(s),
       explain: '${s.marked} has the ${_toneName(s.tone).toLowerCase()}: ${tones[s.tone - 1].howTo}',
     );
 
@@ -175,7 +181,7 @@ List<LessonStep> _toneLesson(Lesson lesson, Random rnd, bool withAudio) {
     final opts = [s, ...others.take(3)]..shuffle(rnd);
     steps.add(ChoiceStep(
       instruction: 'Which one means "${s.meaning}"?',
-      options: [for (final o in opts) ChoiceOption(o.marked, sub: o.hanzi, big: true, speak: o.hanzi)],
+      options: [for (final o in opts) ChoiceOption(o.marked, sub: o.hanzi, big: true, speak: toneSyllableAudio(o))],
       correct: opts.indexOf(s),
       explain: '${s.hanzi} ${s.marked} means "${s.meaning}".',
     ));
@@ -188,7 +194,7 @@ List<LessonStep> _toneLesson(Lesson lesson, Random rnd, bool withAudio) {
       steps.add(ChoiceStep(
         instruction: 'Listen. Which tone did you hear?',
         listening: true,
-        speak: s.hanzi,
+        speak: toneSyllableAudio(s),
         options: [for (final t in tones) ChoiceOption(t.name, sub: t.mark, tone: t.number)],
         correct: s.tone - 1,
         tone: s.tone,
