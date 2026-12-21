@@ -115,6 +115,10 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 - **Smart scheduling**: each card comes back when you'd be about to forget it, worked out from your own
   answers with [FSRS](https://github.com/open-spaced-repetition). Easy words soon wait for months;
   hard ones come back sooner. A forgotten card stays due until you get it right.
+- **Tap any word**: in stories, dialogues, lessons, answers and notes, tap a Chinese word to open it: sound,
+  pinyin, every meaning in the dictionary, the traditional form, HSK level, its characters, example
+  sentences, and a button to add it to the daily review with the sentence you met it in. The dictionary
+  (CC-CEDICT, over 125,000 entries) works without internet. Word search finds its words too.
 - **Settings** (gear icon): choose light, dark or automatic colours, hide pinyin in questions to practise
   reading, choose slow or normal speech, test the voice, or reset your progress.
 - **Mistakes come back**: anything you get wrong is asked again at the end.
@@ -261,6 +265,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
 | Saved progress (a SQLite database on the learner's own computer) | `lib/db/database.dart` (tables), `lib/db/progress_store.dart` (reading, saving, bringing over older progress), `lib/logic/progress.dart` |
 | Review schedule (FSRS) and the daily review | `lib/logic/srs.dart`, `lib/logic/daily_review.dart`, `lib/screens/daily_review_screen.dart` |
+| Dictionary and tapping words | `lib/logic/dictionary.dart`, `lib/widgets/hanzi_text.dart`, `lib/widgets/word_sheet.dart`, `assets/dict/cedict.txt`, `tool/make_dictionary.py` |
 | Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
 | Text still waiting for a recording | `tool/voice_pending.txt` |
 | Daily goal reminders | `lib/logic/reminders.dart` |
@@ -326,6 +331,14 @@ Nothing is sent anywhere. Settings (colours, speed, reminders) stay in shared_pr
 table in `lib/db/database.dart`, raise `schemaVersion`, add a migration step, and run
 `dart run build_runner build`. For the browser version, `web/sqlite3.wasm` and `web/drift_worker.js` must match
 the versions of the sqlite3 and drift packages (both are on those packages' GitHub release pages).
+
+## Dictionary
+
+`assets/dict/cedict.txt` is [CC-CEDICT](https://cc-cedict.org), licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with pinyin turned into tone marks and entries
+sorted. The file stays under that licence. To update it, run `python3 tool/make_dictionary.py`.
+
+To make a Chinese text tappable, use `HanziText('…')` instead of `Text('…')`.
 
 ## Checks
 

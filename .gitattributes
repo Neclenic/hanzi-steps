@@ -1,0 +1,2 @@
+# Read by position in lib/logic/dictionary.dart: line endings must stay as they are.
+assets/dict/cedict.txt -text -diff

@@ -306,11 +306,11 @@ class RubyLine extends StatelessWidget {
 }
 
 /// Opens the sheet for a word in a textbook text.
-void showTbWord(BuildContext context, Progress progress, String token) {
+void showTbWord(BuildContext context, Progress progress, String token, {String? sentence}) {
   final w = tbWord(token);
   if (w == null) return;
   Speech.instance.say(token);
-  showWordSheet(context, progress, w);
+  showWordSheet(context, progress, token, reading: w, sentence: sentence);
 }
 
 class _Section extends StatelessWidget {
@@ -459,7 +459,7 @@ class _TbLessonScreenState extends State<TbLessonScreen> {
                           crossAxisAlignment: centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
                           children: [
                             RubyLine(line,
-                                pinyin: _pinyin, center: centered, onWord: (t) => showTbWord(context, widget.progress, t)),
+                                pinyin: _pinyin, center: centered, onWord: (t) => showTbWord(context, widget.progress, t, sentence: line.text)),
                             if (_english)
                               Text(line.en, style: TextStyle(color: scheme.onSurfaceVariant, fontStyle: FontStyle.italic)),
                           ],
@@ -485,7 +485,8 @@ class _TbLessonScreenState extends State<TbLessonScreen> {
                   Text(_l.speak.en, style: const TextStyle(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 8),
                   Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Expanded(child: RubyLine(_l.speak.model, pinyin: _pinyin, size: 22)),
+                    Expanded(child: RubyLine(_l.speak.model,
+                        pinyin: _pinyin, size: 22, onWord: (t) => showTbWord(context, widget.progress, t))),
                     _speakButton(_l.speak.model.text),
                   ]),
                   Text('${_l.speak.model.en} Now you try.', style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -733,7 +734,8 @@ class _TbCornerScreenState extends State<TbCornerScreen> {
                     ]),
                     const SizedBox(height: 10),
                     for (final line in p.lines) ...[
-                      RubyLine(line, pinyin: _pinyin, center: true, size: 28),
+                      RubyLine(line,
+                          pinyin: _pinyin, center: true, size: 28, onWord: (t) => showWordSheet(context, widget.progress, t)),
                       if (_english)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),

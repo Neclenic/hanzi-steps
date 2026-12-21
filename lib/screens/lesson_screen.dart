@@ -13,6 +13,7 @@ import '../widgets/anim.dart';
 import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
 import '../widgets/choice_view.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/speak_button.dart';
 import '../widgets/tone_shape.dart';
 
@@ -341,7 +342,7 @@ class _LessonScreenState extends State<LessonScreen> {
           ],
           if (explain != null) ...[
             const SizedBox(height: 4),
-            Text(explain),
+            HanziText(explain),
           ],
         ]);
       }
@@ -464,7 +465,7 @@ class _TeachWord extends StatelessWidget {
     return Column(children: [
       const _NewBadge('NEW WORD'),
       const SizedBox(height: 32),
-      PopIn(child: Text(word.hanzi, style: const TextStyle(fontSize: 96))),
+      PopIn(child: HanziText(word.hanzi, words: [word.hanzi], style: const TextStyle(fontSize: 96))),
       SpeakButton(word.hanzi),
       Text(word.pinyin, style: TextStyle(fontSize: 30, color: scheme.primary, fontWeight: FontWeight.w600)),
       const SizedBox(height: 12),
@@ -477,7 +478,7 @@ class _TeachWord extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.lightbulb_outline),
               const SizedBox(width: 8),
-              Flexible(child: Text(word.note!)),
+              Flexible(child: HanziText(word.note!)),
             ]),
           ),
         ),
@@ -757,14 +758,14 @@ class CultureCard extends StatelessWidget {
       const SizedBox(height: 8),
       Text(note.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
       const SizedBox(height: 12),
-      Text(note.text, style: const TextStyle(fontSize: 17, height: 1.4)),
+      HanziText(note.text, style: const TextStyle(fontSize: 17, height: 1.4)),
       const SizedBox(height: 12),
       for (final (i, (zh, py, en)) in note.words.indexed)
         FadeSlideIn(
           delay: Duration(milliseconds: 120 * (i + 1)),
           child: Card(
             child: ListTile(
-              title: Text(zh, style: const TextStyle(fontSize: 22)),
+              title: HanziText(zh, style: const TextStyle(fontSize: 22)),
               subtitle: Text.rich(TextSpan(children: [
                 if (Settings.instance.showPinyin)
                   TextSpan(text: '$py  ', style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
@@ -803,14 +804,14 @@ class GrammarCard extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 16),
-      Text(tip.explain, style: const TextStyle(fontSize: 17)),
+      HanziText(tip.explain, style: const TextStyle(fontSize: 17)),
       const SizedBox(height: 12),
       for (final (i, e) in tip.examples.indexed)
         FadeSlideIn(
           delay: Duration(milliseconds: 120 * (i + 1)),
           child: Card(
             child: ListTile(
-              title: Text(e.hanzi, style: const TextStyle(fontSize: 24)),
+              title: HanziText(e.hanzi, words: e.zh.split(' '), style: const TextStyle(fontSize: 24)),
               subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (Settings.instance.showPinyin)
                   Text(e.pinyin, style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/course.dart';
 import '../logic/srs.dart';
 import 'database.dart';
 
@@ -18,6 +19,8 @@ class ProgressStore {
   final _days = <String, Map<String, int>>{};
   final _lists = <String, List<String>>{};
   final _values = <String, Object>{};
+  final _words = <String, Word>{};
+  final _sentences = <String, String>{};
 
   /// Opens the saved progress. The first time, it brings over what earlier versions of the app
   /// (up to 1.10) saved in shared_preferences. The old copy is left where it is, as a backup.
@@ -54,6 +57,10 @@ class ProgressStore {
     for (final r in await items.get()) {
       (_lists[r.list] ??= []).add(r.item);
     }
+    for (final r in await db.select(db.savedWords).get()) {
+      _words[r.item] = Word(r.hanzi, r.pinyin, r.meaning);
+      if (r.sentence case final s?) _sentences[r.item] = s;
+    }
     for (final r in await db.select(db.savedValues).get()) {
       _values[r.name] = jsonDecode(r.json) as Object;
     }
@@ -82,6 +89,19 @@ class ProgressStore {
               ReviewAnswersCompanion.insert(deck: deck, item: e.key, day: day, wasRight: e.value),
           ]));
     });
+  }
+
+  // ---- Words the learner added ----
+
+  Map<String, Word> get words => _words;
+  String? sentenceFor(String item) => _sentences[item];
+
+  Future<void> saveWord(String item, Word w, {String? sentence}) async {
+    if (_words.containsKey(item)) return;
+    _words[item] = w;
+    if (sentence != null) _sentences[item] = sentence;
+    await db.into(db.savedWords).insertOnConflictUpdate(SavedWordsCompanion.insert(
+        item: item, hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning, sentence: Value(sentence)));
   }
 
   // ---- Right and total answers ----
@@ -168,13 +188,14 @@ class ProgressStore {
 
   /// Forgets everything except the values named in [keep].
   Future<void> clear({Set<String> keep = const {}}) {
-    for (final m in <Map<String, Object>>[_cards, _scores, _tallies, _days, _lists]) {
+    for (final m in <Map<String, Object>>[_cards, _scores, _tallies, _days, _lists, _words, _sentences]) {
       m.clear();
     }
     _values.removeWhere((k, _) => !keep.contains(k));
     return db.transaction(() async {
       await db.delete(db.reviewCards).go();
       await db.delete(db.reviewAnswers).go();
+      await db.delete(db.savedWords).go();
       await db.delete(db.scores).go();
       await db.delete(db.tallies).go();
       await db.delete(db.dayTotals).go();

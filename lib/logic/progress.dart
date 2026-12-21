@@ -8,8 +8,10 @@ import '../data/hsk3_moves.dart';
 import '../data/textbook.dart';
 import '../db/database.dart';
 import '../db/progress_store.dart';
+import 'dictionary.dart';
 import 'srs.dart';
 import 'textbook.dart';
+import 'word_lookup.dart';
 
 /// Remembers which lessons are done, total XP and the daily streak.
 /// Saved in a database on the computer (lib/db), so it is still there next time the app opens.
@@ -73,10 +75,15 @@ class Progress extends ChangeNotifier {
   List<Word> get dueWords {
     final r = _review;
     final today = _todayNumber;
-    // Words from finished lessons, plus words added from stories.
-    final pool = {...learnedWords, ...allWords.where((w) => r.containsKey(w.hanzi))};
-    final due = pool.where((w) => (r[w.hanzi]?.due ?? today) <= today).toList();
-    final recall = {for (final w in due) w: _recall('word', w.hanzi)};
+    // Words from finished lessons, plus words added from stories and the dictionary.
+    final pool = {
+      ...learnedWords,
+      ...allWords.where((w) => r.containsKey(w.hanzi)),
+      for (final e in _store.words.entries)
+        if (r.containsKey(e.key)) e.value,
+    };
+    final due = pool.where((w) => (r[cardFor(w)]?.due ?? today) <= today).toList();
+    final recall = {for (final w in due) w: _recall('word', cardFor(w))};
     return due..sort((a, b) => recall[a]!.compareTo(recall[b]!));
   }
 
@@ -406,7 +413,7 @@ class Progress extends ChangeNotifier {
     final t = _trouble;
     final out = <(Word, int)>[
       for (final e in t.entries)
-        if (wordFor(e.key) case final w?) (w, e.value),
+        if (wordFor(e.key) ?? _store.words[e.key] case final w?) (w, e.value),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return out;
   }
@@ -492,7 +499,9 @@ class Progress extends ChangeNotifier {
   bool isMyWord(String hanzi) => myWords.contains(hanzi);
 
   /// Adds the word to the list, or takes it off if it's already there. Returns true if it was added.
-  Future<bool> toggleMyWord(String hanzi) async {
+  /// [word]: what it means, for a word the course doesn't teach.
+  Future<bool> toggleMyWord(String hanzi, {Word? word}) async {
+    if (word != null && lookupWord(hanzi) == null) await _store.saveWord(hanzi, word);
     final list = [...myWords];
     final added = !list.remove(hanzi);
     if (added) list.insert(0, hanzi);
@@ -564,15 +573,31 @@ class Progress extends ChangeNotifier {
     }
   }
 
-  /// Puts a word on the review list (from a story), due today. Returns false if it was already there.
-  Future<bool> addToReview(Word w) async {
+  /// Puts a word on the review list, due today. Returns false if it was already there.
+  /// [sentence]: the sentence it was met in.
+  Future<bool> addToReview(Word w, {String? sentence}) async {
     if (isInReview(w)) return false;
-    await _store.putCards('word', {w.hanzi: CardState.fresh(_todayNumber)});
+    final item = cardFor(w);
+    if (wordFor(item) == null) await _store.saveWord(item, w, sentence: sentence);
+    await _store.putCards('word', {item: CardState.fresh(_todayNumber)});
     notifyListeners();
     return true;
   }
 
-  bool isInReview(Word w) => _review.containsKey(w.hanzi);
+  bool isInReview(Word w) => _review.containsKey(cardFor(w));
+
+  /// The name of a word's review card: its characters. If the course teaches another reading of them
+  /// (只 zhǐ), a word like 只 zhī gets a card of its own, 只[zhī].
+  String cardFor(Word w) {
+    final c = wordFor(w.hanzi);
+    return c == null || sameReading(w.hanzi, c.pinyin, w.pinyin) ? w.hanzi : '${w.hanzi}[${w.pinyin}]';
+  }
+
+  /// A word the learner added that the course doesn't teach, by its characters.
+  Word? addedWord(String hanzi) => _store.words[hanzi];
+
+  /// The sentence in which an added word was met.
+  String? sentenceFor(Word w) => _store.sentenceFor(cardFor(w));
 
   // ---- Stories ----
   Set<String> get storiesRead => _store.list('storiesRead').toSet();

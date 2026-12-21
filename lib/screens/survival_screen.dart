@@ -8,6 +8,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../logic/survival_quiz.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import 'speaking_screen.dart';
 import 'textbook_screen.dart';
 
@@ -168,13 +169,13 @@ class _PhraseCard extends StatelessWidget {
                     Text("You'll hear", style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.onSecondaryContainer)),
                   ]),
                 ),
-              Text(p.hanzi, style: const TextStyle(fontSize: 24)),
+              HanziText(p.hanzi, style: const TextStyle(fontSize: 24)),
               if (Settings.instance.showPinyin) Text(p.pinyin, style: TextStyle(fontSize: 15, color: scheme.primary)),
               Text(p.en, style: const TextStyle(fontWeight: FontWeight.w600)),
               if (p.note != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
-                  child: Text(p.note!, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+                  child: HanziText(p.note!, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
                 ),
             ]),
           ),

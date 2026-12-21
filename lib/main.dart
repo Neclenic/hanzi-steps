@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'logic/dictionary.dart';
 import 'logic/progress.dart';
 import 'logic/reminders.dart';
 import 'logic/settings.dart';
@@ -8,6 +9,7 @@ import 'logic/version.dart';
 import 'logic/weekly_report.dart';
 import 'screens/home_screen.dart';
 import 'widgets/badge_watcher.dart';
+import 'widgets/word_sheet.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,6 +31,8 @@ Future<void> main() async {
   BadgeWatcher(progress, navigator).start();
   // Counts minutes in the app for the weekly report.
   TimeTracker(progress).start();
+  // The dictionary for the word popup, in the background.
+  Dictionary.instance.load().ignore();
   // Looks for a newer version on GitHub (once a day, in the background).
   UpdateChecker.instance.check(progress);
   runApp(HanziStepsApp(progress: progress, navigatorKey: navigator));
@@ -109,6 +113,8 @@ class HanziStepsApp extends StatelessWidget {
         theme: theme(Brightness.light),
         darkTheme: theme(Brightness.dark),
         themeMode: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark][Settings.instance.themeChoice.clamp(0, 2)],
+        // Any Chinese text in the app can open the word popup.
+        builder: (context, child) => ProgressScope(progress: progress, child: child!),
         home: HomeScreen(progress: progress),
       ),
     );
