@@ -202,6 +202,10 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: HomeScreen(progress: progress)));
     await tester.pumpAndSettle();
     expect(find.text('Daily goal: 20 XP'), findsOneWidget);
+    // The HSK path is the active course: Continue shows its first lesson, All lessons opens the path.
+    expect(find.text('HSK 1 · Meet the four tones'), findsOneWidget);
+    await tester.tap(find.text('All lessons'));
+    await tester.pumpAndSettle();
     expect(find.text('START'), findsOneWidget);
     expect(find.text('Meet the four tones'), findsOneWidget);
     await tester.tap(find.text('HSK 2'));
@@ -212,6 +216,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Grandparents'), findsOneWidget);
     expect(Settings.instance.level, 3);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mini exam'));
     await tester.pumpAndSettle();
     expect(find.text('START THE EXAM'), findsOneWidget);

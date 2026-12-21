@@ -178,6 +178,22 @@ character from your finished lessons, with or without the outline.
 Stroke data comes from the free Make Me a Hanzi / Hanzi Writer project and is used under the
 Arphic Public License (see `assets/strokes/ARPHICPL.TXT`).
 
+## The home screen
+
+Four tabs, a bar at the bottom on phones and a rail on the left on wider screens:
+
+- **Learn 学**: today's goal and challenge, a big **Continue** card for the course you are
+  studying, **My courses**, and level tests (mini exam, placement test).
+- **Practice 练**: drills grouped as tones & pinyin, listening & speaking, characters & words, and games.
+- **Read 读**: stories, dialogues, idiom stories, HSK 4–5 articles and culture notes.
+- **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
+
+**My courses** are course tracks followed lesson by lesson: **HSK** (levels 1–4 now, on the
+classic HSK word lists), **Integrated Chinese** (the university textbook; Book 1 lessons are added
+in `lib/data/integrated_chinese.dart`), and the **School textbook** (课本). Pick the one you are
+studying under the Continue card; Continue always opens its next lesson. Geography of China sits
+here too. To add another textbook, add a track in `lib/screens/course_tracks.dart`.
+
 ## Geography of China
 
 **Geography of China** (on the home screen) is for a university course on the geography of
@@ -280,6 +296,8 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | Settings screen | `lib/screens/settings_screen.dart` |
 | Stroke data and stroke checking | `lib/logic/strokes.dart`, `assets/strokes/` |
 | The writing box | `lib/widgets/character_writer.dart` |
+| Home screen tabs and the Continue card | `lib/screens/home_screen.dart`, `lib/screens/home_tabs.dart`, `lib/widgets/home_cards.dart` |
+| Course tracks (HSK, Integrated Chinese, school textbook) | `lib/screens/course_tracks.dart`, `lib/screens/hsk_path_screen.dart`, `lib/data/integrated_chinese.dart`, `lib/screens/integrated_chinese_screen.dart` |
 | Geography of China (places, modules, question cards) | `lib/data/geography/`, `lib/logic/geography.dart`, `lib/screens/geography_screen.dart`, `lib/screens/geography_quiz_screens.dart` |
 | The map of China | `lib/widgets/china_map.dart`, `assets/geo/china.json`, `tool/make_china_map.py` |
 | Writing practice page | `lib/screens/writing_screen.dart` |

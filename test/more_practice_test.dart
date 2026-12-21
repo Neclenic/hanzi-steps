@@ -432,6 +432,8 @@ void main() {
       ('Idiom stories', 'Idiom stories 成语故事'),
       ('Radicals', 'Radicals 部首'),
     ]) {
+      await tester.tap(find.byKey(ValueKey('tab-${_homeTabOf[tile]}')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(tile).first);
       await tester.pumpAndSettle();
       expect(find.text(title), findsWidgets, reason: tile);
@@ -450,3 +452,6 @@ void main() {
     expect(style.fontFamilyFallback, contains('PingFang SC'));
   });
 }
+
+/// Which tab of the home screen each activity is on.
+const _homeTabOf = {'Numbers': 'practice', 'Look-alikes': 'practice', 'Dictation': 'practice', 'Culture': 'read', 'My words': 'me', 'Placement test': 'learn', 'Dialogues': 'read', 'Tone pairs': 'practice', 'Type pinyin': 'practice', 'Games': 'practice', 'Grammar': 'practice', 'Stats & badges': 'me', 'Counting words': 'practice', 'From memory': 'practice', 'Radicals': 'practice', 'Idiom stories': 'read', 'Pinyin chart': 'practice', 'Survival phrases': 'practice'};
