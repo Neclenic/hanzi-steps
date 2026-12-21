@@ -183,6 +183,53 @@ def lines(g, tolerance):
     return [[v for xy in p.coords for v in xy] for p in parts if isinstance(p, LineString) and p.length > 2]
 
 
+def _shape(rings_list):
+    """Polygon rings as stored in the file -> a shapely geometry."""
+    polys_ = []
+    for rings in rings_list:
+        pts = [list(zip(r[0::2], r[1::2])) for r in rings]
+        polys_.append(Polygon(pts[0], pts[1:]))
+    return unary_union(polys_).buffer(0)
+
+
+def anchors(out):
+    """A label and tap point inside every shape: as far as possible from its edges, from other
+    places' dots (a capital, a peak) and from smaller areas inside it (the Taklamakan in the Tarim
+    Basin), so tapping a place's label always selects that place."""
+    dots = out['points']
+    result = {}
+    for group in ('regions', 'lakes', 'areas', 'seas'):
+        shapes = {pid: _shape(v) for pid, v in out[group].items() if v}
+        for pid, g in shapes.items():
+            if pid in ('aomen', 'xianggang'):
+                continue  # tiny: their city dot is the anchor
+            free = g
+            if group == 'areas':  # leave out smaller areas lying inside this one
+                for other, h in shapes.items():
+                    if other != pid and h.area < g.area and h.intersection(g).area > 0.5 * h.area:
+                        free = free.difference(h)
+            if free.is_empty:
+                free = g
+            others = [Point(xy) for d, xy in dots.items() if d != pid]
+            minx, miny, maxx, maxy = free.bounds
+            best, best_score = None, -1.0
+            steps = 48
+            for i in range(steps + 1):
+                for j in range(steps + 1):
+                    pt = Point(minx + (maxx - minx) * i / steps, miny + (maxy - miny) * j / steps)
+                    if not free.contains(pt):
+                        continue
+                    edge = free.exterior.distance(pt) if isinstance(free, Polygon) else free.boundary.distance(pt)
+                    near = min((pt.distance(o) for o in others), default=1e9)
+                    score = min(edge, near / 1.5)
+                    if score > best_score:
+                        best, best_score = pt, score
+            if best is None:
+                best = free.representative_point()
+            result[pid] = [round(best.x, 1), round(best.y, 1)]
+    return result
+
+
 def main():
     admin1 = load('ne_10m_admin_1_states_provinces')
     countries = load('ne_10m_admin_0_countries')
@@ -255,6 +302,8 @@ def main():
 
     for pid, (lon, lat) in POINTS.items():
         out['points'][pid] = list(project(lon, lat))
+
+    out['anchors'] = anchors(out)
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
