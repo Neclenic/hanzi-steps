@@ -46,6 +46,7 @@ import 'placement_screen.dart';
 import 'word_search_screen.dart';
 import 'exam_screen.dart';
 import 'games_screen.dart';
+import 'geography_screen.dart';
 import 'grammar_screen.dart';
 import 'stats_screen.dart';
 import 'tone_pairs_screen.dart';
@@ -162,6 +163,13 @@ class HomeScreen extends StatelessWidget {
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 80),
                     child: _ActivityGrid(tiles: [
+                      _ActivityTile(
+                        icon: Icons.public,
+                        color: const Color(0xFF0F766E),
+                        title: 'Geography of China',
+                        subtitle: 'Map, provinces, rivers · answer in Chinese',
+                        onTap: () => _push(context, GeographyScreen(progress: progress)),
+                      ),
                       _ActivityTile(
                         icon: Icons.menu_book,
                         color: const Color(0xFF2E86AB),

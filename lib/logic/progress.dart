@@ -339,6 +339,44 @@ class Progress extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Geography of China ----
+  // Items are places on the map ("p:yunnan") and question cards ("c:m02-puer"). They move through
+  // the same six boxes as words, but in a review list of their own, so geography never crowds
+  // the daily word review.
+
+  Map<String, List<int>> get _geoBoxes {
+    try {
+      return (jsonDecode(_prefs.getString('geoReview') ?? '{}') as Map)
+          .map((k, v) => MapEntry(k as String, (v as List).cast<int>()));
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Right and total answers for each geography item, as {"p:yunnan": (right, total)}.
+  Map<String, (int, int)> get geoStats => _rightTotal('geoStats');
+
+  /// The box (1–6) of a geography item, or 0 if it has never been answered.
+  int geoBox(String item) => _geoBoxes[item]?[0] ?? 0;
+
+  /// Whether a geography item has been answered before and is due again today.
+  bool geoDue(String item) {
+    final b = _geoBoxes[item];
+    return b != null && b[1] <= _todayNumber;
+  }
+
+  /// Remembers a geography answer: right moves the item up a box, wrong sends it back to box 1.
+  Future<void> recordGeo(String item, bool right) async {
+    final r = _geoBoxes;
+    final box = r[item]?[0] ?? 0;
+    final next = right ? (box + 1).clamp(1, 6) : 1;
+    r[item] = [next, _todayNumber + (right ? _waitDays[next] : 0)];
+    await _prefs.setString('geoReview', jsonEncode(r));
+    await _addRightTotal('geoStats', item, right);
+    if (right) await _count('geoRight');
+    notifyListeners();
+  }
+
   // ---- Update check ----
 
   /// When the app last looked for a new version, as "2026-11-20".
