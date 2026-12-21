@@ -13,6 +13,7 @@ class CharacterWriter extends StatefulWidget {
   final bool showOutline; // faint guide to trace over; off = write from memory
   final bool watchFirst; // play the stroke animation when it opens
   final double size;
+  final bool allowWatch; // false hides the Watch button, e.g. when writing is the test
   final void Function(int mistakes)? onComplete;
   const CharacterWriter({
     super.key,
@@ -20,6 +21,7 @@ class CharacterWriter extends StatefulWidget {
     this.showOutline = true,
     this.watchFirst = true,
     this.size = 300,
+    this.allowWatch = true,
     this.onComplete,
   });
 
@@ -230,8 +232,10 @@ class CharacterWriterState extends State<CharacterWriter> with TickerProviderSta
         ),
       ),
       Row(mainAxisSize: MainAxisSize.min, children: [
-        TextButton.icon(onPressed: watch, icon: const Icon(Icons.play_arrow), label: const Text('Watch')),
-        const SizedBox(width: 8),
+        if (widget.allowWatch) ...[
+          TextButton.icon(onPressed: watch, icon: const Icon(Icons.play_arrow), label: const Text('Watch')),
+          const SizedBox(width: 8),
+        ],
         TextButton.icon(onPressed: restart, icon: const Icon(Icons.refresh), label: const Text('Start again')),
       ]),
     ]);

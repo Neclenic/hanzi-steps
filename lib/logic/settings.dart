@@ -25,6 +25,27 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Geography: show the pinyin of the answer as a hint before answering.
+  bool get geoPinyinHint => _prefs?.getBool('geoPinyinHint') ?? false;
+  set geoPinyinHint(bool v) {
+    _prefs?.setBool('geoPinyinHint', v);
+    notifyListeners();
+  }
+
+  /// Geography: show the English name of the place on the map as a hint.
+  bool get geoEnglishHint => _prefs?.getBool('geoEnglishHint') ?? false;
+  set geoEnglishHint(bool v) {
+    _prefs?.setBool('geoEnglishHint', v);
+    notifyListeners();
+  }
+
+  /// Geography: answer by handwriting (true) or with the keyboard (false). Remembered between questions.
+  bool get geoHandwriting => _prefs?.getBool('geoHandwriting') ?? false;
+  set geoHandwriting(bool v) {
+    _prefs?.setBool('geoHandwriting', v);
+    notifyListeners();
+  }
+
   /// Use the natural recorded voice where there is a recording (otherwise the computer's voice).
   bool get naturalVoice => _prefs?.getBool('naturalVoice') ?? true;
   set naturalVoice(bool v) {

@@ -178,6 +178,30 @@ character from your finished lessons, with or without the outline.
 Stroke data comes from the free Make Me a Hanzi / Hanzi Writer project and is used under the
 Arphic Public License (see `assets/strokes/ARPHICPL.TXT`).
 
+## Geography of China
+
+**Geography of China** (on the home screen) is for a university course on the geography of
+China, answered in Chinese:
+
+- **Explore**: tap any place on the map to see its name, pinyin, English name and a study note.
+- **Identify & write**: a province, capital, river, lake, mountain, sea or landform lights up on
+  the map, and you answer with its Chinese name. Type characters (云南), pinyin with tone numbers
+  (yun2nan2) or marks (yúnnán), or write the characters by hand. If you type only the letters
+  (yunnan), tone boxes appear under each syllable to pick the tones.
+- **Label the map**: drag each name onto its place, or tap a name and then the place.
+- **Course topics**: twelve modules of questions in English answered in Chinese, e.g. "Which
+  province is famous for Pu-erh tea?" → 云南. Modules 1 (physical geography) and 2
+  (agriculture) have questions; modules 3–12 are ready to be filled.
+
+Choose map layers (provinces, capitals, autonomous regions, mountains, rivers and lakes, seas,
+landforms) to study one group at a time. Geography has its own spaced review, separate from
+the word review.
+
+To add content, edit `lib/data/geography/` (see the notes at the top of `modules.dart`); a new
+place also needs a shape or point on the map, added in `tool/make_china_map.py`. Run
+`python3 tool/make_strokes.py` after adding new characters so they can be handwritten.
+The map is drawn from Natural Earth data (public domain), simplified for study.
+
 ## Installing without Flutter
 
 Once this code is on GitHub, the workflow in `.github/workflows/build.yml` builds the apps
@@ -256,6 +280,8 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | Settings screen | `lib/screens/settings_screen.dart` |
 | Stroke data and stroke checking | `lib/logic/strokes.dart`, `assets/strokes/` |
 | The writing box | `lib/widgets/character_writer.dart` |
+| Geography of China (places, modules, question cards) | `lib/data/geography/`, `lib/logic/geography.dart`, `lib/screens/geography_screen.dart`, `lib/screens/geography_quiz_screens.dart` |
+| The map of China | `lib/widgets/china_map.dart`, `assets/geo/china.json`, `tool/make_china_map.py` |
 | Writing practice page | `lib/screens/writing_screen.dart` |
 | Reading Chinese aloud (recordings, then the computer's voice) | `lib/logic/speech.dart`, `assets/voice/`, `tool/make_voice.py` |
 | Shadowing | `lib/logic/shadowing.dart`, `lib/screens/shadowing_screen.dart`, `tool/make_pitch.dart` |
