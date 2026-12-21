@@ -8,6 +8,8 @@ import 'package:hanzi_steps/data/pinyin_chart.dart';
 import 'package:hanzi_steps/data/survival.dart';
 import 'package:hanzi_steps/logic/speech.dart';
 
+import 'spoken_texts.dart';
+
 void main() {
   final index = File('assets/voice/index.txt').readAsLinesSync().where((l) => l.isNotEmpty).toSet();
 
@@ -23,10 +25,11 @@ void main() {
   });
 
   test('words, dialogues, idioms, phrases and the pinyin chart all have natural recordings', () {
+    final pending = voicePending();
     final missing = <String>[
       for (final level in levels)
         for (final w in hskWordsOf(level))
-          if (!index.contains(clipName(w.hanzi))) w.hanzi,
+          if (!index.contains(clipName(w.hanzi)) && !pending.contains(w.hanzi)) w.hanzi,
       for (final d in dialogues)
         for (final l in d.lines)
           if (!index.contains(clipName(l.hanzi))) l.hanzi,

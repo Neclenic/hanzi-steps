@@ -1,4 +1,5 @@
-// HSK 4: about 600 more words, based on the classic HSK 2.0 level 4 list, in themed
+// HSK 4: about 530 words. It was written for the classic HSK 4 list; words that HSK 3.0
+// puts at levels 1 to 3 have moved to those courses, and the missing level 4 words are still to come, in themed
 // units. This is part 1. Every example sentence is original and only uses words taught
 // before it (HSK 1 to 3 included). The tests check this.
 
@@ -39,7 +40,6 @@ const hsk4Units = <Unit>[
       W('母亲', 'mǔqīn', 'mother'),
       W('孙子', 'sūnzi', 'grandson'),
       W('亲戚', 'qīnqi', 'relative'),
-      W('夫妻', 'fūqī', 'husband and wife'),
       W('友谊', 'yǒuyì', 'friendship'),
       W('小伙子', 'xiǎohuǒzi', 'young man'),
     ], sentences: [
@@ -120,8 +120,6 @@ const hsk4Units = <Unit>[
       W('肯定', 'kěndìng', 'definitely; sure'),
       W('确实', 'quèshí', 'really, indeed'),
       W('也许', 'yěxǔ', 'perhaps'),
-      W('大概', 'dàgài', 'probably; about'),
-      W('好像', 'hǎoxiàng', 'to seem, as if'),
       W('估计', 'gūjì', 'to reckon, to estimate'),
       W('怀疑', 'huáiyí', 'to doubt, to suspect'),
     ], sentences: [
@@ -179,7 +177,6 @@ const hsk4Units = <Unit>[
       W('研究', 'yánjiū', 'to research; research'),
       W('知识', 'zhīshi', 'knowledge'),
       W('教授', 'jiàoshòu', 'professor'),
-      W('留学', 'liúxué', 'to study abroad'),
     ], sentences: [
       S(['你', '的', '专业', '是', '什么'], 'nǐ de zhuānyè shì shénme', 'What is your major?'),
       S(['她', '想', '去', '中国', '留学'], 'tā xiǎng qù Zhōngguó liúxué', 'She wants to study in China.'),
@@ -231,8 +228,6 @@ const hsk4Units = <Unit>[
       W('加油', 'jiāyóu', 'come on! (cheering); to refuel'),
       W('保护', 'bǎohù', 'to protect'),
       W('危险', 'wēixiǎn', 'dangerous; danger'),
-      W('安全', 'ānquán', 'safe; safety'),
-      W('受到', 'shòudào', 'to receive, to get'),
       W('汗', 'hàn', 'sweat'),
     ], sentences: [
       S(['我们', '去', '公园', '散步', '吧'], 'wǒmen qù gōngyuán sànbù ba', "Let's go for a walk in the park."),
@@ -261,14 +256,12 @@ const hsk4Units = <Unit>[
       W('辣', 'là', 'spicy hot'),
       W('咸', 'xián', 'salty'),
       W('香', 'xiāng', 'fragrant, smells good'),
-      W('饺子', 'jiǎozi', 'dumplings'),
     ], sentences: [
       S(['这', '个', '菜', '味道', '很', '好'], 'zhège cài wèidao hěn hǎo', 'This dish tastes great.'),
       S(['我', '不', '吃', '辣', '的'], 'wǒ bù chī là de', "I don't eat spicy food."),
       S(['我们', '一起', '包', '饺子', '吧'], 'wǒmen yìqǐ bāo jiǎozi ba', "Let's make dumplings together."),
     ]),
-    Lesson(id: 'h4-taste-2', title: 'Favourite foods', subtitle: '包子 · 饼干 · 巧克力', kind: _v, words: [
-      W('包子', 'bāozi', 'steamed stuffed bun'),
+    Lesson(id: 'h4-taste-2', title: 'Favourite foods', subtitle: '饼干 · 巧克力 · 西红柿', kind: _v, words: [
       W('饼干', 'bǐnggān', 'biscuit, cracker'),
       W('巧克力', 'qiǎokèlì', 'chocolate'),
       W('西红柿', 'xīhóngshì', 'tomato'),
@@ -286,7 +279,6 @@ const hsk4Units = <Unit>[
       W('免费', 'miǎnfèi', 'free (of charge)'),
       W('付款', 'fùkuǎn', 'to pay'),
       W('份', 'fèn', 'portion, copy (counting word)'),
-      W('勺子', 'sháozi', 'spoon'),
       W('刀', 'dāo', 'knife'),
     ], sentences: [
       S(['这', '家', '餐厅', '在', '打折'], 'zhè jiā cāntīng zài dǎzhé', 'This restaurant has a discount on.'),
@@ -315,14 +307,12 @@ const hsk4Units = <Unit>[
       W('塑料袋', 'sùliàodài', 'plastic bag'),
       W('镜子', 'jìngzi', 'mirror'),
       W('钥匙', 'yàoshi', 'key'),
-      W('沙发', 'shāfā', 'sofa'),
     ], sentences: [
       S(['我', '的', '钥匙', '在', '哪儿'], 'wǒ de yàoshi zài nǎr', 'Where are my keys?'),
       S(['我', '要', '买', '一', '条', '牛仔裤'], 'wǒ yào mǎi yì tiáo niúzǎikù', 'I want to buy a pair of jeans.'),
       S(['请', '给', '我', '一', '个', '塑料袋'], 'qǐng gěi wǒ yí ge sùliàodài', 'A plastic bag, please.'),
     ]),
-    Lesson(id: 'h4-shop-3', title: 'Does it suit me?', subtitle: '合适 · 适合 · 流行', kind: _v, words: [
-      W('合适', 'héshì', 'suitable, the right size'),
+    Lesson(id: 'h4-shop-3', title: 'Does it suit me?', subtitle: '适合 · 流行 · 普遍', kind: _v, words: [
       W('适合', 'shìhé', 'to suit, to fit'),
       W('流行', 'liúxíng', 'popular, in fashion'),
       W('普遍', 'pǔbiàn', 'common, widespread'),

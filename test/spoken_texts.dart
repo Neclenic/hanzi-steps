@@ -2,6 +2,7 @@
 // (a whole story, 一本书, a gap-fill with its answer filled in…). test/voice_coverage_test.dart
 // checks that each has a natural-voice recording.
 
+import 'dart:io';
 import 'dart:math';
 
 import 'package:hanzi_steps/data/course.dart';
@@ -27,6 +28,11 @@ final _notCjk = RegExp(r'[^一-鿿]');
 /// The words of a text written with spaces between them (punctuation left out).
 Iterable<String> _tokens(String spaced) =>
     spaced.split(' ').map((t) => t.replaceAll(_notCjk, '')).where((t) => t.isNotEmpty);
+
+/// Text that is known to be waiting for a recording (new words; the computer's voice reads it until
+/// then). tool/make_voice.py records it and takes it off the list.
+Set<String> voicePending() =>
+    File('tool/voice_pending.txt').readAsLinesSync().where((l) => l.isNotEmpty).toSet();
 
 /// Every text the app reads aloud as one recording.
 Set<String> spokenTexts() {

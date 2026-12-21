@@ -124,7 +124,7 @@ const cultureNotes = <CultureNote>[
       [('送钟', 'sòng zhōng', 'to give a clock')]),
 
   // ---- HSK 3 ----
-  CultureNote('h3-ppl-1', '👵', 'Grandparents',
+  CultureNote('n2-fam-1', '👵', 'Grandparents',
       'Grandparents often help bring up their grandchildren and may live with the family. Your father\'s parents are '
           '爷爷 and 奶奶, and your mother\'s parents have their own words: 外公 and 外婆.',
       [('外公', 'wàigōng', 'mother\'s father'), ('外婆', 'wàipó', 'mother\'s mother')]),

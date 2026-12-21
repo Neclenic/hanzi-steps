@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/course.dart';
+import '../data/hsk_levels.dart';
 import '../logic/progress.dart';
 import '../logic/word_lookup.dart';
 import '../widgets/word_sheet.dart';
@@ -93,7 +94,7 @@ class WordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final level = levelOfWord(word.hanzi);
+    final level = hskLevelOf(word.hanzi);
     return ListTile(
       onTap: () => showWordSheet(context, progress, word),
       leading: ConstrainedBox(

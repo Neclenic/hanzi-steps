@@ -53,7 +53,7 @@ class HskTrack extends CourseTrack {
   @override
   String get id => 'hsk';
   @override
-  String get title => 'HSK';
+  String get title => 'HSK 3.0';
   @override
   String get hanzi => '汉语水平考试';
   @override
@@ -61,7 +61,7 @@ class HskTrack extends CourseTrack {
   @override
   Color get color => const Color(0xFFE4572E);
   @override
-  String get about => 'The HSK exam levels, unit by unit. HSK ${levels.first}–${levels.last} now; 5–6 coming.';
+  String get about => 'The new HSK 3.0 exam, level by level. HSK 1–3 complete, 4 part-way, 5–6 coming.';
   @override
   bool get hasLessons => true;
 

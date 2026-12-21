@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/course.dart';
+import '../data/hsk3_moves.dart';
 
 /// Remembers which lessons are done, total XP and the daily streak.
 /// Saved on the computer so it is still there next time the app opens.
@@ -12,7 +13,11 @@ class Progress extends ChangeNotifier {
   final SharedPreferences _prefs;
   Progress._(this._prefs);
 
-  static Future<Progress> load() async => Progress._(await SharedPreferences.getInstance());
+  static Future<Progress> load() async {
+    final p = Progress._(await SharedPreferences.getInstance());
+    await p.carryOverToHsk3();
+    return p;
+  }
 
   Set<String> get completed => (_prefs.getStringList('completed') ?? const []).toSet();
   int get xp => _prefs.getInt('xp') ?? 0;
@@ -337,6 +342,41 @@ class Progress extends ChangeNotifier {
     await _count('idiomRuns');
     await _addXp(earnedXp);
     notifyListeners();
+  }
+
+  // ---- HSK 3.0 ----
+
+  /// Once, after the course was rearranged for HSK 3.0: keeps what you had learned.
+  ///
+  /// Review boxes are saved per word, so they carry over by themselves. This marks the new lessons
+  /// as finished when you already know every word in them, and puts words you had learned in a
+  /// lesson that lost them into review if they weren't there yet.
+  Future<void> carryOverToHsk3() async {
+    if (_prefs.getBool('hsk3Moved') ?? false) return;
+    await _prefs.setBool('hsk3Moved', true);
+    final done = completed;
+    final r = _review;
+    if (done.isEmpty && r.isEmpty) return; // a new learner
+    final fromMoved = {for (final id in done) ...?movedInHsk3[id]};
+    final known = {
+      ...r.keys,
+      ...fromMoved,
+      for (final l in allLessons)
+        if (done.contains(l.id))
+          for (final w in l.words) w.hanzi,
+    };
+    final finished = [
+      for (final l in allLessons)
+        if (l.words.isNotEmpty && !done.contains(l.id) && l.words.every((w) => known.contains(w.hanzi))) l.id,
+    ];
+    if (finished.isNotEmpty) await _prefs.setStringList('completed', [...done, ...finished]);
+    final missing = fromMoved.where((w) => !r.containsKey(w)).toList();
+    if (missing.isNotEmpty) {
+      for (final w in missing) {
+        r[w] = [1, _todayNumber];
+      }
+      await _prefs.setString('review', jsonEncode(r));
+    }
   }
 
   // ---- Course tracks (Integrated Chinese and other textbooks) ----

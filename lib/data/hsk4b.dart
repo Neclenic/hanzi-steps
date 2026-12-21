@@ -27,7 +27,6 @@ const hsk4Part2Units = <Unit>[
       W('即使', 'jíshǐ', 'even if'),
       W('尽管', 'jǐnguǎn', 'even though; feel free to'),
       W('既然', 'jìrán', 'since, now that'),
-      W('只要', 'zhǐyào', 'as long as'),
       W('否则', 'fǒuzé', 'otherwise'),
     ], sentences: [
       S(['不管', '天气', '怎么样', '我', '都', '去', '跑步'], 'bùguǎn tiānqì zěnmeyàng, wǒ dōu qù pǎobù', 'Whatever the weather, I go running.'),
@@ -40,7 +39,6 @@ const hsk4Part2Units = <Unit>[
       W('于是', 'yúshì', 'and so, thereupon'),
       W('然而', "rán'ér", 'however'),
       W('却', 'què', 'but, yet'),
-      W('可是', 'kěshì', 'but (in speech)'),
       W('不过', 'búguò', 'however; only'),
     ], sentences: [
       S(['由于', '下雨', '我们', '没有', '去', '爬山'], 'yóuyú xiàyǔ, wǒmen méiyǒu qù páshān', "Because of the rain, we didn't go hiking."),
@@ -62,9 +60,8 @@ const hsk4Part2Units = <Unit>[
       S(['会议', '推迟', '到', '明天', '下午'], 'huìyì tuīchí dào míngtiān xiàwǔ', 'The meeting has been put off to tomorrow afternoon.'),
       S(['别', '着急', '还', '来得及'], 'bié zháojí, hái láidejí', "Don't worry, there's still time."),
     ]),
-    Lesson(id: 'h4-time-2', title: 'First and last', subtitle: '首先 · 最后 · 顺序', kind: _v, words: [
+    Lesson(id: 'h4-time-2', title: 'First and last', subtitle: '首先 · 顺序 · 重新', kind: _v, words: [
       W('首先', 'shǒuxiān', 'first of all'),
-      W('最后', 'zuìhòu', 'finally, last'),
       W('顺序', 'shùnxù', 'order, sequence'),
       W('重新', 'chóngxīn', 'again, anew'),
       W('继续', 'jìxù', 'to continue'),
@@ -88,8 +85,7 @@ const hsk4Part2Units = <Unit>[
       S(['原来', '你', '也', '在', '这儿'], 'yuánlái nǐ yě zài zhèr', 'So you are here too!'),
       S(['我', '偶尔', '喝', '啤酒'], "wǒ ǒu'ěr hē píjiǔ", 'I drink beer once in a while.'),
     ]),
-    Lesson(id: 'h4-time-4', title: 'Suddenly', subtitle: '平时 · 忽然 · 竟然', kind: _v, words: [
-      W('平时', 'píngshí', 'usually, normally'),
+    Lesson(id: 'h4-time-4', title: 'Suddenly', subtitle: '忽然 · 竟然 · 果然', kind: _v, words: [
       W('忽然', 'hūrán', 'all of a sudden'),
       W('竟然', 'jìngrán', "unexpectedly, to one's surprise"),
       W('果然', 'guǒrán', 'just as expected'),
@@ -103,9 +99,8 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('How much, how far', 'Amounts, distances and changes', 0xFF7CB342, tag: 'HSK 4 · Unit 11', level: 4, [
-    Lesson(id: 'h4-num-1', title: 'About and at least', subtitle: '大约 · 差不多 · 至少', kind: _v, words: [
+    Lesson(id: 'h4-num-1', title: 'About and at least', subtitle: '大约 · 至少 · 许多', kind: _v, words: [
       W('大约', 'dàyuē', 'approximately'),
-      W('差不多', 'chàbuduō', 'about the same; almost'),
       W('至少', 'zhìshǎo', 'at least'),
       W('许多', 'xǔduō', 'many, a great deal of'),
       W('所有', 'suǒyǒu', 'all'),
@@ -144,10 +139,9 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Going places', 'Flights, traffic and famous sights', 0xFF1E88E5, tag: 'HSK 4 · Unit 12', level: 4, [
-    Lesson(id: 'h4-go-1', title: 'Flights and visas', subtitle: '乘坐 · 航班 · 出发', kind: _v, words: [
+    Lesson(id: 'h4-go-1', title: 'Flights and visas', subtitle: '乘坐 · 航班 · 签证', kind: _v, words: [
       W('乘坐', 'chéngzuò', 'to ride, to travel by'),
       W('航班', 'hángbān', 'flight'),
-      W('出发', 'chūfā', 'to set off'),
       W('签证', 'qiānzhèng', 'visa'),
       W('大使馆', 'dàshǐguǎn', 'embassy'),
       W('首都', 'shǒudū', 'capital city'),
@@ -161,7 +155,6 @@ const hsk4Part2Units = <Unit>[
       W('堵车', 'dǔchē', 'traffic jam'),
       W('加油站', 'jiāyóuzhàn', 'petrol station'),
       W('交通', 'jiāotōng', 'traffic, transport'),
-      W('方向', 'fāngxiàng', 'direction'),
       W('对面', 'duìmiàn', 'opposite'),
       W('入口', 'rùkǒu', 'entrance'),
       W('桥', 'qiáo', 'bridge'),
@@ -185,9 +178,8 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Weather and nature', 'Climate, plants, animals and light', 0xFF43A047, tag: 'HSK 4 · Unit 13', level: 4, [
-    Lesson(id: 'h4-nat-1', title: 'Warm or dry?', subtitle: '温度 · 凉快 · 暖和', kind: _v, words: [
+    Lesson(id: 'h4-nat-1', title: 'Warm or dry?', subtitle: '温度 · 暖和 · 干燥', kind: _v, words: [
       W('温度', 'wēndù', 'temperature'),
-      W('凉快', 'liángkuai', 'nice and cool'),
       W('暖和', 'nuǎnhuo', 'warm'),
       W('干燥', 'gānzào', 'dry'),
       W('湿润', 'shīrùn', 'moist, humid'),
@@ -231,7 +223,6 @@ const hsk4Part2Units = <Unit>[
       W('家具', 'jiājù', 'furniture'),
       W('窗户', 'chuānghu', 'window'),
       W('墙', 'qiáng', 'wall'),
-      W('洗衣机', 'xǐyījī', 'washing machine'),
       W('垃圾桶', 'lājītǒng', 'rubbish bin'),
       W('盒子', 'hézi', 'box'),
       W('座位', 'zuòwèi', 'seat'),
@@ -268,8 +259,7 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Body and actions', 'Sleep, movement, life and age', 0xFFE53935, tag: 'HSK 4 · Unit 15', level: 4, [
-    Lesson(id: 'h4-body-4', title: 'Sleep and dreams', subtitle: '嘴 · 血 · 躺', kind: _v, words: [
-      W('嘴', 'zuǐ', 'mouth (on the face)'),
+    Lesson(id: 'h4-body-4', title: 'Sleep and dreams', subtitle: '血 · 躺 · 醒', kind: _v, words: [
       W('血', 'xuè', 'blood'),
       W('躺', 'tǎng', 'to lie down'),
       W('醒', 'xǐng', 'to wake up'),
@@ -294,10 +284,9 @@ const hsk4Part2Units = <Unit>[
       S(['大家', '都', '鼓掌', '了'], 'dàjiā dōu gǔzhǎng le', 'Everyone clapped.'),
       S(['进', '房间', '以前', '请', '脱', '鞋'], 'jìn fángjiān yǐqián qǐng tuō xié', 'Please take off your shoes before going in.'),
     ]),
-    Lesson(id: 'h4-body-6', title: 'Life and age', subtitle: '生命 · 年龄 · 出生', kind: _v, words: [
+    Lesson(id: 'h4-body-6', title: 'Life and age', subtitle: '生命 · 年龄 · 性别', kind: _v, words: [
       W('生命', 'shēngmìng', 'life'),
       W('年龄', 'niánlíng', 'age'),
-      W('出生', 'chūshēng', 'to be born'),
       W('性别', 'xìngbié', 'sex, gender'),
       W('死', 'sǐ', 'to die'),
       W('难受', 'nánshòu', 'to feel unwell, upset'),
@@ -314,9 +303,7 @@ const hsk4Part2Units = <Unit>[
       W('报名', 'bàomíng', 'to sign up'),
       W('预习', 'yùxí', 'to prepare a lesson in advance'),
       W('填空', 'tiánkòng', 'to fill in the blanks'),
-      W('页', 'yè', 'page'),
       W('篇', 'piān', '(counting word for articles, essays)'),
-      W('词典', 'cídiǎn', 'dictionary of words and phrases'),
     ], sentences: [
       S(['我', '哥哥', '去年', '毕业', '了'], 'wǒ gēge qùnián bìyè le', 'My older brother graduated last year.'),
       S(['我', '想', '报名', '参加', '比赛'], 'wǒ xiǎng bàomíng cānjiā bǐsài', 'I want to sign up for the competition.'),
@@ -328,7 +315,6 @@ const hsk4Part2Units = <Unit>[
       W('小说', 'xiǎoshuō', 'novel'),
       W('杂志', 'zázhì', 'magazine'),
       W('日记', 'rìjì', 'diary'),
-      W('语言', 'yǔyán', 'language'),
       W('表达', 'biǎodá', 'to express (in words)'),
     ], sentences: [
       S(['这', '篇', '文章', '写', '得', '很', '好'], 'zhè piān wénzhāng xiě de hěn hǎo', 'This article is well written.'),
@@ -382,7 +368,6 @@ const hsk4Part2Units = <Unit>[
       W('传真', 'chuánzhēn', 'fax'),
       W('表格', 'biǎogé', 'form, table'),
       W('材料', 'cáiliào', 'materials, documents'),
-      W('号码', 'hàomǎ', 'number (phone, room…)'),
       W('地址', 'dìzhǐ', 'address'),
     ], sentences: [
       S(['你', '的', '手机', '号码', '是', '多少'], 'nǐ de shǒujī hàomǎ shì duōshao', "What's your mobile number?"),
@@ -424,7 +409,6 @@ const hsk4Part2Units = <Unit>[
       W('人民币', 'rénmínbì', 'RMB (Chinese money)'),
       W('现代', 'xiàndài', 'modern'),
       W('世纪', 'shìjì', 'century'),
-      W('发展', 'fāzhǎn', 'to develop'),
       W('制造', 'zhìzào', 'to make, to manufacture'),
     ], sentences: [
       S(['中国', '发展', '得', '很', '快'], 'Zhōngguó fāzhǎn de hěn kuài', 'China is developing fast.'),
@@ -437,7 +421,6 @@ const hsk4Part2Units = <Unit>[
       W('消息', 'xiāoxi', 'news, information'),
       W('广播', 'guǎngbō', 'broadcast, radio'),
       W('广告', 'guǎnggào', 'advert'),
-      W('网站', 'wǎngzhàn', 'website'),
       W('观众', 'guānzhòng', 'audience, viewers'),
     ], sentences: [
       S(['我', '有', '一', '个', '好', '消息'], 'wǒ yǒu yí ge hǎo xiāoxi', 'I have some good news.'),
@@ -472,9 +455,8 @@ const hsk4Part2Units = <Unit>[
       S(['你', '误会', '我', '了'], 'nǐ wùhuì wǒ le', "You've misunderstood me."),
       S(['我', '对', '你', '有', '信心'], 'wǒ duì nǐ yǒu xìnxīn', 'I have confidence in you.'),
     ]),
-    Lesson(id: 'h4-heart-3', title: 'Good times', subtitle: '陪 · 请客 · 干杯', kind: _v, words: [
+    Lesson(id: 'h4-heart-3', title: 'Good times', subtitle: '陪 · 干杯 · 祝贺', kind: _v, words: [
       W('陪', 'péi', 'to keep someone company'),
-      W('请客', 'qǐngkè', 'to treat (someone to a meal)'),
       W('干杯', 'gānbēi', 'cheers!'),
       W('祝贺', 'zhùhè', 'to congratulate'),
       W('开玩笑', 'kāi wánxiào', 'to joke'),
@@ -487,10 +469,8 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Free time', 'Sport, shows and going out', 0xFFFFA000, tag: 'HSK 4 · Unit 20', level: 4, [
-    Lesson(id: 'h4-fun-1', title: 'Games and shows', subtitle: '乒乓球 · 羽毛球 · 网球', kind: _v, words: [
+    Lesson(id: 'h4-fun-1', title: 'Games and shows', subtitle: '乒乓球 · 弹钢琴 · 京剧', kind: _v, words: [
       W('乒乓球', 'pīngpāngqiú', 'table tennis'),
-      W('羽毛球', 'yǔmáoqiú', 'badminton'),
-      W('网球', 'wǎngqiú', 'tennis'),
       W('弹钢琴', 'tán gāngqín', 'to play the piano'),
       W('京剧', 'jīngjù', 'Peking opera'),
       W('演出', 'yǎnchū', 'performance; to perform'),
@@ -554,9 +534,8 @@ const hsk4Part2Units = <Unit>[
       S(['你', '到底', '想', '做', '什么'], 'nǐ dàodǐ xiǎng zuò shénme', 'What on earth do you want to do?'),
       S(['千万', '别', '忘记'], 'qiānwàn bié wàngjì', "Whatever you do, don't forget."),
     ]),
-    Lesson(id: 'h4-think-3', title: 'Ideas and reasons', subtitle: '主意 · 方法 · 方面', kind: _v, words: [
+    Lesson(id: 'h4-think-3', title: 'Ideas and reasons', subtitle: '主意 · 方面 · 关键', kind: _v, words: [
       W('主意', 'zhǔyi', 'idea, plan'),
-      W('方法', 'fāngfǎ', 'method (a way of doing)'),
       W('方面', 'fāngmiàn', 'aspect, side'),
       W('关键', 'guānjiàn', 'key, crucial'),
       W('条件', 'tiáojiàn', 'condition'),
@@ -595,10 +574,9 @@ const hsk4Part2Units = <Unit>[
       S(['这', '个', '沙发', '很', '软'], 'zhège shāfā hěn ruǎn', 'This sofa is soft.'),
       S(['他', '的', '经验', '很', '丰富'], 'tā de jīngyàn hěn fēngfù', 'He has a wealth of experience.'),
     ]),
-    Lesson(id: 'h4-desc-2', title: 'Very and quite', subtitle: '十分 · 极其 · 挺', kind: _v, words: [
+    Lesson(id: 'h4-desc-2', title: 'Very and quite', subtitle: '十分 · 极其 · 实在', kind: _v, words: [
       W('十分', 'shífēn', 'very, fully'),
       W('极其', 'jíqí', 'extremely (in writing)'),
-      W('挺', 'tǐng', 'quite, rather'),
       W('实在', 'shízài', 'really, truly'),
       W('正好', 'zhènghǎo', 'just right, just in time'),
       W('直接', 'zhíjiē', 'direct(ly)'),
@@ -623,8 +601,7 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Getting things done', 'Daily life, posting, using things, here and there', 0xFF26A69A, tag: 'HSK 4 · Unit 23', level: 4, [
-    Lesson(id: 'h4-life-1', title: 'Daily life', subtitle: '生活 · 适应 · 养成', kind: _v, words: [
-      W('生活', 'shēnghuó', 'life (day to day)'),
+    Lesson(id: 'h4-life-1', title: 'Daily life', subtitle: '适应 · 养成 · 食品', kind: _v, words: [
       W('适应', 'shìyìng', 'to adapt, to get used to'),
       W('养成', 'yǎngchéng', 'to form (a habit)'),
       W('食品', 'shípǐn', 'food (products)'),
@@ -637,12 +614,10 @@ const hsk4Part2Units = <Unit>[
       S(['我们', '要', '养成', '好', '习惯'], 'wǒmen yào yǎngchéng hǎo xíguàn', 'We should build good habits.'),
       S(['祝', '你', '一切', '顺利'], 'zhù nǐ yíqiè shùnlì', 'I hope everything goes well for you.'),
     ]),
-    Lesson(id: 'h4-life-2', title: 'Posting and picking up', subtitle: '寄 · 取 · 收', kind: _v, words: [
+    Lesson(id: 'h4-life-2', title: 'Posting and picking up', subtitle: '寄 · 取 · 交', kind: _v, words: [
       W('寄', 'jì', 'to post, to mail'),
       W('取', 'qǔ', 'to fetch, to collect'),
-      W('收', 'shōu', 'to receive'),
       W('交', 'jiāo', 'to hand in; to make (friends)'),
-      W('丢', 'diū', 'to lose (something)'),
       W('留', 'liú', 'to stay; to leave (behind)'),
       W('密码', 'mìmǎ', 'password'),
     ], sentences: [
@@ -663,8 +638,7 @@ const hsk4Part2Units = <Unit>[
       S(['你', '的', '手机', '响', '了'], 'nǐ de shǒujī xiǎng le', 'Your phone is ringing.'),
       S(['我', '的', '衣服', '破', '了'], 'wǒ de yīfu pò le', 'My clothes are torn.'),
     ]),
-    Lesson(id: 'h4-life-4', title: 'Here and there', subtitle: '到处 · 周围 · 内', kind: _v, words: [
-      W('到处', 'dàochù', 'everywhere'),
+    Lesson(id: 'h4-life-4', title: 'Here and there', subtitle: '周围 · 内 · 底', kind: _v, words: [
       W('周围', 'zhōuwéi', 'around, surroundings'),
       W('内', 'nèi', 'inside, within'),
       W('底', 'dǐ', 'bottom; end (of a month, year)'),
@@ -684,17 +658,15 @@ const hsk4Part2Units = <Unit>[
       W('师傅', 'shīfu', 'master; (polite word for drivers, workers)'),
       W('儿童', 'értóng', 'children'),
       W('俩', 'liǎ', 'two (people), both'),
-      W('咱们', 'zánmen', 'we (you and I)'),
       W('呀', 'ya', '(soft ending, like 啊)'),
     ], sentences: [
       S(['我', '妈妈', '是', '护士'], 'wǒ māma shì hùshi', 'My mum is a nurse.'),
       S(['师傅', '去', '火车站'], 'shīfu, qù huǒchēzhàn', 'Driver, to the railway station, please.'),
       S(['咱们', '俩', '一起', '去', '吧'], 'zánmen liǎ yìqǐ qù ba', "Let's go together, the two of us."),
     ]),
-    Lesson(id: 'h4-ppl-2', title: 'Change', subtitle: '改变 · 成为 · 发生', kind: _v, words: [
+    Lesson(id: 'h4-ppl-2', title: 'Change', subtitle: '改变 · 成为 · 引起', kind: _v, words: [
       W('改变', 'gǎibiàn', 'to change (something)'),
       W('成为', 'chéngwéi', 'to become'),
-      W('发生', 'fāshēng', 'to happen'),
       W('引起', 'yǐnqǐ', 'to cause, to lead to'),
       W('代替', 'dàitì', 'to replace'),
       W('积累', 'jīlěi', 'to build up, to accumulate'),
@@ -732,13 +704,11 @@ const hsk4Part2Units = <Unit>[
     ]),
   ]),
   Unit('Saying it well', 'Talking, ways of doing things and small useful words', 0xFF3F51B5, tag: 'HSK 4 · Unit 25', level: 4, [
-    Lesson(id: 'h4-say-1', title: 'Talking', subtitle: '对话 · 谈 · 流利', kind: _v, words: [
-      W('对话', 'duìhuà', 'dialogue, conversation'),
+    Lesson(id: 'h4-say-1', title: 'Talking', subtitle: '谈 · 流利 · 艺术', kind: _v, words: [
       W('谈', 'tán', 'to talk, to discuss'),
       W('流利', 'liúlì', 'fluent'),
       W('艺术', 'yìshù', 'art'),
       W('连', 'lián', 'even (连…都…)'),
-      W('遍', 'biàn', 'time (from start to finish)'),
       W('顿', 'dùn', '(counting word for meals)'),
     ], sentences: [
       S(['他', '的', '汉语', '说', '得', '很', '流利'], 'tā de Hànyǔ shuō de hěn liúlì', 'He speaks Chinese fluently.'),
@@ -764,17 +734,13 @@ const hsk4Part2Units = <Unit>[
       W('由', 'yóu', 'by, from'),
       W('之', 'zhī', '(the written 的, as in 之一 "one of")'),
       W('无', 'wú', 'not have, without'),
-      W('行', 'xíng', 'OK, all right'),
-      W('最好', 'zuìhǎo', 'had better'),
       W('随便', 'suíbiàn', 'as you like'),
     ], sentences: [
       S(['你', '最好', '早上', '去'], 'nǐ zuìhǎo zǎoshang qù', "You'd better go in the morning."),
       S(['行', '我们', '明天', '见面'], 'xíng, wǒmen míngtiān jiànmiàn', "OK, let's meet tomorrow."),
       S(['这', '个', '问题', '由', '我', '负责'], 'zhège wèntí yóu wǒ fùzé', "I'll take care of this problem."),
     ]),
-    Lesson(id: 'h4-say-4', title: 'Odds and ends', subtitle: '发 · 尝 · 假', kind: _v, words: [
-      W('发', 'fā', 'to send; to give out'),
-      W('尝', 'cháng', 'to taste'),
+    Lesson(id: 'h4-say-4', title: 'Odds and ends', subtitle: '假 · 省 · 缺少', kind: _v, words: [
       W('假', 'jiǎ', 'fake, false'),
       W('省', 'shěng', 'province; to save (money, time)'),
       W('缺少', 'quēshǎo', 'to lack'),

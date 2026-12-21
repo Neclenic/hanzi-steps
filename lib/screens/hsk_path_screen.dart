@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/course.dart';
 import '../data/exam.dart';
+import '../data/hsk_levels.dart';
 import '../logic/exam.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
@@ -60,8 +61,10 @@ class HskPathScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Levels ${levels.first}–${levels.last} follow the classic HSK word lists. '
-                    'HSK 5–6 and the HSK 3.0 word lists are coming.',
+                    level <= 3
+                        ? 'Every word of level $level in the new HSK 3.0 syllabus.'
+                        : 'HSK $level is part-way: ${hskWordsOf(level).length} of its '
+                            '${hskSyllabus[level]!.length} HSK 3.0 words so far.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                   ),
@@ -128,7 +131,7 @@ class HskPathScreen extends StatelessWidget {
   }
 }
 
-/// Shows how far along HSK 1 you are and how well the words are sticking.
+/// Shows how far along an HSK level you are and how well the words are sticking.
 class _CourseCard extends StatelessWidget {
   final Progress progress;
   final int level;
@@ -139,7 +142,8 @@ class _CourseCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final hsk = hskWordsOf(level).map((w) => w.hanzi).toSet();
     final learned = progress.learnedWords.where((w) => hsk.contains(w.hanzi)).map((w) => w.hanzi).toSet().length;
-    final total = hsk.length;
+    // Out of the whole official list, so a level that is still being written can't look finished.
+    final total = hskSyllabus[level]?.length ?? hsk.length;
     final boxes = progress.boxCounts;
     final strong = boxes[4] + boxes[5] + boxes[6];
     final due = progress.dueWords.length;

@@ -48,19 +48,11 @@ const storyExtras = <String, (String, String)>{
   '八十': ('bāshí', 'eighty'),
   // extra words
   '只': ('zhī', '(counting word for animals)'), // not 只 zhǐ "only" from HSK 3
-  '前': ('qián', 'ago / before'),
-  '饭': ('fàn', 'meal / food'),
   '杯': ('bēi', 'a cup of'),
-  '你们': ('nǐmen', 'you (more than one)'),
-  '火车': ('huǒchē', 'train'),
-  '动物园': ('dòngwùyuán', 'zoo'),
-  '他们': ('tāmen', 'they / them'),
   '汉字': ('Hànzì', 'Chinese characters'),
   '农民': ('nóngmín', 'farmer'),
   '兔子': ('tùzi', 'rabbit'),
-  '跑': ('pǎo', 'to run'),
   '蛇': ('shé', 'snake'),
-  '酒': ('jiǔ', 'wine / alcohol'),
   '守株待兔': ('shǒu zhū dài tù', '"guard the tree, wait for rabbits": waiting for luck instead of working'),
   '画蛇添足': ('huà shé tiān zú', '"draw a snake, add feet": ruining something by doing too much'),
 };

@@ -1,4 +1,5 @@
 import '../data/course.dart';
+import '../data/hsk_levels.dart';
 import '../data/reading.dart';
 import '../data/stories.dart';
 
@@ -10,8 +11,8 @@ class StoryWord {
   final Word? courseWord; // the course word, if the course teaches it
   const StoryWord(this.hanzi, this.pinyin, this.meaning, this.courseWord);
 
-  /// The HSK level (1 to 4) of this word, or null if it isn't on an HSK list.
-  int? get hskLevel => courseWord?.hsk == true ? levelOfWord(hanzi) : null;
+  /// The HSK 3.0 level of this word, or null for an extra word of the story or one on no list.
+  int? get hskLevel => courseWord == null ? null : hskLevelOf(hanzi);
 
   bool get isHsk1 => hskLevel == 1;
 }

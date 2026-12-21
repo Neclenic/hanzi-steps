@@ -66,7 +66,7 @@ void main() {
     await tester.binding.setSurfaceSize(const Size(1200, 2000));
     await tester.pumpWidget(MaterialApp(home: HomeScreen(progress: progress)));
     await tester.pumpAndSettle();
-    expect(find.text('CONTINUE · HSK'), findsOneWidget);
+    expect(find.text('CONTINUE · HSK 3.0'), findsOneWidget);
     expect(find.text('HSK 1 · Meet the four tones'), findsOneWidget);
     expect(find.text('STUDYING'), findsOneWidget);
     // Integrated Chinese has no lessons yet: no chip for it, and its course card says so.
@@ -116,7 +116,7 @@ void main() {
     expect(find.text('Stories'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text('CONTINUE · HSK'), findsOneWidget);
+    expect(find.text('CONTINUE · HSK 3.0'), findsOneWidget);
     expect(find.text('Stories'), findsNothing);
   });
 

@@ -7,7 +7,7 @@ import 'textbook.dart';
 /// Looks up a word in an idiom story: the story's own words first, then the textbook and course.
 Word? idiomWord(String token) {
   final i = idiomExtras[token];
-  if (i != null) return Word(token, i.$1, i.$2, hsk: false);
+  if (i != null) return Word(token, i.$1, i.$2);
   return tbWord(token);
 }
 

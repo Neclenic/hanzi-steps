@@ -328,7 +328,7 @@ class _WordSheetState extends State<_WordSheet> {
               ? 'HSK ${w.hskLevel} word'
               : course != null
                   ? 'Extra word from the course'
-                  : 'Not on the HSK 1–4 lists',
+                  : 'Extra word from the story',
           style: TextStyle(color: scheme.onSurfaceVariant),
         ),
         if (course != null) ...[
