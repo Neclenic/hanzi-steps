@@ -11,7 +11,13 @@ import 'widgets/badge_watcher.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final progress = await Progress.load();
+  final Progress progress;
+  try {
+    progress = await Progress.load();
+  } catch (e) {
+    runApp(ProgressProblem(error: e));
+    return;
+  }
   await Settings.instance.load();
   // Look for a Chinese voice, but never let that hold up the app for long.
   await Speech.instance.init().timeout(const Duration(seconds: 3), onTimeout: () {});
@@ -41,6 +47,37 @@ const chineseFonts = [
   'Source Han Sans SC',
   'WenQuanYi Micro Hei',
 ];
+
+/// Shown instead of the app when the saved progress can't be opened, so nothing is overwritten.
+class ProgressProblem extends StatelessWidget {
+  final Object error;
+  const ProgressProblem({super.key, required this.error});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Hanzi Steps',
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text("Your saved progress couldn't be opened",
+                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  const Text('Nothing has been deleted. Close every Hanzi Steps window and open the app again. '
+                      'If this message comes back, restart the computer, then report the text below on GitHub.'),
+                  const SizedBox(height: 16),
+                  SelectableText('$error', style: const TextStyle(fontSize: 13)),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
 
 class HanziStepsApp extends StatelessWidget {
   final Progress progress;

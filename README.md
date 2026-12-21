@@ -257,6 +257,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 |---|---|
 | All lesson content (words, pinyin, meanings) | `lib/data/hsk1.dart`, `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart`; put together in `lib/data/course.dart` |
 | The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
+| Saved progress (a SQLite database on the learner's own computer) | `lib/db/database.dart` (tables), `lib/db/progress_store.dart` (reading, saving, bringing over older progress), `lib/logic/progress.dart` |
 | Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
 | Text still waiting for a recording | `tool/voice_pending.txt` |
 | Daily goal reminders | `lib/logic/reminders.dart` |
@@ -314,6 +315,14 @@ To add words, copy a `Word('你好', 'nǐ hǎo', 'hello')` line in `hsk1.dart` a
 Questions for new words are created automatically. To add a sentence, add a
 `Sentence(['我', '是', '学生'], 'wǒ shì xuésheng', 'I am a student.')` line to a lesson;
 each tile must be a word taught in that lesson or earlier (the tests check this).
+
+## Saved progress
+
+Progress is kept in `hanzi_steps.sqlite` in the app's data folder, with [drift](https://drift.simonbinder.eu).
+Nothing is sent anywhere. Settings (colours, speed, reminders) stay in shared_preferences. After changing a
+table in `lib/db/database.dart`, raise `schemaVersion`, add a migration step, and run
+`dart run build_runner build`. For the browser version, `web/sqlite3.wasm` and `web/drift_worker.js` must match
+the versions of the sqlite3 and drift packages (both are on those packages' GitHub release pages).
 
 ## Checks
 
