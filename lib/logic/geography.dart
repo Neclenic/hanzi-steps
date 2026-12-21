@@ -3,6 +3,7 @@ import 'dart:math';
 import '../data/geography/modules.dart';
 import '../data/pinyin_chart.dart';
 import 'progress.dart';
+import 'settings.dart';
 
 /// Something to answer in Chinese: a place, or a term from a question card.
 class GeoAnswer {
@@ -238,7 +239,7 @@ List<T> pickGeoItems<T>(List<T> pool, String Function(T) key, Progress progress,
     final k = key(x);
     if (progress.geoDue(k)) {
       due.add(x);
-    } else if (progress.geoBox(k) == 0) {
+    } else if (!progress.geoSeen(k)) {
       fresh.add(x);
     } else {
       rest.add(x);
@@ -265,4 +266,53 @@ String ordinal(int n) => switch (n) {
   2 => '2nd',
   3 => '3rd',
   _ => '${n}th',
+};
+
+// —— Questions ——
+
+/// One question to answer in Chinese.
+class GeoQuestion {
+  final String item; // progress key
+  final String prompt;
+  final String? sub;
+  final GeoAnswer answer;
+  final String? place; // shown on the map
+  final String explain;
+  const GeoQuestion(this.item, this.prompt, this.sub, this.answer, this.place, this.explain);
+
+  /// "What is the province lit up on the map?"
+  GeoQuestion.place(GeoPlace p)
+      : this(
+          geoPlaceItem(p.id),
+          'What is the ${p.kind.english.toLowerCase()} lit up on the map?',
+          '${p.kind.hanzi}${Settings.instance.geoEnglishHint ? ' · ${p.english}' : ''}',
+          GeoAnswer.place(p),
+          p.id,
+          p.note,
+        );
+
+  GeoQuestion.card(GeoCard c) : this(geoCardItem(c.id), c.question, null, GeoAnswer.card(c), c.place, c.explain);
+
+  /// The question for a review item ("p:yunnan", "c:m02-puer"), or null if it no longer exists.
+  static GeoQuestion? of(String item) {
+    if (item.startsWith('p:')) {
+      final p = geoPlaceById[item.substring(2)];
+      return p == null ? null : GeoQuestion.place(p);
+    }
+    for (final m in geoModules) {
+      for (final c in m.cards) {
+        if (geoCardItem(c.id) == item) return GeoQuestion.card(c);
+      }
+    }
+    return null;
+  }
+
+  /// Is the question about a place on the map (rather than a question card)?
+  bool get isPlace => item.startsWith('p:');
+}
+
+/// The map layers that show places of this kind.
+Set<GeoLayer> layersFor(GeoKind k) => {
+  for (final l in GeoLayer.values)
+    if (l.contains(k)) l,
 };

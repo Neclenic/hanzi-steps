@@ -3,6 +3,7 @@ import 'dart:math';
 import '../data/course.dart';
 import '../data/stories.dart';
 import '../data/textbook.dart';
+import 'exercises.dart';
 
 /// Looks up a word from a textbook lesson: textbook extras first, then story extras,
 /// then the course. Returns null for punctuation.
@@ -130,6 +131,7 @@ TbQuestion _charQuestion(TbChar c, List<TbChar> pool, int kind, Random r) {
         correct: opts.indexOf(right),
         explain: _wordLabel(right),
         speak: right,
+        tag: c.char,
       );
     }
   }
@@ -143,6 +145,7 @@ TbQuestion _charQuestion(TbChar c, List<TbChar> pool, int kind, Random r) {
       correct: opts.indexOf(c.meaning),
       explain: _charLabel(c),
       speak: c.char,
+      tag: c.char,
     );
   }
   // Characters that sound the same would make it a guess, so leave them out.
@@ -157,8 +160,44 @@ TbQuestion _charQuestion(TbChar c, List<TbChar> pool, int kind, Random r) {
     explain: _charLabel(c),
     speak: c.char,
     bigOptions: true,
+    tag: c.char,
   );
 }
+
+// ---------------- Review cards ----------------
+
+/// Every new character of the textbook, by character (the first lesson that teaches it).
+final Map<String, TbChar> _tbChars = () {
+  final out = <String, TbChar>{};
+  for (final l in tbLessons) {
+    for (final c in l.chars) {
+      out.putIfAbsent(c.char, () => c);
+    }
+  }
+  return out;
+}();
+
+TbChar? tbCharFor(String char) => _tbChars[char];
+
+/// The review deck a textbook character belongs to. When the HSK course teaches it as a word, it
+/// shares that word's card, so you're never asked the same thing twice.
+String tbDeck(TbChar c) => wordFor(c.char)?.pinyin == c.pinyin ? 'word' : 'tb';
+
+/// One question about a textbook character for the daily review.
+ChoiceStep tbReviewStep(TbChar c, Random r) {
+  final unit = tbUnits.firstWhere((u) => u.lessons.any((l) => l.chars.contains(c)));
+  final pool = [for (final l in unit.lessons) ...l.chars];
+  final q = _charQuestion(c, pool, r.nextInt(3), r) as TbChoice;
+  return ChoiceStep(
+    instruction: q.heading,
+    prompt: q.prompt,
+    options: [for (final o in q.options) ChoiceOption(o, big: q.bigOptions)],
+    correct: q.correct,
+    explain: q.explain,
+  );
+}
+
+// ---------------- Questions from a lesson ----------------
 
 TbQuestion _fillQuestion(TbFill f, Random r) {
   final opts = [...f.options]..shuffle(r);

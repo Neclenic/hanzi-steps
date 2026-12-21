@@ -2,20 +2,37 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../logic/srs.dart';
+
 part 'database.g.dart';
 
 // The learner's progress, in one SQLite file on their own computer (nothing is sent anywhere).
 // Only lib/db/progress_store.dart reads and writes it. After changing a table, raise
 // schemaVersion, add the step to `migration`, and run:  dart run build_runner build
 
-/// What is waiting for review. [deck] is 'word' or 'geo' (places and geography cards).
+/// What is on the review list. [deck] is 'word', 'geo' (places and geography cards) or 'tb'
+/// (characters of the school textbook).
 class ReviewCards extends Table {
   TextColumn get deck => text()();
   TextColumn get item => text()();
-  IntColumn get box => integer()(); // 1 to 6
-  IntColumn get due => integer()(); // the day it is due, in days since 1970
+  // FSRS numbers, see CardState in lib/logic/srs.dart. Days are counted from 1970.
+  RealColumn get stability => real().nullable()();
+  RealColumn get difficulty => real().nullable()();
+  IntColumn get last => integer().nullable()();
+  IntColumn get due => integer()();
+  IntColumn get reps => integer().withDefault(const Constant(0))();
+  IntColumn get lapses => integer().withDefault(const Constant(0))();
   @override
   Set<Column> get primaryKey => {deck, item};
+}
+
+/// Every review answer. Later, the schedule can be fitted to the learner's own memory with these.
+class ReviewAnswers extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get deck => text()();
+  TextColumn get item => text()();
+  IntColumn get day => integer()();
+  BoolColumn get wasRight => boolean()();
 }
 
 /// Right and total answers, by kind ('toneStats', 'geoStats', …) and item ('3', 'p:yunnan').
@@ -63,7 +80,7 @@ class SavedValues extends Table {
   Set<Column> get primaryKey => {name};
 }
 
-@DriftDatabase(tables: [ReviewCards, Scores, Tallies, DayTotals, ListItems, SavedValues])
+@DriftDatabase(tables: [ReviewCards, ReviewAnswers, Scores, Tallies, DayTotals, ListItems, SavedValues])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -76,5 +93,42 @@ class AppDatabase extends _$AppDatabase {
         ));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) await _boxesToFsrs(m);
+        },
+      );
+
+  /// Version 1 kept a review box (1 to 6) for each card. Version 2 keeps FSRS numbers.
+  Future<void> _boxesToFsrs(Migrator m) async {
+    final old = await customSelect('SELECT c.deck, c.item, c.box, c.due, t.amount AS trouble FROM review_cards c '
+            "LEFT JOIN tallies t ON c.deck = 'word' AND t.kind = 'trouble' AND t.item = c.item")
+        .get();
+    await m.drop(reviewCards);
+    await m.createTable(reviewCards);
+    await m.createTable(reviewAnswers);
+    final today = dayNumber(DateTime.now());
+    await batch((b) => b.insertAll(reviewCards, [
+          for (final r in old)
+            cardRow(
+              r.read<String>('deck'),
+              r.read<String>('item'),
+              cardFromBox(r.read<int>('box'), r.read<int>('due'), today, trouble: r.readNullable<int>('trouble') ?? 0),
+            ),
+        ]));
+  }
+
+  static ReviewCardsCompanion cardRow(String deck, String item, CardState c) => ReviewCardsCompanion.insert(
+        deck: deck,
+        item: item,
+        stability: Value(c.stability),
+        difficulty: Value(c.difficulty),
+        last: Value(c.last),
+        due: c.due,
+        reps: Value(c.reps),
+        lapses: Value(c.lapses),
+      );
 }

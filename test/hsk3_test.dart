@@ -62,8 +62,8 @@ void main() {
       expect(p.isDone(lesson('n1-talk-1')), isTrue);
       expect(p.isDone(lesson('n1-talk-2')), isFalse);
       expect(p.isDone(lesson('greet-1')), isTrue);
-      // The review boxes themselves are untouched.
-      expect(p.boxCounts[4], known.length);
+      // Box 4 waited a week, so these words still count as well remembered.
+      expect(p.strongWords, known.length);
     });
 
     test('words a finished lesson used to teach stay in review', () async {

@@ -374,14 +374,23 @@ class _TbLessonScreenState extends State<TbLessonScreen> {
 
   TbLesson get _l => widget.lesson;
 
+  /// How it went with each new character in the last round, for the review list.
+  final _answers = <String, bool>{};
+
   void _exercises() => Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => TbQuizScreen(
           title: '第${_l.number}课 · 练习',
-          build: () => buildTbExercises(_l),
+          build: () {
+            _answers.clear();
+            return buildTbExercises(_l);
+          },
+          onAnswer: (q, right) {
+            if (q is TbChoice && q.tag != null) _answers[q.tag!] = (_answers[q.tag!] ?? true) && right;
+          },
           note: 'Lesson ${_l.number} is done. Read the text aloud once more to remember it.',
           onFinish: (right, total) async {
             final xp = 10 + right;
-            await widget.progress.finishTextbook(_l.id, xp);
+            await widget.progress.finishTextbook(_l.id, xp, answers: {..._answers});
             return xp;
           },
         ),

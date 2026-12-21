@@ -72,11 +72,10 @@ Map<String, Object> _oldProgress() => {
 void _expectOldProgress(Progress p) {
   expect(p.completed, {'greet-1', 'greet-2'});
   expect((p.xp, p.streak, p.bestStreak, p.daysAway), (320, 5, 9, 0));
-  expect(p.boxCounts[3], 1);
-  expect(p.boxCounts[6], 1);
+  expect(p.strongWords, 1, reason: '好 was in box 6');
   expect(p.dueWords.map((w) => w.hanzi), contains('你'));
   expect(p.dueWords.map((w) => w.hanzi), isNot(contains('好')));
-  expect((p.geoBox('p:yunnan'), p.geoDue('p:yunnan')), (2, true));
+  expect((p.geoSeen('p:yunnan'), p.geoLearned('p:yunnan'), p.geoDue('p:yunnan')), (true, false, true));
   expect(p.troubleWords.map((e) => (e.$1.hanzi, e.$2)), [('好', 4)]);
   expect((p.xpToday, p.weekSeconds(), p.weekNewWords()), (25, 600, 7));
   expect((p.dailyGoal, p.goalDays), (30, 12));
@@ -183,10 +182,9 @@ void main() {
     p = await start();
     expect(p.isDone(lesson), isTrue);
     expect((p.xp, p.xpToday, p.streak), (15, 15, 1));
-    expect(p.boxCounts[1], words.length);
     expect(p.dueWords.map((w) => w.hanzi), [words.last], reason: 'only the wrong one is due today');
     expect(p.weakWordCount, 1);
-    expect(p.geoBox('p:yunnan'), 1);
+    expect((p.geoSeen('p:yunnan'), p.geoDue('p:yunnan')), (true, false));
     expect(p.toneStats, {3: (1, 1)});
     expect(p.myWords, ['好', '你']);
     expect(p.pandaName, 'Mochi');

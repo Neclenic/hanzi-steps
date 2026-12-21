@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
-import '../logic/exercises.dart';
+import '../logic/daily_review.dart';
 import '../logic/panda.dart';
 import '../logic/progress.dart';
-import '../screens/lesson_screen.dart';
+import '../screens/daily_review_screen.dart';
 import 'anim.dart';
 
 /// The pet panda, drawn in code so it can breathe, blink and change its face.
@@ -281,10 +281,9 @@ class PandaCard extends StatelessWidget {
     final xp = progress.xp;
     final stage = pandaStageFor(xp);
     final mood = pandaMoodOf(progress);
-    final due = progress.dueWords.length;
+    final due = dueCount(progress);
     final next = stage + 1 < pandaStages.length ? pandaStages[stage + 1] : null;
     final from = pandaStages[stage].xp;
-    final canFeed = due > 0 && progress.wordsToPractice().length >= 2;
     return Card(
       margin: const EdgeInsets.only(top: 4, bottom: 4),
       child: Padding(
@@ -338,11 +337,11 @@ class PandaCard extends StatelessWidget {
                     ),
                   ]),
                 ),
-                if (canFeed) ...[
+                if (due > 0) ...[
                   const SizedBox(width: 8),
                   FilledButton.tonalIcon(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => LessonScreen(lesson: practiceLesson(progress.wordsToPractice()), progress: progress),
+                      builder: (_) => DailyReviewScreen(progress: progress),
                     )),
                     icon: const Text('🎋'),
                     label: const Text('Feed'),

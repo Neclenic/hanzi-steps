@@ -3,10 +3,8 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/srs.dart';
 import 'database.dart';
-
-/// A review card: its box (1 to 6) and the day it is due (days since 1970).
-typedef CardState = ({int box, int due});
 
 /// Everything the learner has done, kept in memory for quick reading and saved to the database
 /// with every change. Reads are instant; a write returns when it is on disk.
@@ -34,7 +32,14 @@ class ProgressStore {
 
   Future<void> _read() async {
     for (final r in await db.select(db.reviewCards).get()) {
-      (_cards[r.deck] ??= {})[r.item] = (box: r.box, due: r.due);
+      (_cards[r.deck] ??= {})[r.item] = CardState(
+        stability: r.stability,
+        difficulty: r.difficulty,
+        last: r.last,
+        due: r.due,
+        reps: r.reps,
+        lapses: r.lapses,
+      );
     }
     for (final r in await db.select(db.scores).get()) {
       (_scores[r.kind] ??= {})[r.item] = (r.rightAnswers, r.total);
@@ -61,9 +66,22 @@ class ProgressStore {
   Future<void> putCards(String deck, Map<String, CardState> changed) {
     (_cards[deck] ??= {}).addAll(changed);
     return db.batch((b) => b.insertAllOnConflictUpdate(db.reviewCards, [
-          for (final e in changed.entries)
-            ReviewCardsCompanion.insert(deck: deck, item: e.key, box: e.value.box, due: e.value.due),
+          for (final e in changed.entries) AppDatabase.cardRow(deck, e.key, e.value),
         ]));
+  }
+
+  /// Saves answers (item → right) along with the cards they changed.
+  Future<void> answerCards(String deck, Map<String, bool> answers, int day) {
+    final now = {
+      for (final e in answers.entries) e.key: answerCard(cards(deck)[e.key], e.value, day),
+    };
+    return together(() async {
+      await putCards(deck, now);
+      await db.batch((b) => b.insertAll(db.reviewAnswers, [
+            for (final e in answers.entries)
+              ReviewAnswersCompanion.insert(deck: deck, item: e.key, day: day, wasRight: e.value),
+          ]));
+    });
   }
 
   // ---- Right and total answers ----
@@ -156,6 +174,7 @@ class ProgressStore {
     _values.removeWhere((k, _) => !keep.contains(k));
     return db.transaction(() async {
       await db.delete(db.reviewCards).go();
+      await db.delete(db.reviewAnswers).go();
       await db.delete(db.scores).go();
       await db.delete(db.tallies).go();
       await db.delete(db.dayTotals).go();
@@ -208,10 +227,13 @@ class ProgressStore {
             ? [for (final x in v) (x as num).toInt()]
             : null;
 
+        final today = dayNumber(DateTime.now()), trouble = map('trouble');
         for (final MapEntry(:key, value: deck) in _oldCards.entries) {
           await putCards(deck, {
             for (final e in map(key).entries)
-              if (numbers(e.value, 2) case final n?) e.key: (box: n[0].clamp(1, 6), due: n[1]),
+              if (numbers(e.value, 2) case [final box, final due, ...])
+                e.key: cardFromBox(box, due, today,
+                    trouble: deck == 'word' ? switch (trouble[e.key]) { final num t => t.toInt(), _ => 0 } : 0),
           });
         }
         for (final kind in _oldScores) {

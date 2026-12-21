@@ -147,7 +147,8 @@ class RoundResults extends StatelessWidget {
   final int total;
   final int xp;
   final String? note;
-  final VoidCallback onAgain;
+  final VoidCallback? onAgain; // null: no second button
+  final String againLabel;
   const RoundResults({
     super.key,
     required this.title,
@@ -155,6 +156,7 @@ class RoundResults extends StatelessWidget {
     required this.total,
     required this.xp,
     required this.onAgain,
+    this.againLabel = 'AGAIN',
     this.note,
   });
 
@@ -181,12 +183,14 @@ class RoundResults extends StatelessWidget {
             const SizedBox(height: 28),
             Row(mainAxisSize: MainAxisSize.min, children: [
               OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('DONE')),
-              const SizedBox(width: 12),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: quizGreen),
-                onPressed: onAgain,
-                child: const Text('AGAIN'),
-              ),
+              if (onAgain != null) ...[
+                const SizedBox(width: 12),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: quizGreen),
+                  onPressed: onAgain,
+                  child: Text(againLabel),
+                ),
+              ],
             ]),
           ]),
         ),
