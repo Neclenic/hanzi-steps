@@ -469,6 +469,8 @@ void main() {
       ('Grammar', 'Grammar tips'),
       ('Stats & badges', 'Stats and badges'),
     ]) {
+      await tester.tap(find.byKey(ValueKey('tab-${_homeTabOf[tile]}')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(tile));
       await tester.pumpAndSettle();
       expect(find.text(title), findsOneWidget, reason: tile);
@@ -476,6 +478,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     Settings.instance.level = 2;
+    await tester.tap(find.byKey(const ValueKey('tab-learn')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mini exam'));
     await tester.pumpAndSettle();
@@ -483,3 +486,6 @@ void main() {
     Settings.instance.level = 1;
   });
 }
+
+/// Which tab of the home screen each activity is on.
+const _homeTabOf = {'Numbers': 'practice', 'Look-alikes': 'practice', 'Dictation': 'practice', 'Culture': 'read', 'My words': 'me', 'Placement test': 'learn', 'Dialogues': 'read', 'Tone pairs': 'practice', 'Type pinyin': 'practice', 'Games': 'practice', 'Grammar': 'practice', 'Stats & badges': 'me', 'Counting words': 'practice', 'From memory': 'practice', 'Radicals': 'practice', 'Idiom stories': 'read', 'Pinyin chart': 'practice', 'Survival phrases': 'practice'};

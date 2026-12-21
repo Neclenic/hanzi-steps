@@ -339,6 +339,18 @@ class Progress extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Course tracks (Integrated Chinese and other textbooks) ----
+
+  /// The lessons finished in a course track, by lesson id.
+  Set<String> trackDone(String track) => (_prefs.getStringList('trackDone_$track') ?? const []).toSet();
+
+  /// Marks a lesson of a course track as finished and adds the XP earned.
+  Future<void> finishTrackLesson(String track, String lessonId, int earnedXp) async {
+    await _prefs.setStringList('trackDone_$track', {...trackDone(track), lessonId}.toList());
+    await _addXp(earnedXp);
+    notifyListeners();
+  }
+
   // ---- Geography of China ----
   // Items are places on the map ("p:yunnan") and question cards ("c:m02-puer"). They move through
   // the same six boxes as words, but in a review list of their own, so geography never crowds
@@ -622,7 +634,10 @@ class Progress extends ChangeNotifier {
       'counters', 'toneStats', 'pairStats', 'dialoguesDone', 'badgesSeen', 'bestStreak', 'goalDays',
       'gameBest_match', 'gameBest_fall', 'lookStats', 'myWords', 'placementSeen', 'pandaName', 'tbDone',
       'timeDays', 'wordDays', 'reportSeen', 'challenge', 'measureStats', 'idiomsRead', 'examBest4', 'listenDone',
-      'listenBest', 'synStats', 'readDone', 'readBest']) {
+      'listenBest', 'synStats', 'readDone', 'readBest', 'geoReview', 'geoStats']) {
+      await _prefs.remove(k);
+    }
+    for (final k in _prefs.getKeys().where((k) => k.startsWith('trackDone_')).toList()) {
       await _prefs.remove(k);
     }
     notifyListeners();

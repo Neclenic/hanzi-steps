@@ -25,6 +25,13 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the course track the Continue card follows (see lib/screens/course_tracks.dart).
+  String get activeTrack => _prefs?.getString('activeTrack') ?? 'hsk';
+  set activeTrack(String v) {
+    _prefs?.setString('activeTrack', v);
+    notifyListeners();
+  }
+
   /// Geography: show the pinyin of the answer as a hint before answering.
   bool get geoPinyinHint => _prefs?.getBool('geoPinyinHint') ?? false;
   set geoPinyinHint(bool v) {

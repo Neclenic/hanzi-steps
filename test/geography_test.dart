@@ -78,6 +78,16 @@ void main() {
       expect(map.hit(const Offset(-100, -100), ['sichuan']), isNull);
     });
 
+    test('tapping any place where its name is shown selects that place, in every layer', () {
+      // 30 map units is about the tap tolerance on a phone-sized map; on PC it is smaller.
+      for (final layer in GeoLayer.values) {
+        final ids = placesIn({layer}).map((p) => p.id).toList();
+        for (final id in ids) {
+          expect(map.hit(map.anchorOf(id), ids, tolerance: 30), id, reason: '${layer.name}: $id');
+        }
+      }
+    });
+
     test('every character in the section can be written by hand', () {
       final chars = {
         for (final p in geoPlaces) ...p.hanzi.split(''),

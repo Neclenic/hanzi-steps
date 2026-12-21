@@ -17,6 +17,10 @@ class GeoMapData {
   final Map<String, Path> seas;
   final Map<String, List<List<Offset>>> rivers;
   final Map<String, Offset> points;
+
+  /// A label and tap point inside each shape, chosen by tool/make_china_map.py so that it is
+  /// well inside the shape and away from other places' dots.
+  final Map<String, Offset> anchors;
   final Path neighbours;
   final Path china;
   final Set<String> approx;
@@ -30,6 +34,7 @@ class GeoMapData {
     this.seas,
     this.rivers,
     this.points,
+    this.anchors,
     this.neighbours,
     this.china,
     this.approx,
@@ -72,9 +77,10 @@ class GeoMapData {
           ],
       ]),
     );
-    final points = (j['points'] as Map<String, dynamic>).map(
+    Map<String, Offset> offsets(String key) => ((j[key] as Map<String, dynamic>?) ?? const {}).map(
       (id, v) => MapEntry(id, Offset(((v as List)[0] as num).toDouble(), (v[1] as num).toDouble())),
     );
+    final points = offsets('points');
     final size = Size(((j['size'] as List)[0] as num).toDouble(), ((j['size'] as List)[1] as num).toDouble());
     final china = polys(j['china'] as List);
     final b = china.getBounds();
@@ -89,6 +95,7 @@ class GeoMapData {
       group('seas'),
       rivers,
       points,
+      offsets('anchors'),
       polys(j['neighbours'] as List),
       china,
       ((j['approx'] as List?) ?? const []).cast<String>().toSet(),
@@ -115,6 +122,8 @@ class GeoMapData {
       final longest = line.reduce((a, b) => a.length >= b.length ? a : b);
       return longest[longest.length ~/ 2];
     }
+    final anchor = anchors[id];
+    if (anchor != null) return anchor;
     final path = regions[id] ?? lakes[id] ?? areas[id] ?? seas[id];
     if (path != null) {
       final c = path.getBounds().center;
@@ -148,13 +157,22 @@ class GeoMapData {
       final usesDot = pt != null && (kind == null || !kind.isDivision || !regions.containsKey(id) || _small(id));
       if (usesDot) {
         final d = (pt - p).distance;
-        if (d < tolerance * (kind != null && kind.isDivision ? 1.6 : 1) && d < bestD) {
+        if (d < tolerance && d < bestD) {
           best = id;
           bestD = d;
         }
       }
     }
-    if (best != null) return best;
+    if (best != null) {
+      // A dot wins, unless the tap is inside a shape and nearer that shape's label point
+      // (Huashan sits on the Qinling: tapping the Qinling's label selects the Qinling).
+      for (final id in ids) {
+        final shape = lakes[id] ?? areas[id] ?? regions[id];
+        final a = anchors[id];
+        if (shape != null && a != null && shape.contains(p) && (a - p).distance < bestD) return id;
+      }
+      return best;
+    }
     for (final id in ids) {
       if (lakes[id]?.contains(p) ?? false) return id;
     }
