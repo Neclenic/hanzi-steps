@@ -276,7 +276,7 @@ void main() {
 
     test('looks up course words and story extras, and where they are taught', () {
       expect(lookupWord('老师')!.pinyin, 'lǎoshī');
-      expect(lookupWord('小明')!.hsk, isFalse);
+      expect(levelOfWord('小明'), isNull);
       expect(lookupWord('不是一个词'), isNull);
       expect(whereTaught('你')!.$2.id, 'greet-1');
       expect(lookAlikesFor('休息').map((g) => g.id), contains('xiu-ti'));

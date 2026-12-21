@@ -6,7 +6,8 @@ pinyin chart), records each one that has no recording yet, and rewrites assets/v
 Text the app builds while running (a whole story, 一本书, …) is listed by test/spoken_texts.dart:
 when test/voice_coverage_test.dart finds some without a recording, it writes them to
 build/voice_missing.txt (pass it with --extra) and missing number pieces to build/voice_pieces.txt
-(pass it with --pieces).
+(pass it with --pieces). Text listed in tool/voice_pending.txt has been accepted as waiting for a
+recording; it is always recorded here and then taken off that list.
 
 It needs network access to swedencentral.api.cognitive.microsoft.com (with the Azure Speech key
 sent as the Ocp-Apim-Subscription-Key header, for example as a network secret of the cloud
@@ -18,6 +19,9 @@ REGION = 'swedencentral'
 VOICE = 'zh-CN-XiaoxiaoNeural'
 FORMAT = 'audio-24khz-48kbitrate-mono-mp3'
 OUT = 'assets/voice'
+
+# Text that is waiting for a recording: the app reads it with the computer's voice until then.
+PENDING = 'tool/voice_pending.txt'
 
 CJK = re.compile(r'[一-鿿]')
 ONLY_CHINESE = re.compile(r'^[一-鿿　-〿＀-￯‘’“” …·—\-]+$')
@@ -33,6 +37,8 @@ def clip_name(text):
 def find_texts(extra=None):
     texts = set()
     for f in glob.glob('lib/**/*.dart', recursive=True):
+        if f.endswith('hsk_levels.dart'):
+            continue  # word lists, not text to read aloud
         src = open(f, encoding='utf-8').read()
         for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"", src):
             t = m.group(1) or m.group(2) or ''
@@ -41,8 +47,9 @@ def find_texts(extra=None):
     chart = open('lib/data/pinyin_chart.dart', encoding='utf-8').read()
     for m in re.finditer(r"^  '(\w+)': \[(.*)\],$", chart, re.M):
         texts.add('，'.join(re.findall(r"\('(.)',", m.group(2))))
-    if extra:
-        texts.update(l.strip() for l in open(extra, encoding='utf-8') if CJK.search(l))
+    for f in (extra, PENDING):
+        if f and os.path.exists(f):
+            texts.update(l.strip() for l in open(f, encoding='utf-8') if CJK.search(l))
     return sorted({re.sub(r'\s', '', t) for t in texts})
 
 
@@ -147,6 +154,9 @@ def main():
     # The index lists every recording in the folder, so the app knows what it can play.
     names = sorted(f[:-4] for f in os.listdir(OUT) if f.endswith('.mp3'))
     open(f'{OUT}/index.txt', 'w').write('\n'.join(names) + '\n')
+    if os.path.exists(PENDING):
+        waiting = [l for l in open(PENDING, encoding='utf-8').read().splitlines() if l and clip_name(l) not in names]
+        open(PENDING, 'w', encoding='utf-8').write(''.join(f'{l}\n' for l in waiting))
     print(f'Done: {len(names)} recordings', flush=True)
 
 

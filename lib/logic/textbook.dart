@@ -9,9 +9,9 @@ import '../data/textbook.dart';
 Word? tbWord(String token) {
   if (tbPunctuation.contains(token)) return null;
   final t = textbookExtras[token];
-  if (t != null) return Word(token, t.$1, t.$2, hsk: false);
+  if (t != null) return Word(token, t.$1, t.$2);
   final s = storyExtras[token];
-  if (s != null) return Word(token, s.$1, s.$2, hsk: false);
+  if (s != null) return Word(token, s.$1, s.$2);
   return wordFor(token);
 }
 

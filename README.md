@@ -5,16 +5,12 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 
 ## What's inside
 
-- **The full HSK 1 course**: all 150 words of HSK 1 (the classic level 1 word list of
-  the official Chinese exam) in 14 themed units, after a starter unit on the four tones.
-  Every lesson ends with original example sentences that only use words you already know.
-- **HSK 4 course**: 25 themed units, 81 lessons and 572 words from the classic HSK 4 list
-  (character, strong feelings, opinions, jobs, university, health, linking words, time, numbers, travel,
-  nature, home, study, business, society, fun, thinking, describing, daily life, people and ways of
-  saying things), each with original example sentences, stroke-order writing and natural-voice audio.
-- **HSK 2 and HSK 3 courses** in the same lesson style: about 150 new words for HSK 2 and
-  300 for HSK 3, continuing straight on from HSK 1. Switch level with the HSK 1 / 2 / 3 buttons
-  on the home screen. The first lesson of each level is always open.
+- **The full HSK 1, 2 and 3 courses for the new HSK 3.0 exam**: every word of levels 1 to 3 in the
+  2025 syllabus (300, 200 and 500 words), in themed units after a starter unit on the four tones.
+  Every lesson ends with original example sentences that only use words you already know. The first
+  lesson of each level is always open. Progress from before the change to HSK 3.0 is kept.
+- **HSK 4, part-way**: 25 themed units with about 450 of the 990 HSK 3.0 level 4 words so far, in the
+  same lesson style. The rest of level 4, then levels 5 and 6, come next.
 - **Daily goal and reminders**: pick 10, 20, 30 or 50 XP a day. The ring at the top of the home
   screen fills as you earn XP, with bars for the last 7 days. Tap it to change the goal or turn
   on a daily reminder at the time you choose. If you've already reached the goal, that day's
@@ -188,8 +184,8 @@ Four tabs, a bar at the bottom on phones and a rail on the left on wider screens
 - **Read 读**: stories, dialogues, idiom stories, HSK 4–5 articles and culture notes.
 - **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
 
-**My courses** are course tracks followed lesson by lesson: **HSK** (levels 1–4 now, on the
-classic HSK word lists), **Integrated Chinese** (the university textbook; Book 1 lessons are added
+**My courses** are course tracks followed lesson by lesson: **HSK 3.0** (levels 1–3 complete, 4
+part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; Book 1 lessons are added
 in `lib/data/integrated_chinese.dart`), and the **School textbook** (课本). Pick the one you are
 studying under the Continue card; Continue always opens its next lesson. Geography of China sits
 here too. To add another textbook, add a track in `lib/screens/course_tracks.dart`.
@@ -259,7 +255,10 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 
 | What | File |
 |---|---|
-| All lesson content (words, pinyin, meanings) | `lib/data/course.dart` (HSK 1), `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart` |
+| All lesson content (words, pinyin, meanings) | `lib/data/hsk1.dart`, `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart`; put together in `lib/data/course.dart` |
+| The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
+| Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
+| Text still waiting for a recording | `tool/voice_pending.txt` |
 | Daily goal reminders | `lib/logic/reminders.dart` |
 | Mini exam questions and screen | `lib/data/exam.dart`, `lib/logic/exam.dart`, `lib/screens/exam_screen.dart` |
 | Speaking practice (microphone, pitch, tones) | `lib/logic/recorder.dart`, `lib/logic/pitch.dart`, `lib/screens/speaking_screen.dart` |
@@ -311,7 +310,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | The lesson path (home screen) | `lib/screens/home_screen.dart` |
 | The lesson and quiz screens | `lib/screens/lesson_screen.dart` |
 
-To add words, copy a `Word('你好', 'nǐ hǎo', 'hello')` line in `course.dart` and change it.
+To add words, copy a `Word('你好', 'nǐ hǎo', 'hello')` line in `hsk1.dart` and change it.
 Questions for new words are created automatically. To add a sentence, add a
 `Sentence(['我', '是', '学生'], 'wǒ shì xuésheng', 'I am a student.')` line to a lesson;
 each tile must be a word taught in that lesson or earlier (the tests check this).
@@ -319,7 +318,7 @@ each tile must be a word taught in that lesson or earlier (the tests check this)
 ## Checks
 
 `flutter test` plays through every lesson automatically and checks that no question
-has duplicate answers, that HSK 1 has exactly 150 words, that every sentence can be built
+has duplicate answers, that every HSK 1 to 3 word of the HSK 3.0 syllabus is taught, that every sentence can be built
 from words already taught, and that review works. It also checks the daily goal, builds and
 plays through mini exams for all four levels, and checks the tone detector on made-up voice
 recordings. It also checks that grammar examples and dialogues only use words already taught,
@@ -333,8 +332,9 @@ update check, and the weekly report's numbers. For the pinyin chart, it checks t
 tones and no character is used twice; for survival phrases, that the pinyin has one syllable per character.
 For similar words, it checks that each example sentence uses its word exactly once; for reading articles, that
 every word can be tapped and every question has three different options; and it checks that everything the app
-reads aloud has a natural-voice recording.
+reads aloud has a natural-voice recording or is on the waiting list (`tool/voice_pending.txt`).
 
 ## Not in this version yet
 
-Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.
+Natural-voice recordings for the words and sentences that are new with HSK 3.0 (the computer's voice reads
+them until then). Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.

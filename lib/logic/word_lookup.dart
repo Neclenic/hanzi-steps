@@ -9,9 +9,9 @@ Word? lookupWord(String hanzi) {
   final w = wordFor(hanzi);
   if (w != null) return w;
   final extra = storyExtras[hanzi];
-  if (extra != null) return Word(hanzi, extra.$1, extra.$2, hsk: false);
+  if (extra != null) return Word(hanzi, extra.$1, extra.$2);
   final tb = textbookExtras[hanzi];
-  if (tb != null) return Word(hanzi, tb.$1, tb.$2, hsk: false);
+  if (tb != null) return Word(hanzi, tb.$1, tb.$2);
   return null;
 }
 

@@ -114,9 +114,9 @@ void main() {
   });
 
   group('HSK 4 part 2', () {
-    test('the course now teaches nearly every HSK 4 word, with grammar tips', () {
+    test('HSK 4 keeps its words that HSK 3.0 did not move down, with grammar tips', () {
       final h4 = [for (final l in allLessons) if (l.id.startsWith('h4-')) ...l.words];
-      expect(h4.length, greaterThanOrEqualTo(550));
+      expect(h4.length, greaterThanOrEqualTo(520));
       final tips = grammarTips.where((t) => t.lessonId.startsWith('h4-'));
       expect(tips.length, greaterThanOrEqualTo(10));
     });

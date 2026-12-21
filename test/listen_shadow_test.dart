@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hanzi_steps/data/course.dart';
 import 'package:hanzi_steps/data/listening.dart';
 import 'package:hanzi_steps/logic/badges.dart';
 import 'package:hanzi_steps/logic/pitch.dart';
@@ -15,6 +16,8 @@ import 'package:hanzi_steps/screens/listening_screen.dart';
 import 'package:hanzi_steps/screens/shadowing_screen.dart';
 import 'package:hanzi_steps/widgets/anim.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'spoken_texts.dart';
 
 Future<Progress> _fresh() async {
   SharedPreferences.setMockInitialValues({});
@@ -155,11 +158,21 @@ void main() {
 
     test("Xiaoxiao's pitch line and a recording exist for everything that can be shadowed", () {
       final lines = jsonDecode(File('assets/voice/pitch.json').readAsStringSync()) as Map<String, dynamic>;
+      final pending = voicePending();
       final missing = [
         for (final i in allShadowItems())
-          if (!lines.containsKey(clipName(i.hanzi)) || !index.contains(clipName(i.hanzi))) i.hanzi,
+          if (!pending.contains(i.hanzi))
+            if (!lines.containsKey(clipName(i.hanzi)) || !index.contains(clipName(i.hanzi))) i.hanzi,
       ];
       expect(missing, isEmpty, reason: 'run python3 tool/make_voice.py, then dart run tool/make_pitch.dart');
+      // Sentences still waiting for a recording never come up in a round.
+      bool recorded(String h) => index.contains(clipName(h));
+      final done = {for (final l in allLessons) l.id};
+      for (var seed = 0; seed < 20; seed++) {
+        final round = shadowRound(ShadowSet.lessons, done: done, random: Random(seed), recorded: recorded);
+        expect(round, hasLength(8));
+        expect(round.every((i) => recorded(i.hanzi)), isTrue);
+      }
       final line = VoiceLine.fromJson(lines.values.first as Map<String, dynamic>);
       expect(line.length.inMilliseconds, greaterThan(200));
     });
