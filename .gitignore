@@ -47,3 +47,8 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 tool/.natural_earth/
+
+# The key that signs the Android app. Never put it in the repository.
+/android/key.properties
+*.keystore
+*.jks

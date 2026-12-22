@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../logic/device.dart';
 import '../logic/speech.dart';
 
 /// A speaker button that reads Chinese aloud. Hidden when there's no voice.
@@ -15,9 +16,9 @@ class SpeakButton extends StatelessWidget {
         builder: (context, ok, _) {
           if (!ok) {
             return filled
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('(No Chinese voice on this computer)'),
+                ? Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text('(No Chinese voice on this $deviceName)'),
                   )
                 : const SizedBox.shrink();
           }
