@@ -116,6 +116,7 @@ const icLesson02 = IcLesson(
         ),
       ],
       notes: [
+        ('Numbers to ten', '一 yī, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 liù, 七 qī, 八 bā, 九 jiǔ, 十 shí. You need them to count your family.'),
         ('这 and 那', 'Before a counting word many people say zhèi and nèi: 这个 zhèige, 那个 nèige.'),
         ('谁', 'Mostly said shéi, sometimes shuí. Both are right.'),
         ('Boys and sons', '男孩子 and 女孩子 are any boy or girl. For someone\'s own children say 儿子 and 女儿.'),
@@ -204,7 +205,6 @@ const icLesson02 = IcLesson(
         ),
       ],
       notes: [
-        ('Numbers to ten', '一 yī, 二 èr, 三 sān, 四 sì, 五 wǔ, 六 liù, 七 qī, 八 bā, 九 jiǔ, 十 shí. You need them to count your family.'),
         ('口 or 个', '口 counts the members of a family. 个 is fine too, and more usual in the south of China.'),
         ('一', 'Its tone depends on what follows. Before a fourth tone it rises: yí gè. Before the other tones it falls: yì kǒu. '
             'Alone and in numbers it is yī.'),
