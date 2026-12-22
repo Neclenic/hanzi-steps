@@ -276,7 +276,7 @@ void main() {
 
     test('looks up course words and story extras, and where they are taught', () {
       expect(lookupWord('老师')!.pinyin, 'lǎoshī');
-      expect(lookupWord('小明')!.hsk, isFalse);
+      expect(levelOfWord('小明'), isNull);
       expect(lookupWord('不是一个词'), isNull);
       expect(whereTaught('你')!.$2.id, 'greet-1');
       expect(lookAlikesFor('休息').map((g) => g.id), contains('xiu-ti'));
@@ -472,20 +472,29 @@ void main() {
       ('My words', 'My words'),
       ('Placement test', 'Placement test'),
     ]) {
+      await tester.tap(find.byKey(ValueKey('tab-${_homeTabOf[tile]}')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(tile).first);
       await tester.pumpAndSettle();
       expect(find.text(title), findsWidgets, reason: tile);
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
+    await tester.tap(find.byKey(const ValueKey('tab-me')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Word search').first);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('searchInput')), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     // Dismissing the placement card hides it.
+    await tester.tap(find.byKey(const ValueKey('tab-learn')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('No thanks'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Already know some Chinese?'), findsNothing);
   });
 }
+
+/// Which tab of the home screen each activity is on.
+const _homeTabOf = {'Numbers': 'practice', 'Look-alikes': 'practice', 'Dictation': 'practice', 'Culture': 'read', 'My words': 'me', 'Placement test': 'learn', 'Dialogues': 'read', 'Tone pairs': 'practice', 'Type pinyin': 'practice', 'Games': 'practice', 'Grammar': 'practice', 'Stats & badges': 'me', 'Counting words': 'practice', 'From memory': 'practice', 'Radicals': 'practice', 'Idiom stories': 'read', 'Pinyin chart': 'practice', 'Survival phrases': 'practice'};

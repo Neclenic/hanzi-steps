@@ -3,6 +3,13 @@
 // is a course word; other characters are shown without a meaning.
 // Syllables are written with v for ü (lv = lü).
 
+/// Cells whose character is usually read another way (恶 is mostly è, not ě), so its ordinary recording
+/// is in the wrong tone. They stay silent until tool/make_voice.py has made their tone recordings.
+const chartTonesToRecord = {
+  'bo4', 'chuo4', 'cuan2', 'e3', 'en2', 'fo2', 'gan1', 'ge3', 'hai1', 'jiao2', 'lie1', 'long1', 'long4', //
+  'lou1', 'luo1', 'men1', 'meng1', 'pian2', 'pian3', 'qie1', 'qie2', 'qiong1', 'tai3', 'tun4', 'ye1', 'zhua3',
+};
+
 const pinyinChart = <String, List<(String, String)?>>{
   'a': [('阿', ''), ('嗄', ''), null, null],
   'ai': [('埃', ''), ('皑', ''), ('矮', 'short (not tall)'), ('爱', 'to love')],
@@ -14,7 +21,7 @@ const pinyinChart = <String, List<(String, String)?>>{
   'ban': [('班', 'class (a group of students)'), null, ('板', 'board'), ('半', 'half')],
   'bang': [('帮', ''), null, ('绑', ''), ('棒', 'great, excellent')],
   'bao': [('包', 'bag'), ('雹', ''), ('饱', 'full (after eating)'), ('报', '')],
-  'bei': [('背', 'to carry on your back'), null, ('北', 'north'), ('被', '')],
+  'bei': [('杯', 'cup'), null, ('北', 'north'), ('被', '')],
   'ben': [('奔', ''), null, ('本', '(counting word for books)'), ('笨', '')],
   'beng': [('崩', ''), ('甭', ''), null, ('蹦', '')],
   'bi': [('逼', ''), ('鼻', 'nose'), ('笔', 'pen, brush'), ('必', '')],
@@ -36,7 +43,7 @@ const pinyinChart = <String, List<(String, String)?>>{
   'cha': [('插', ''), ('茶', 'tea'), ('衩', ''), ('诧', '')],
   'chai': [('拆', ''), ('柴', ''), null, ('虿', '')],
   'chan': [('搀', ''), ('缠', ''), ('产', ''), ('忏', '')],
-  'chang': [('昌', ''), ('长', 'long'), ('场', ''), ('唱', 'to sing')],
+  'chang': [('昌', ''), ('常', 'often'), ('场', ''), ('唱', 'to sing')],
   'chao': [('超', ''), ('潮', ''), ('吵', ''), null],
   'che': [('车', 'vehicle'), null, ('扯', ''), ('彻', '')],
   'chen': [('琛', ''), ('陈', ''), ('碜', ''), ('衬', 'lining (in 衬衫, shirt)')],
@@ -133,7 +140,7 @@ const pinyinChart = <String, List<(String, String)?>>{
   'jia': [('家', 'home / family'), ('颊', ''), ('甲', ''), ('架', '')],
   'jian': [('间', 'room; between'), null, ('简', ''), ('见', 'to see, to meet')],
   'jiang': [('江', ''), null, ('讲', 'to tell / to explain'), ('匠', '')],
-  'jiao': [('教', 'to teach'), ('嚼', ''), ('脚', 'foot'), ('叫', 'to be called')],
+  'jiao': [('交', 'to hand in'), ('嚼', ''), ('脚', 'foot'), ('叫', 'to be called')],
   'jie': [('接', 'to pick up (someone) / to answer (the phone)'), ('结', 'to tie'), ('姐', 'older sister'), ('借', 'to borrow / to lend')],
   'jin': [('金', ''), null, ('仅', ''), ('进', 'to enter')],
   'jing': [('经', 'to pass through'), null, ('警', ''), ('净', 'clean')],
@@ -328,7 +335,7 @@ const pinyinChart = <String, List<(String, String)?>>{
   'wai': [('歪', ''), null, null, ('外', 'outside')],
   'wan': [('湾', ''), ('玩', 'to play / to have fun'), ('晚', 'late, evening'), ('万', 'ten thousand')],
   'wang': [('汪', ''), ('王', ''), ('网', ''), ('望', '')],
-  'wei': [('威', ''), ('喂', 'hello (on the phone)'), ('伟', ''), ('为', 'for (someone)')],
+  'wei': [('威', ''), ('围', 'to surround'), ('伟', ''), ('为', 'for (someone)')],
   'wen': [('温', ''), ('闻', 'to hear (in 新闻, news)'), ('稳', ''), ('问', 'to ask')],
   'weng': [('翁', ''), null, null, ('瓮', '')],
   'wo': [('窝', ''), null, ('我', 'I / me'), ('握', '')],
@@ -377,7 +384,7 @@ const pinyinChart = <String, List<(String, String)?>>{
   'zhe': [('遮', ''), ('哲', ''), ('者', ''), ('这', 'this')],
   'zhen': [('真', 'really / truly'), null, ('诊', ''), ('阵', '')],
   'zheng': [('争', ''), null, ('整', ''), ('政', '')],
-  'zhi': [('只', '(counting word for animals)'), ('直', ''), ('纸', 'paper'), ('制', '')],
+  'zhi': [('织', 'to knit'), ('直', ''), ('纸', 'paper'), ('制', '')],
   'zhong': [('钟', 'clock'), null, ('种', 'kind / type'), ('众', '')],
   'zhou': [('周', ''), ('妯', ''), ('肘', ''), ('宙', '')],
   'zhu': [('诸', ''), ('竹', 'bamboo'), ('主', ''), ('住', 'to live (somewhere)')],

@@ -1,21 +1,18 @@
-// HSK 3: about 300 more words, based on the classic HSK 2.0 level 3 list,
-// in themed units. Every example sentence is original and only uses words
-// taught before it (HSK 1 and 2 included). The tests check this.
+// HSK 3 of the 2025 HSK 3.0 syllabus: every level 3 word that isn't taught earlier.
+// Every example sentence is original and only uses words taught before it, or in the same
+// lesson. The tests check this, and that no level word is missing (see hsk_levels.dart).
 
 import 'course.dart';
 
 const _v = LessonKind.vocab;
 
 const hsk3Units = <Unit>[
-  Unit('People around you', 'Grandparents, neighbours and what people are like', 0xFF7768AE, tag: 'HSK 3 · Unit 1', level: 3, [
-    Lesson(id: 'h3-ppl-1', title: 'Grandparents', subtitle: '爷爷 · 奶奶 · 邻居', kind: _v, words: [
-      W('爷爷', 'yéye', "grandpa (father's father)"),
-      W('奶奶', 'nǎinai', "grandma (father's mother)"),
+  Unit('People around you', 'Relatives, neighbours and what people are like', 0xFF7768AE, tag: 'HSK 3 · Unit 1', level: 3, [
+    Lesson(id: 'h3-ppl-1', title: 'Aunts, uncles, neighbours', subtitle: '阿姨 · 叔叔 · 邻居', kind: _v, words: [
       W('阿姨', 'āyí', 'aunt (also any friendly older woman)'),
       W('叔叔', 'shūshu', 'uncle (also any friendly older man)'),
       W('邻居', 'línjū', 'neighbour'),
       W('客人', 'kèrén', 'guest'),
-      W('自己', 'zìjǐ', 'oneself / own'),
     ], sentences: [
       S(['我', '爷爷', '八', '十', '岁', '了'], 'wǒ yéye bāshí suì le', 'My grandpa is eighty.'),
       S(['阿姨', '好'], 'āyí hǎo', 'Hello! (to an older woman)'),
@@ -27,7 +24,6 @@ const hsk3Units = <Unit>[
       W('可爱', "kě'ài", 'cute'),
       W('聪明', 'cōngming', 'clever'),
       W('热情', 'rèqíng', 'warm / friendly'),
-      W('个子', 'gèzi', 'height (of a person)', note: '个子很高 = tall.'),
       W('矮', 'ǎi', 'short (not tall)'),
     ], sentences: [
       S(['你', '的', '妹妹', '真', '可爱'], 'nǐ de mèimei zhēn kě\'ài', 'Your little sister is really cute.'),
@@ -39,7 +35,6 @@ const hsk3Units = <Unit>[
       W('脸', 'liǎn', 'face'),
       W('鼻子', 'bízi', 'nose'),
       W('耳朵', 'ěrduo', 'ear'),
-      W('口', 'kǒu', 'mouth', note: 'Also a counting word for family members: 我家有三口人.'),
       W('脚', 'jiǎo', 'foot'),
       W('腿', 'tuǐ', 'leg'),
     ], sentences: [
@@ -61,13 +56,12 @@ const hsk3Units = <Unit>[
       S(['你', '放心', '吧'], 'nǐ fàngxīn ba', "Don't worry."),
       S(['孩子', '为什么', '哭', '了'], 'háizi wèishénme kū le', 'Why is the child crying?'),
     ]),
-    Lesson(id: 'h3-feel-2', title: 'What I think', subtitle: '认为 · 相信 · 记得', kind: _v, words: [
+    Lesson(id: 'h3-feel-2', title: 'What I think', subtitle: '认为 · 以为 · 相信', kind: _v, words: [
       W('认为', 'rènwéi', 'to believe / to consider'),
       W('以为', 'yǐwéi', 'to think (wrongly)', note: '我以为他是老师 = I thought he was a teacher (but he isn\'t).'),
       W('相信', 'xiāngxìn', 'to trust / to believe in'),
       W('明白', 'míngbai', 'to get it (understand clearly)'),
       W('了解', 'liǎojiě', 'to know well / to understand deeply'),
-      W('记得', 'jìde', 'to remember'),
       W('忘记', 'wàngjì', 'to forget'),
     ], sentences: [
       S(['我', '相信', '你'], 'wǒ xiāngxìn nǐ', 'I believe you.'),
@@ -95,7 +89,6 @@ const hsk3Units = <Unit>[
       W('饱', 'bǎo', 'full (after eating)'),
       W('甜', 'tián', 'sweet'),
       W('新鲜', 'xīnxiān', 'fresh'),
-      W('面包', 'miànbāo', 'bread'),
       W('蛋糕', 'dàngāo', 'cake'),
     ], sentences: [
       S(['我', '饿', '了'], 'wǒ è le', "I'm hungry."),
@@ -122,7 +115,6 @@ const hsk3Units = <Unit>[
       W('筷子', 'kuàizi', 'chopsticks'),
       W('用', 'yòng', 'to use'),
       W('一共', 'yígòng', 'altogether'),
-      W('元', 'yuán', 'yuan (written)', note: 'Prices are written with 元 but spoken with 块.'),
     ], sentences: [
       S(['服务员', '请', '给', '我', '菜单'], 'fúwùyuán, qǐng gěi wǒ càidān', 'Waiter, the menu please.'),
       S(['你', '会', '用', '筷子', '吗'], 'nǐ huì yòng kuàizi ma', 'Can you use chopsticks?'),
@@ -133,7 +125,6 @@ const hsk3Units = <Unit>[
     Lesson(id: 'h3-shop-1', title: 'Clothes', subtitle: '衬衫 · 裙子 · 帽子', kind: _v, words: [
       W('衬衫', 'chènshān', 'shirt'),
       W('裙子', 'qúnzi', 'skirt / dress'),
-      W('裤子', 'kùzi', 'trousers'),
       W('帽子', 'màozi', 'hat'),
       W('鞋', 'xié', 'shoe'),
       W('皮鞋', 'píxié', 'leather shoes'),
@@ -144,7 +135,6 @@ const hsk3Units = <Unit>[
     ]),
     Lesson(id: 'h3-shop-2', title: 'Which one?', subtitle: '双 · 种 · 一样', kind: _v, words: [
       W('双', 'shuāng', 'pair'),
-      W('条', 'tiáo', '(counting word for long, thin things)', note: '一条裤子 = a pair of trousers, 一条鱼 = a fish.'),
       W('张', 'zhāng', '(counting word for flat things)', note: '一张票 = a ticket, 一张桌子 = a table.'),
       W('种', 'zhǒng', 'kind / type'),
       W('一样', 'yíyàng', 'the same'),
@@ -155,29 +145,13 @@ const hsk3Units = <Unit>[
       S(['我', '可以', '试', '一下', '吗'], 'wǒ kěyǐ shì yíxià ma', 'May I try it on?'),
       S(['这', '两', '个', '一样', '贵'], 'zhè liǎng ge yíyàng guì', 'These two are just as expensive.'),
     ]),
-    Lesson(id: 'h3-shop-3', title: 'Paying', subtitle: '超市 · 银行 · 信用卡', kind: _v, words: [
-      W('超市', 'chāoshì', 'supermarket'),
-      W('银行', 'yínháng', 'bank'),
-      W('信用卡', 'xìnyòngkǎ', 'credit card'),
-      W('万', 'wàn', 'ten thousand'),
-      W('半', 'bàn', 'half'),
-      W('分', 'fēn', 'minute (in clock times) / point / cent', note: '七点十分 = ten past seven.'),
-      W('花', 'huā', 'flower / to spend', note: '花钱 = to spend money.'),
-      W('公斤', 'gōngjīn', 'kilogram'),
-    ], sentences: [
-      S(['我', '去', '超市', '买', '东西'], 'wǒ qù chāoshì mǎi dōngxi', "I'm going to the supermarket to buy things."),
-      S(['我', '可以', '用', '信用卡', '吗'], 'wǒ kěyǐ yòng xìnyòngkǎ ma', 'Can I pay by credit card?'),
-      S(['现在', '三', '点', '半'], 'xiànzài sān diǎn bàn', "It's half past three now."),
-    ]),
   ]),
   Unit('At home', 'Rooms, housework and habits', 0xFF4F6D7A, tag: 'HSK 3 · Unit 5', level: 3, [
-    Lesson(id: 'h3-home-1', title: 'Rooms', subtitle: '厨房 · 冰箱 · 楼', kind: _v, words: [
+    Lesson(id: 'h3-home-1', title: 'Rooms', subtitle: '厨房 · 冰箱 · 空调', kind: _v, words: [
       W('厨房', 'chúfáng', 'kitchen'),
-      W('洗手间', 'xǐshǒujiān', 'toilet / bathroom'),
       W('冰箱', 'bīngxiāng', 'fridge'),
       W('空调', 'kōngtiáo', 'air conditioner'),
       W('灯', 'dēng', 'lamp / light'),
-      W('楼', 'lóu', 'building (with floors)'),
       W('层', 'céng', 'floor / storey', note: '三层 = the third floor.'),
     ], sentences: [
       S(['洗手间', '在', '哪儿'], 'xǐshǒujiān zài nǎr', 'Where is the toilet?'),
@@ -189,7 +163,6 @@ const hsk3Units = <Unit>[
       W('干净', 'gānjìng', 'clean'),
       W('搬', 'bān', 'to move (house or heavy things)'),
       W('放', 'fàng', 'to put'),
-      W('拿', 'ná', 'to take / to hold'),
       W('关', 'guān', 'to close / to turn off'),
       W('电梯', 'diàntī', 'lift / elevator'),
     ], sentences: [
@@ -202,7 +175,6 @@ const hsk3Units = <Unit>[
       W('刷牙', 'shuāyá', 'to brush your teeth'),
       W('习惯', 'xíguàn', 'habit / to be used to'),
       W('一般', 'yìbān', 'usually / ordinary'),
-      W('经常', 'jīngcháng', 'often'),
       W('总是', 'zǒngshì', 'always'),
       W('照片', 'zhàopiàn', 'photo'),
     ], sentences: [
@@ -225,14 +197,12 @@ const hsk3Units = <Unit>[
       S(['我', '先', '吃', '东西', '然后', '去', '学校'], 'wǒ xiān chī dōngxi, ránhòu qù xuéxiào', 'First I eat something, then I go to school.'),
       S(['他', '刚才', '走', '了'], 'tā gāngcái zǒu le', 'He left just now.'),
     ]),
-    Lesson(id: 'h3-time-2', title: 'How long?', subtitle: '久 · 一会儿 · 周末', kind: _v, words: [
+    Lesson(id: 'h3-time-2', title: 'How long?', subtitle: '久 · 刻 · 段', kind: _v, words: [
       W('久', 'jiǔ', 'a long time', note: 'Sounds the same as 九 (nine).'),
-      W('一会儿', 'yíhuìr', 'a little while'),
       W('刻', 'kè', 'quarter of an hour', note: '三点一刻 = a quarter past three.'),
       W('段', 'duàn', 'section / period (of time)'),
       W('周末', 'zhōumò', 'weekend'),
       W('最近', 'zuìjìn', 'recently / these days'),
-      W('过去', 'guòqù', 'the past / to go over'),
     ], sentences: [
       S(['请', '等', '一会儿'], 'qǐng děng yíhuìr', 'Please wait a little while.'),
       S(['你', '最近', '忙', '吗'], 'nǐ zuìjìn máng ma', 'Have you been busy lately?'),
@@ -278,10 +248,9 @@ const hsk3Units = <Unit>[
       S(['今天', '的', '月亮', '很', '大'], 'jīntiān de yuèliang hěn dà', 'The moon is big tonight.'),
       S(['猫', '在', '树', '下'], 'māo zài shù xià', 'The cat is under the tree.'),
     ]),
-    Lesson(id: 'h3-nat-3', title: 'Animals and parks', subtitle: '熊猫 · 鸟 · 公园', kind: _v, words: [
+    Lesson(id: 'h3-nat-3', title: 'Animals and parks', subtitle: '动物 · 熊猫 · 马', kind: _v, words: [
       W('动物', 'dòngwù', 'animal'),
       W('熊猫', 'xióngmāo', 'panda', note: 'Literally "bear cat".'),
-      W('鸟', 'niǎo', 'bird'),
       W('马', 'mǎ', 'horse'),
       W('爬山', 'páshān', 'to climb a mountain / to hike'),
       W('公园', 'gōngyuán', 'park'),
@@ -317,14 +286,12 @@ const hsk3Units = <Unit>[
       S(['向', '东', '走'], 'xiàng dōng zǒu', 'Go east.'),
       S(['我', '是', '北方', '人'], 'wǒ shì běifāng rén', "I'm from the north."),
     ]),
-    Lesson(id: 'h3-town-3', title: 'Getting around', subtitle: '地铁 · 自行车 · 司机', kind: _v, words: [
-      W('地铁', 'dìtiě', 'subway / underground'),
+    Lesson(id: 'h3-town-3', title: 'Getting around', subtitle: '自行车 · 骑 · 船', kind: _v, words: [
       W('自行车', 'zìxíngchē', 'bicycle'),
       W('骑', 'qí', 'to ride'),
       W('船', 'chuán', 'boat'),
       W('司机', 'sījī', 'driver'),
       W('辆', 'liàng', '(counting word for vehicles)'),
-      W('站', 'zhàn', 'to stand / a stop (station)'),
     ], sentences: [
       S(['我', '骑', '自行车', '去', '学校'], 'wǒ qí zìxíngchē qù xuéxiào', 'I ride my bike to school.'),
       S(['我们', '坐', '地铁', '吧'], 'wǒmen zuò dìtiě ba', "Let's take the subway."),
@@ -351,8 +318,6 @@ const hsk3Units = <Unit>[
       W('见面', 'jiànmiàn', 'to meet up'),
       W('遇到', 'yùdào', 'to run into'),
       W('离开', 'líkāi', 'to leave (a place)'),
-      W('跟', 'gēn', 'with / to follow'),
-      W('位', 'wèi', '(polite counting word for people)', note: '这位老师 = this teacher.'),
     ], sentences: [
       S(['欢迎', '你', '来', '中国'], 'huānyíng nǐ lái Zhōngguó', 'Welcome to China!'),
       S(['我', '去', '机场', '接', '你'], 'wǒ qù jīchǎng jiē nǐ', "I'll pick you up at the airport."),
@@ -367,7 +332,6 @@ const hsk3Units = <Unit>[
       W('音乐', 'yīnyuè', 'music'),
       W('文化', 'wénhuà', 'culture'),
       W('普通话', 'pǔtōnghuà', 'Mandarin (standard Chinese)'),
-      W('中文', 'Zhōngwén', 'Chinese (written language)'),
     ], sentences: [
       S(['我', '喜欢', '数学'], 'wǒ xǐhuan shùxué', 'I like maths.'),
       S(['我', '想', '了解', '中国', '文化'], 'wǒ xiǎng liǎojiě Zhōngguó wénhuà', 'I want to learn about Chinese culture.'),
@@ -384,14 +348,12 @@ const hsk3Units = <Unit>[
       S(['今天', '的', '作业', '很', '多'], 'jīntiān de zuòyè hěn duō', "There's a lot of homework today."),
       S(['明天', '考试', '我', '要', '复习'], 'míngtiān kǎoshì, wǒ yào fùxí', "There's an exam tomorrow, so I have to review."),
     ]),
-    Lesson(id: 'h3-sch-3', title: 'Teachers and grades', subtitle: '班 · 年级 · 成绩', kind: _v, words: [
-      W('班', 'bān', 'class (a group of students)'),
+    Lesson(id: 'h3-sch-3', title: 'Teachers and grades', subtitle: '年级 · 黑板 · 校长', kind: _v, words: [
       W('年级', 'niánjí', 'grade / year (at school)'),
       W('黑板', 'hēibǎn', 'blackboard'),
       W('校长', 'xiàozhǎng', 'head teacher'),
       W('成绩', 'chéngjì', 'results / grades'),
       W('水平', 'shuǐpíng', 'level (of skill)'),
-      W('教', 'jiāo', 'to teach'),
     ], sentences: [
       S(['你', '上', '几', '年级'], 'nǐ shàng jǐ niánjí', 'What year are you in at school?'),
       S(['她', '的', '成绩', '很', '好'], 'tā de chéngjì hěn hǎo', 'Her grades are very good.'),
@@ -440,11 +402,9 @@ const hsk3Units = <Unit>[
     ]),
   ]),
   Unit('Free time and health', 'Hobbies, parties and feeling well', 0xFFF57C00, tag: 'HSK 3 · Unit 12', level: 3, [
-    Lesson(id: 'h3-fun-1', title: 'Hobbies', subtitle: '爱好 · 游戏 · 上网', kind: _v, words: [
-      W('爱好', 'àihào', 'hobby'),
+    Lesson(id: 'h3-fun-1', title: 'Hobbies', subtitle: '兴趣 · 游戏 · 节目', kind: _v, words: [
       W('兴趣', 'xìngqù', 'interest', note: '对…感兴趣 = to be interested in …'),
       W('游戏', 'yóuxì', 'game'),
-      W('上网', 'shàngwǎng', 'to go online'),
       W('节目', 'jiémù', 'programme (TV or show)'),
       W('新闻', 'xīnwén', 'news'),
       W('故事', 'gùshi', 'story'),
@@ -466,13 +426,11 @@ const hsk3Units = <Unit>[
       S(['这', '是', '我', '送', '你', '的', '礼物'], 'zhè shì wǒ sòng nǐ de lǐwù', "This is a present I'm giving you."),
       S(['我', '想', '参加', '比赛'], 'wǒ xiǎng cānjiā bǐsài', 'I would like to take part in the competition.'),
     ]),
-    Lesson(id: 'h3-fun-3', title: 'Feeling well?', subtitle: '健康 · 感冒 · 疼', kind: _v, words: [
+    Lesson(id: 'h3-fun-3', title: 'Feeling well?', subtitle: '健康 · 锻炼 · 发烧', kind: _v, words: [
       W('健康', 'jiànkāng', 'healthy / health'),
       W('锻炼', 'duànliàn', 'to work out'),
       W('发烧', 'fāshāo', 'to have a fever'),
       W('感冒', 'gǎnmào', 'a cold / to catch a cold'),
-      W('疼', 'téng', 'to hurt / sore'),
-      W('舒服', 'shūfu', 'comfortable / feeling well'),
       W('胖', 'pàng', 'fat'),
       W('瘦', 'shòu', 'thin'),
     ], sentences: [
@@ -482,8 +440,7 @@ const hsk3Units = <Unit>[
     ]),
   ]),
   Unit('Describing things', 'Good, bad, more and most', 0xFFB5179E, tag: 'HSK 3 · Unit 13', level: 3, [
-    Lesson(id: 'h3-desc-1', title: 'Good and bad', subtitle: '坏 · 旧 · 安静', kind: _v, words: [
-      W('坏', 'huài', 'bad / broken'),
+    Lesson(id: 'h3-desc-1', title: 'Good and bad', subtitle: '旧 · 短 · 低', kind: _v, words: [
       W('旧', 'jiù', 'old (not new)', note: 'Sounds the same as 就 (just).'),
       W('短', 'duǎn', 'short (not long)'),
       W('低', 'dī', 'low'),
@@ -522,8 +479,7 @@ const hsk3Units = <Unit>[
     ]),
   ]),
   Unit('Getting things done', 'Help, care and change', 0xFF2E86AB, tag: 'HSK 3 · Unit 14', level: 3, [
-    Lesson(id: 'h3-do-1', title: 'Taking care', subtitle: '帮忙 · 照顾 · 小心', kind: _v, words: [
-      W('帮忙', 'bāngmáng', 'to lend a hand'),
+    Lesson(id: 'h3-do-1', title: 'Taking care', subtitle: '照顾 · 关心 · 注意', kind: _v, words: [
       W('照顾', 'zhàogù', 'to look after'),
       W('关心', 'guānxīn', 'to care about'),
       W('注意', 'zhùyì', 'to pay attention'),
@@ -542,8 +498,6 @@ const hsk3Units = <Unit>[
       W('提高', 'tígāo', 'to improve / to raise'),
       W('影响', 'yǐngxiǎng', 'to influence / to affect'),
       W('同意', 'tóngyì', 'to agree'),
-      W('画', 'huà', 'to draw / a painting'),
-      W('起来', 'qǐlai', '(to get up / to start doing)'),
     ], sentences: [
       S(['北京', '的', '变化', '很', '大'], 'Běijīng de biànhuà hěn dà', 'Beijing has changed a lot.'),
       S(['我', '同意'], 'wǒ tóngyì', 'I agree.'),
@@ -551,10 +505,9 @@ const hsk3Units = <Unit>[
     ]),
   ]),
   Unit('Linking words', 'If, or, for and other little words', 0xFF8D6E63, tag: 'HSK 3 · Unit 15', level: 3, [
-    Lesson(id: 'h3-link-1', title: 'If and or', subtitle: '如果 · 或者 · 还是', kind: _v, words: [
+    Lesson(id: 'h3-link-1', title: 'If and or', subtitle: '如果 · 或者 · 而且', kind: _v, words: [
       W('如果', 'rúguǒ', 'if'),
       W('或者', 'huòzhě', 'or (in statements)'),
-      W('还是', 'háishi', 'or (in questions)'),
       W('而且', 'érqiě', 'and also / moreover'),
       W('不但', 'búdàn', 'not only', note: '不但…而且… = not only … but also …'),
       W('除了', 'chúle', 'apart from / except'),
@@ -577,12 +530,9 @@ const hsk3Units = <Unit>[
       S(['其实', '我', '不', '喜欢', '咖啡'], 'qíshí wǒ bù xǐhuan kāfēi', "Actually, I don't like coffee."),
       S(['这', '是', '一', '本', '关于', '中国', '的', '书'], 'zhè shì yì běn guānyú Zhōngguó de shū', 'This is a book about China.'),
     ]),
-    Lesson(id: 'h3-link-3', title: 'Little helpers', subtitle: '把 · 被 · 地', kind: _v, words: [
-      W('啊', 'a', '(adds feeling: "ah!", "oh!")'),
-      W('地', 'de', '(turns a word into "-ly")', note: '高兴地说 = to say happily.'),
+    Lesson(id: 'h3-link-3', title: 'Little helpers', subtitle: '把 · 被 · 一定', kind: _v, words: [
       W('把', 'bǎ', '(puts the thing before the verb)', note: '把门关上 = close the door.'),
       W('被', 'bèi', '(shows something was done to it)', note: '我的蛋糕被猫吃了 = My cake was eaten by the cat.'),
-      W('只', 'zhǐ', 'only'),
       W('一定', 'yídìng', 'definitely'),
       W('一边', 'yìbiān', 'while (doing two things at once)', note: '一边吃一边说 = to eat while talking.'),
     ], sentences: [
@@ -596,15 +546,540 @@ const hsk3Units = <Unit>[
       W('差', 'chà', 'to be short of / poor (quality)', note: '差五分三点 = five to three.'),
       W('像', 'xiàng', 'to look like'),
       W('信', 'xìn', 'letter (mail)'),
-      W('包', 'bāo', 'bag'),
       W('角', 'jiǎo', 'jiao (a tenth of a yuan) / corner', note: 'In speech people say 毛 máo instead.'),
       W('蓝色', 'lánsè', 'blue', note: 'The HSK list has 蓝 (blue); people usually say 蓝色.'),
-      W('绿色', 'lǜsè', 'green', note: 'The HSK list has 绿 (green); people usually say 绿色.'),
       W('黄色', 'huángsè', 'yellow', note: 'The HSK list has 黄 (yellow); people usually say 黄色.'),
     ], sentences: [
       S(['他', '个子', '一', '米', '八'], 'tā gèzi yì mǐ bā', 'He is 1.8 metres tall.'),
       S(['你', '很', '像', '你', '妈妈'], 'nǐ hěn xiàng nǐ māma', 'You look a lot like your mum.'),
       S(['我', '喜欢', '蓝色', '和', '绿色'], 'wǒ xǐhuan lánsè hé lǜsè', 'I like blue and green.'),
+    ]),
+  ]),
+  Unit('More people', 'Couples, neighbours and what they do', 0xFF795548, tag: 'HSK 3 · Unit 16', level: 3, [
+    Lesson(id: 'n3-ppl-1', title: 'Men, women, young and old', subtitle: '男人 · 女人 · 男生', kind: _v, words: [
+      W('男人', 'nánrén', 'man'),
+      W('女人', 'nǚrén', 'woman'),
+      W('男生', 'nánshēng', 'boy / male student'),
+      W('女生', 'nǚshēng', 'girl / female student'),
+      W('大人', 'dàren', 'adult'),
+      W('老人', 'lǎorén', 'elderly person'),
+      W('夫妻', 'fūqī', 'husband and wife'),
+    ], sentences: [
+      S(['我们', '班', '有', '十', '个', '女生'], 'wǒmen bān yǒu shí gè nǚshēng', 'There are ten girls in our class.'),
+      S(['那', '位', '老人', '九', '十', '岁', '了'], 'nà wèi lǎorén jiǔshí suì le', 'That elderly person is ninety.'),
+      S(['他们', '夫妻', '都', '是', '医生'], 'tāmen fūqī dōu shì yīshēng', 'That couple are both doctors.'),
+    ]),
+    Lesson(id: 'n3-ppl-2', title: 'Who is who', subtitle: '姐妹 · 爱人 · 名人', kind: _v, words: [
+      W('姐妹', 'jiěmèi', 'sisters'),
+      W('爱人', 'àiren', 'husband or wife'),
+      W('名人', 'míngrén', 'famous person'),
+      W('病人', 'bìngrén', 'patient'),
+      W('员', 'yuán', '(person who does a job, as in 服务员)'),
+      W('咱们', 'zánmen', 'we (you and I)'),
+      W('班级', 'bānjí', 'class (at school)'),
+      W('分开', 'fēnkāi', 'to separate / to part'),
+    ], sentences: [
+      S(['她们', '是', '姐妹'], 'tāmen shì jiěmèi', 'They are sisters.'),
+      S(['咱们', '走', '吧'], 'zánmen zǒu ba', "Let's go (you and me)."),
+      S(['病人', '需要', '休息'], 'bìngrén xūyào xiūxi', 'The patient needs rest.'),
+      S(['他们', '已经', '分开', '了'], 'tāmen yǐjīng fēnkāi le', 'They have already split up.'),
+    ]),
+    Lesson(id: 'n3-ppl-3', title: 'Filling in a form', subtitle: '出生 · 身高 · 嘴', kind: _v, words: [
+      W('出生', 'chūshēng', 'to be born'),
+      W('身高', 'shēngāo', 'height (of the body)'),
+      W('嘴', 'zuǐ', 'mouth (on the face)'),
+      W('牙', 'yá', 'tooth'),
+      W('牙刷', 'yáshuā', 'toothbrush'),
+      W('子', 'zǐ', 'child / son (in compounds)', note: 'As an ending it is toneless: 桌子, 椅子.'),
+    ], sentences: [
+      S(['我', '出生', '在', '北京'], 'wǒ chūshēng zài Běijīng', 'I was born in Beijing.'),
+      S(['你', '的', '身高', '是', '多少'], 'nǐ de shēngāo shì duōshao', 'How tall are you?'),
+      S(['我', '想', '买', '新', '牙刷'], 'wǒ xiǎng mǎi xīn yáshuā', 'I want to buy a new toothbrush.'),
+    ]),
+  ]),
+  Unit('Heart and mind', 'Moods, interests and changes', 0xFF558B2F, tag: 'HSK 3 · Unit 17', level: 3, [
+    Lesson(id: 'n3-feel-1', title: 'How do you feel?', subtitle: '开心 · 心里 · 感到', kind: _v, words: [
+      W('开心', 'kāixīn', 'happy / joyful'),
+      W('心里', 'xīnli', "in one's heart"),
+      W('感到', 'gǎndào', 'to feel (an emotion)'),
+      W('急', 'jí', 'anxious / urgent'),
+      W('怕', 'pà', 'to be afraid of'),
+      W('喜爱', "xǐ'ài", 'to be fond of'),
+    ], sentences: [
+      S(['孩子', '们', '玩', '得', '很', '开心'], 'háizimen wán de hěn kāixīn', 'The children had a great time.'),
+      S(['他', '心里', '很', '难过'], 'tā xīnli hěn nánguò', 'He is sad inside.'),
+      S(['别', '急', '还', '有', '时间'], 'bié jí hái yǒu shíjiān', "Don't worry, there's still time."),
+      S(['我', '妹妹', '怕', '狗'], 'wǒ mèimei pà gǒu', 'My little sister is afraid of dogs.'),
+    ]),
+    Lesson(id: 'n3-feel-2', title: 'Interested in…', subtitle: '感兴趣 · 关注 · 认得', kind: _v, words: [
+      W('感兴趣', 'gǎn xìngqù', 'to be interested'),
+      W('关注', 'guānzhù', 'to follow / to pay attention to'),
+      W('认得', 'rènde', 'to recognise / to know (someone)'),
+      W('懂得', 'dǒngde', 'to understand (how to)'),
+      W('遇见', 'yùjiàn', 'to run into (someone)'),
+    ], sentences: [
+      S(['我', '对', '历史', '很', '感兴趣'], 'wǒ duì lìshǐ hěn gǎn xìngqù', "I'm very interested in history."),
+      S(['你', '认得', '那个', '人', '吗'], 'nǐ rènde nàge rén ma', 'Do you recognise that person?'),
+      S(['我', '昨天', '遇见', '了', '一', '个', '老', '朋友'], 'wǒ zuótiān yùjiàn le yí gè lǎo péngyou', 'I ran into an old friend yesterday.'),
+    ]),
+    Lesson(id: 'n3-mind-1', title: 'Things change', subtitle: '坚持 · 得到 · 受', kind: _v, words: [
+      W('坚持', 'jiānchí', 'to keep going / to insist'),
+      W('得到', 'dédào', 'to get / to obtain'),
+      W('受', 'shòu', 'to receive / to suffer'),
+      W('受到', 'shòudào', 'to receive, to get'),
+      W('变', 'biàn', 'to change / to become'),
+      W('变成', 'biànchéng', 'to turn into'),
+      W('发生', 'fāshēng', 'to happen'),
+      W('发展', 'fāzhǎn', 'to develop'),
+    ], sentences: [
+      S(['他', '每', '天', '坚持', '跑步'], 'tā měi tiān jiānchí pǎobù', 'He keeps up his running every day.'),
+      S(['天气', '变', '冷', '了'], 'tiānqì biàn lěng le', 'The weather has turned cold.'),
+      S(['发生', '了', '什么', '事'], 'fāshēng le shénme shì', 'What happened?'),
+      S(['这个', '城市', '发展', '得', '很', '快'], 'zhège chéngshì fāzhǎn de hěn kuài', 'This city is developing fast.'),
+    ]),
+    Lesson(id: 'n3-mind-2', title: 'Probably, it seems', subtitle: '好像 · 大概 · 差不多', kind: _v, words: [
+      W('好像', 'hǎoxiàng', 'to seem, as if'),
+      W('大概', 'dàgài', 'probably; about'),
+      W('差不多', 'chàbuduō', 'about the same; almost'),
+      W('看来', 'kànlai', 'it looks as if'),
+      W('比如', 'bǐrú', 'such as / for example'),
+      W('或', 'huò', 'or (written)'),
+    ], sentences: [
+      S(['好像', '要', '下雨', '了'], 'hǎoxiàng yào xià yǔ le', 'It looks like rain.'),
+      S(['我', '大概', '六', '点', '到'], 'wǒ dàgài liù diǎn dào', "I'll arrive at about six."),
+      S(['看来', '他', '很', '忙'], 'kànlai tā hěn máng', "It looks as if he's busy."),
+      S(['我', '喜欢', '水果', '比如', '苹果', '和', '香蕉'], 'wǒ xǐhuan shuǐguǒ bǐrú píngguǒ hé xiāngjiāo', 'I like fruit, for example apples and bananas.'),
+    ]),
+  ]),
+  Unit('Joining ideas', 'Only, but, if and no need', 0xFF2E86AB, tag: 'HSK 3 · Unit 18', level: 3, [
+    Lesson(id: 'n3-link-1', title: 'Only if…', subtitle: '只是 · 只有 · 只能', kind: _v, words: [
+      W('只是', 'zhǐshì', 'just / merely'),
+      W('只有', 'zhǐyǒu', 'only (if)'),
+      W('只能', 'zhǐnéng', 'can only / have no choice but to'),
+      W('只要', 'zhǐyào', 'as long as'),
+      W('可是', 'kěshì', 'but (in speech)'),
+      W('可', 'kě', 'but; can (short form)'),
+      W('的话', 'dehuà', 'if (at the end of the clause)'),
+    ], sentences: [
+      S(['下雨', '的话', '我们', '就', '不', '去', '了'], 'xià yǔ dehuà wǒmen jiù bú qù le', "If it rains, we won't go."),
+      S(['我', '很', '累', '可是', '很', '开心'], 'wǒ hěn lèi kěshì hěn kāixīn', "I'm tired but happy."),
+      S(['没有', '车', '了', '我们', '只能', '走路'], 'méiyǒu chē le wǒmen zhǐnéng zǒu lù', 'There are no more buses, we can only walk.'),
+      S(['只要', '你', '喜欢', '我', '就', '买'], 'zhǐyào nǐ xǐhuan wǒ jiù mǎi', "As long as you like it, I'll buy it."),
+    ]),
+    Lesson(id: 'n3-link-2', title: 'No need, no way', subtitle: '不同 · 不用 · 不行', kind: _v, words: [
+      W('不同', 'bùtóng', 'different'),
+      W('不用', 'búyòng', 'no need to'),
+      W('不行', 'bùxíng', "not OK / it won't do"),
+      W('不久', 'bùjiǔ', 'not long (after)'),
+      W('不见', 'bújiàn', 'to be missing / not to meet'),
+      W('行', 'xíng', 'OK, all right'),
+    ], sentences: [
+      S(['你', '不用', '担心'], 'nǐ búyòng dānxīn', "You don't need to worry."),
+      S(['我', '的', '护照', '不见', '了'], 'wǒ de hùzhào bújiàn le', 'My passport has gone missing.'),
+      S(['今天', '不行', '明天', '行', '吗'], 'jīntiān bùxíng míngtiān xíng ma', "Today won't work. Is tomorrow OK?"),
+      S(['他们', '的', '习惯', '不同'], 'tāmen de xíguàn bùtóng', 'Their habits are different.'),
+    ]),
+    Lesson(id: 'n3-link-3', title: 'Just now, always', subtitle: '刚 · 刚刚 · 总', kind: _v, words: [
+      W('刚', 'gāng', 'just (a moment ago)'),
+      W('刚刚', 'gānggang', 'only just'),
+      W('总', 'zǒng', 'always (short form)'),
+      W('挺', 'tǐng', 'quite, rather'),
+      W('该', 'gāi', "should / to be someone's turn"),
+      W('直到', 'zhídào', 'until'),
+    ], sentences: [
+      S(['他', '刚', '走'], 'tā gāng zǒu', 'He has just left.'),
+      S(['这个', '菜', '挺', '好吃'], 'zhège cài tǐng hǎochī', 'This dish is quite tasty.'),
+      S(['我', '该', '回', '家', '了'], 'wǒ gāi huí jiā le', 'I should go home now.'),
+      S(['他', '直到', '十', '点', '才', '起床'], 'tā zhídào shí diǎn cái qǐchuáng', "He didn't get up until ten."),
+    ]),
+    Lesson(id: 'n3-link-4', title: 'What shall I do?', subtitle: '怎么办 · 怎样 · 别的', kind: _v, words: [
+      W('怎么办', 'zěnme bàn', 'what to do?'),
+      W('怎样', 'zěnyàng', 'how / what kind of'),
+      W('别的', 'biéde', 'other / something else'),
+      W('好多', 'hǎoduō', 'a lot of'),
+      W('好久', 'hǎojiǔ', 'for ages / so long'),
+      W('大小', 'dàxiǎo', 'size'),
+    ], sentences: [
+      S(['手机', '坏', '了', '怎么办'], 'shǒujī huài le zěnme bàn', 'My phone is broken. What shall I do?'),
+      S(['你', '还', '要', '别的', '吗'], 'nǐ hái yào biéde ma', 'Would you like anything else?'),
+      S(['我们', '好久', '没有', '见面', '了'], 'wǒmen hǎojiǔ méiyǒu jiànmiàn le', "We haven't met for a long time."),
+      S(['我', '买', '了', '好多', '书'], 'wǒ mǎi le hǎoduō shū', 'I bought lots of books.'),
+    ]),
+    Lesson(id: 'n3-link-5', title: 'Above, below, about', subtitle: '以上 · 以下 · 以外', kind: _v, words: [
+      W('以上', 'yǐshàng', 'above / more than'),
+      W('以下', 'yǐxià', 'below / less than'),
+      W('以外', 'yǐwài', 'outside / other than'),
+      W('中', 'zhōng', 'in / in the middle'),
+      W('有关', 'yǒuguān', 'to be related to'),
+      W('最好', 'zuìhǎo', 'had better'),
+      W('最后', 'zuìhòu', 'finally, last'),
+    ], sentences: [
+      S(['六', '岁', '以下', '的', '孩子', '不用', '买', '票'], 'liù suì yǐxià de háizi búyòng mǎi piào', "Children under six don't need a ticket."),
+      S(['你', '最好', '休息', '一下'], 'nǐ zuìhǎo xiūxi yíxià', "You'd better have a rest."),
+      S(['最后', '我们', '去', '了', '公园'], 'zuìhòu wǒmen qù le gōngyuán', 'In the end we went to the park.'),
+      S(['这', '本', '书', '跟', '历史', '有关'], 'zhè běn shū gēn lìshǐ yǒuguān', 'This book is about history.'),
+    ]),
+  ]),
+  Unit('Dates and seasons', 'Days off, four seasons and new year', 0xFF7768AE, tag: 'HSK 3 · Unit 19', level: 3, [
+    Lesson(id: 'n3-time-1', title: 'The day before yesterday', subtitle: '前天 · 后天 · 前年', kind: _v, words: [
+      W('前天', 'qiántiān', 'the day before yesterday'),
+      W('后天', 'hòutiān', 'the day after tomorrow'),
+      W('前年', 'qiánnián', 'the year before last'),
+      W('后年', 'hòunián', 'the year after next'),
+      W('半天', 'bàntiān', 'half a day; a long while'),
+      W('晚点', 'wǎndiǎn', 'to be delayed (train, plane)'),
+    ], sentences: [
+      S(['我', '前天', '去', '了', '医院'], 'wǒ qiántiān qù le yīyuàn', 'I went to the hospital the day before yesterday.'),
+      S(['后天', '是', '我', '的', '生日'], 'hòutiān shì wǒ de shēngrì', 'My birthday is the day after tomorrow.'),
+      S(['我', '等', '了', '你', '半天'], 'wǒ děng le nǐ bàntiān', 'I waited for you for ages.'),
+      S(['火车', '晚点', '了'], 'huǒchē wǎndiǎn le', 'The train is late.'),
+    ]),
+    Lesson(id: 'n3-time-2', title: 'Four seasons', subtitle: '春天 · 夏天 · 秋天', kind: _v, words: [
+      W('春天', 'chūntiān', 'spring (the season)'),
+      W('夏天', 'xiàtiān', 'summer (the season)'),
+      W('秋天', 'qiūtiān', 'autumn (the season)'),
+      W('冬天', 'dōngtiān', 'winter (the season)'),
+      W('四季', 'sìjì', 'the four seasons'),
+      W('季', 'jì', 'season (short form)'),
+    ], sentences: [
+      S(['春天', '来', '了'], 'chūntiān lái le', 'Spring is here.'),
+      S(['这里', '的', '冬天', '很', '冷'], 'zhèli de dōngtiān hěn lěng', 'Winters here are cold.'),
+      S(['夏天', '我们', '去', '游泳', '吧'], 'xiàtiān wǒmen qù yóuyǒng ba', "Let's go swimming in the summer."),
+      S(['这儿', '四季', '都', '有', '花'], 'zhèr sìjì dōu yǒu huā', 'There are flowers here all year round.'),
+    ]),
+    Lesson(id: 'n3-time-3', title: 'Holidays', subtitle: '新年 · 过节 · 假期', kind: _v, words: [
+      W('新年', 'xīnnián', 'New Year'),
+      W('过节', 'guò jié', 'to celebrate a festival'),
+      W('假期', 'jiàqī', 'holiday / vacation'),
+      W('放假', 'fàng jià', 'to have a holiday'),
+      W('休假', 'xiū jià', 'to take leave'),
+      W('工作日', 'gōngzuòrì', 'working day'),
+      W('平时', 'píngshí', 'usually, normally'),
+    ], sentences: [
+      S(['新年', '快乐'], 'xīnnián kuàilè', 'Happy New Year!'),
+      S(['假期', '你', '打算', '做', '什么'], 'jiàqī nǐ dǎsuàn zuò shénme', 'What are you going to do in the holidays?'),
+      S(['我们', '什么', '时候', '放假'], 'wǒmen shénme shíhou fàng jià', 'When do our holidays start?'),
+      S(['我', '平时', '不', '看', '电视'], 'wǒ píngshí bú kàn diànshì', "I don't normally watch TV."),
+    ]),
+    Lesson(id: 'n3-time-4', title: 'Often seen, often used', subtitle: '常 · 常常 · 常用', kind: _v, words: [
+      W('常', 'cháng', 'often (short form)'),
+      W('常常', 'chángcháng', 'often, again and again'),
+      W('常用', 'chángyòng', 'in common use'),
+      W('常见', 'chángjiàn', 'commonly seen'),
+      W('生活', 'shēnghuó', 'life (day to day)'),
+      W('学期', 'xuéqī', 'school term'),
+    ], sentences: [
+      S(['我', '常常', '去', '那', '家', '饭馆'], 'wǒ chángcháng qù nà jiā fànguǎn', 'I often go to that restaurant.'),
+      S(['这些', '都', '是', '常用', '的', '词'], 'zhèxiē dōu shì chángyòng de cí', 'These are all common words.'),
+      S(['这', '种', '鸟', '很', '常见'], 'zhè zhǒng niǎo hěn chángjiàn', 'This kind of bird is very common.'),
+      S(['我', '喜欢', '这里', '的', '生活'], 'wǒ xǐhuan zhèli de shēnghuó', 'I like life here.'),
+    ]),
+  ]),
+  Unit('Study life', 'Textbooks, notes and studying abroad', 0xFFEF6C00, tag: 'HSK 3 · Unit 20', level: 3, [
+    Lesson(id: 'n3-sch-1', title: 'The textbook', subtitle: '课文 · 课本 · 页', kind: _v, words: [
+      W('课文', 'kèwén', 'text (in a textbook)'),
+      W('课本', 'kèběn', 'textbook'),
+      W('页', 'yè', 'page'),
+      W('词典', 'cídiǎn', 'dictionary of words and phrases'),
+      W('初中', 'chūzhōng', 'junior high school'),
+      W('放学', 'fàng xué', 'school finishes for the day'),
+    ], sentences: [
+      S(['请', '大家', '读', '课文'], 'qǐng dàjiā dú kèwén', 'Everyone, please read the text.'),
+      S(['这', '本', '课本', '有', '两', '百', '页'], 'zhè běn kèběn yǒu liǎng bǎi yè', 'This textbook has two hundred pages.'),
+      S(['我', '弟弟', '在', '上', '初中'], 'wǒ dìdi zài shàng chūzhōng', 'My younger brother is in junior high school.'),
+      S(['他们', '四', '点', '放学'], 'tāmen sì diǎn fàng xué', 'They finish school at four.'),
+    ]),
+    Lesson(id: 'n3-sch-2', title: 'Taking notes', subtitle: '笔记 · 记 · 练', kind: _v, words: [
+      W('笔记', 'bǐjì', 'notes'),
+      W('记', 'jì', 'to note down / to remember'),
+      W('练', 'liàn', 'to practise (short form)'),
+      W('对话', 'duìhuà', 'dialogue, conversation'),
+      W('句', 'jù', '(counts sentences)'),
+      W('遍', 'biàn', 'time (from start to finish)'),
+      W('语言', 'yǔyán', 'language'),
+    ], sentences: [
+      S(['她', '上课', '的', '时候', '常常', '记', '笔记'], 'tā shàngkè de shíhou chángcháng jì bǐjì', 'She often takes notes in class.'),
+      S(['这', '本', '书', '我', '看', '了', '两', '遍'], 'zhè běn shū wǒ kàn le liǎng biàn', "I've read this book twice."),
+      S(['学', '语言', '要', '多', '练'], 'xué yǔyán yào duō liàn', 'To learn a language you have to practise a lot.'),
+      S(['我们', '练习', '一下', '对话', '吧'], 'wǒmen liànxí yíxià duìhuà ba', "Let's practise the dialogue."),
+    ]),
+    Lesson(id: 'n3-sch-3', title: 'Studying abroad', subtitle: '留学 · 留学生 · 校园', kind: _v, words: [
+      W('留学', 'liúxué', 'to study abroad'),
+      W('留学生', 'liúxuéshēng', 'international student'),
+      W('校园', 'xiàoyuán', 'campus'),
+      W('外语', 'wàiyǔ', 'foreign language'),
+      W('难题', 'nántí', 'difficult problem'),
+      W('方法', 'fāngfǎ', 'method (a way of doing)'),
+    ], sentences: [
+      S(['我', '想', '去', '中国', '留学'], 'wǒ xiǎng qù Zhōngguó liúxué', 'I want to study in China.'),
+      S(['校园', '里', '有', '很', '多', '留学生'], 'xiàoyuán lǐ yǒu hěn duō liúxuéshēng', 'There are many international students on campus.'),
+      S(['你', '会', '说', '几', '种', '外语'], 'nǐ huì shuō jǐ zhǒng wàiyǔ', 'How many foreign languages can you speak?'),
+      S(['这个', '方法', '很', '简单'], 'zhège fāngfǎ hěn jiǎndān', 'This method is simple.'),
+    ]),
+    Lesson(id: 'n3-sch-4', title: 'Looking things up', subtitle: '纸 · 查 · 听说', kind: _v, words: [
+      W('纸', 'zhǐ', 'paper'),
+      W('查', 'chá', 'to look up / to check'),
+      W('听说', 'tīngshuō', 'to hear (that)'),
+      W('名单', 'míngdān', 'list of names'),
+      W('选', 'xuǎn', 'to choose (short form)'),
+      W('电子书', 'diànzǐshū', 'e-book'),
+      W('画家', 'huàjiā', 'painter'),
+    ], sentences: [
+      S(['我', '查', '一下', '词典'], 'wǒ chá yíxià cídiǎn', "I'll look it up in the dictionary."),
+      S(['听说', '他', '结婚', '了'], 'tīngshuō tā jiéhūn le', 'I hear he got married.'),
+      S(['名单', '上', '没有', '我', '的', '名字'], 'míngdān shàng méiyǒu wǒ de míngzi', "My name isn't on the list."),
+      S(['我', '喜欢', '看', '电子书'], 'wǒ xǐhuan kàn diànzǐshū', 'I like reading e-books.'),
+    ]),
+  ]),
+  Unit('Work and technology', 'Meetings, messages and phones', 0xFFB5179E, tag: 'HSK 3 · Unit 21', level: 3, [
+    Lesson(id: 'n3-work-1', title: 'In a meeting', subtitle: '开会 · 办 · 加', kind: _v, words: [
+      W('开会', 'kāi huì', 'to have a meeting'),
+      W('办', 'bàn', 'to do / to handle'),
+      W('加', 'jiā', 'to add'),
+      W('收', 'shōu', 'to receive'),
+      W('收到', 'shōudào', 'to have received'),
+      W('发', 'fā', 'to send; to give out'),
+    ], sentences: [
+      S(['经理', '在', '开会'], 'jīnglǐ zài kāi huì', 'The manager is in a meeting.'),
+      S(['我', '收到', '了', '你', '的', '信'], 'wǒ shōudào le nǐ de xìn', 'I got your letter.'),
+      S(['我', '晚上', '给', '你', '发', '电子邮件'], 'wǒ wǎnshang gěi nǐ fā diànzǐ yóujiàn', "I'll send you an email this evening."),
+      S(['这', '件', '事', '不', '好', '办'], 'zhè jiàn shì bù hǎo bàn', "This matter isn't easy to deal with."),
+    ]),
+    Lesson(id: 'n3-work-2', title: 'Cards and numbers', subtitle: '邮件 · 邮箱 · 号码', kind: _v, words: [
+      W('邮件', 'yóujiàn', 'mail / email'),
+      W('邮箱', 'yóuxiāng', 'mailbox / email address'),
+      W('号码', 'hàomǎ', 'number (phone, room…)'),
+      W('网站', 'wǎngzhàn', 'website'),
+      W('银行', 'yínháng', 'bank'),
+      W('信用卡', 'xìnyòngkǎ', 'credit card'),
+      W('银行卡', 'yínhángkǎ', 'bank card'),
+      W('卡', 'kǎ', 'card'),
+    ], sentences: [
+      S(['我', '忘', '了', '他', '的', '手机', '号码'], 'wǒ wàng le tā de shǒujī hàomǎ', "I've forgotten his mobile number."),
+      S(['他', '在', '银行', '工作'], 'tā zài yínháng gōngzuò', 'He works at a bank.'),
+      S(['我', '在', '他们', '的', '网站', '上', '买', '票'], 'wǒ zài tāmen de wǎngzhàn shàng mǎi piào', 'I buy tickets on their website.'),
+      S(['我', '可以', '用', '信用卡', '吗'], 'wǒ kěyǐ yòng xìnyòngkǎ ma', 'Can I pay by credit card?'),
+    ]),
+    Lesson(id: 'n3-tech-1', title: 'Out of battery', subtitle: '电 · 开机 · 关机', kind: _v, words: [
+      W('电', 'diàn', 'electricity / battery power'),
+      W('开机', 'kāi jī', 'to switch on (a device)'),
+      W('关机', 'guān jī', 'to switch off (a device)'),
+      W('耳机', 'ěrjī', 'headphones'),
+      W('相机', 'xiàngjī', 'camera (short form)'),
+      W('照', 'zhào', 'to photograph; to shine'),
+      W('照相', 'zhào xiàng', 'to have a photo taken'),
+      W('拍照', 'pāi zhào', 'to take photos'),
+    ], sentences: [
+      S(['我', '的', '手机', '没有', '电', '了'], 'wǒ de shǒujī méiyǒu diàn le', 'My phone is out of battery.'),
+      S(['考试', '的', '时候', '请', '关机'], 'kǎoshì de shíhou qǐng guān jī', 'Please switch off your phone during the exam.'),
+      S(['这里', '可以', '拍照', '吗'], 'zhèli kěyǐ pāi zhào ma', 'Can I take photos here?'),
+    ]),
+  ]),
+  Unit('House and home', 'Moving, cleaning and shopping', 0xFFC2185B, tag: 'HSK 3 · Unit 22', level: 3, [
+    Lesson(id: 'n3-home-1', title: 'A new flat', subtitle: '房子 · 屋子 · 室', kind: _v, words: [
+      W('房子', 'fángzi', 'house / flat'),
+      W('屋子', 'wūzi', 'room (northern)'),
+      W('室', 'shì', 'room (in compounds)'),
+      W('卫生间', 'wèishēngjiān', 'toilet / bathroom (in a home)'),
+      W('楼梯', 'lóutī', 'stairs'),
+      W('小区', 'xiǎoqū', 'housing estate / neighbourhood'),
+      W('箱子', 'xiāngzi', 'box / case'),
+    ], sentences: [
+      S(['这个', '房子', '很', '旧'], 'zhège fángzi hěn jiù', 'This house is old.'),
+      S(['卫生间', '在', '楼梯', '旁边'], 'wèishēngjiān zài lóutī pángbiān', 'The bathroom is next to the stairs.'),
+      S(['我们', '小区', '很', '安静'], 'wǒmen xiǎoqū hěn ānjìng', 'Our neighbourhood is quiet.'),
+      S(['箱子', '里', '有', '什么'], 'xiāngzi lǐ yǒu shénme', "What's in the box?"),
+    ]),
+    Lesson(id: 'n3-home-2', title: 'Dirty clothes', subtitle: '洗衣机 · 沙发 · 搬家', kind: _v, words: [
+      W('洗衣机', 'xǐyījī', 'washing machine'),
+      W('沙发', 'shāfā', 'sofa'),
+      W('搬家', 'bān jiā', 'to move house'),
+      W('刷', 'shuā', 'to brush'),
+      W('扫', 'sǎo', 'to sweep / to scan'),
+      W('脏', 'zāng', 'dirty'),
+      W('丢', 'diū', 'to lose (something)'),
+      W('服务', 'fúwù', 'service / to serve'),
+    ], sentences: [
+      S(['洗衣机', '坏', '了'], 'xǐyījī huài le', 'The washing machine is broken.'),
+      S(['他们', '下', '个', '月', '搬家'], 'tāmen xià gè yuè bān jiā', "They're moving house next month."),
+      S(['衣服', '脏', '了', '要', '洗', '一下'], 'yīfu zāng le yào xǐ yíxià', 'The clothes are dirty, they need a wash.'),
+      S(['我', '的', '护照', '丢', '了'], 'wǒ de hùzhào diū le', "I've lost my passport."),
+    ]),
+    Lesson(id: 'n3-shop-1', title: 'How much of it?', subtitle: '公斤 · 斤 · 封', kind: _v, words: [
+      W('公斤', 'gōngjīn', 'kilogram'),
+      W('斤', 'jīn', 'jin (half a kilo)'),
+      W('封', 'fēng', '(counts letters)'),
+      W('节', 'jié', '(counts lessons); festival'),
+      W('有用', 'yǒuyòng', 'useful'),
+      W('合适', 'héshì', 'suitable, the right size'),
+    ], sentences: [
+      S(['我', '要', '三', '斤', '苹果'], 'wǒ yào sān jīn píngguǒ', "I'd like three jin of apples."),
+      S(['她', '给', '我', '写', '了', '一', '封', '信'], 'tā gěi wǒ xiě le yì fēng xìn', 'She wrote me a letter.'),
+      S(['今天', '有', '四', '节', '课'], 'jīntiān yǒu sì jié kè', 'There are four lessons today.'),
+      S(['这', '本', '字典', '很', '有用'], 'zhè běn zìdiǎn hěn yǒuyòng', 'This dictionary is useful.'),
+    ]),
+  ]),
+  Unit('Food and clothes', 'Takeaways, ice cream and raincoats', 0xFF8E24AA, tag: 'HSK 3 · Unit 23', level: 3, [
+    Lesson(id: 'n3-food-1', title: 'Ordering in', subtitle: '外卖 · 方便面 · 矿泉水', kind: _v, words: [
+      W('外卖', 'wàimài', 'takeaway food'),
+      W('方便面', 'fāngbiànmiàn', 'instant noodles'),
+      W('矿泉水', 'kuàngquánshuǐ', 'mineral water'),
+      W('冰', 'bīng', 'ice'),
+      W('冰激凌', 'bīngjīlíng', 'ice cream'),
+      W('酒', 'jiǔ', 'alcohol / wine'),
+      W('勺子', 'sháozi', 'spoon'),
+      W('尝', 'cháng', 'to taste'),
+    ], sentences: [
+      S(['今天', '晚上', '吃', '外卖', '吧'], 'jīntiān wǎnshang chī wàimài ba', "Let's have a takeaway tonight."),
+      S(['你', '尝', '一下', '这个', '蛋糕'], 'nǐ cháng yíxià zhège dàngāo', 'Have a taste of this cake.'),
+      S(['弟弟', '最', '喜欢', '吃', '冰激凌'], 'dìdi zuì xǐhuan chī bīngjīlíng', 'My little brother likes ice cream best.'),
+      S(['我', '开车', '不', '能', '喝', '酒'], 'wǒ kāichē bù néng hē jiǔ', "I'm driving, I can't drink alcohol."),
+    ]),
+    Lesson(id: 'n3-clothes-1', title: 'Coats and shorts', subtitle: '上衣 · 大衣 · 短裤', kind: _v, words: [
+      W('上衣', 'shàngyī', 'top / jacket'),
+      W('大衣', 'dàyī', 'overcoat'),
+      W('短裤', 'duǎnkù', 'shorts'),
+      W('雨衣', 'yǔyī', 'raincoat'),
+      W('蓝', 'lán', 'blue (short form)'),
+      W('干', 'gān', 'dry (not wet)'),
+      W('凉快', 'liángkuai', 'nice and cool'),
+    ], sentences: [
+      S(['这', '件', '大衣', '很', '合适'], 'zhè jiàn dàyī hěn héshì', 'This overcoat fits well.'),
+      S(['他', '穿', '着', '蓝', '上衣'], 'tā chuān zhe lán shàngyī', "He's wearing a blue top."),
+      S(['外面', '下雨', '穿', '雨衣', '吧'], 'wàimiàn xià yǔ chuān yǔyī ba', "It's raining outside, wear a raincoat."),
+      S(['衣服', '还', '没有', '干'], 'yīfu hái méiyǒu gān', "The clothes aren't dry yet."),
+    ]),
+  ]),
+  Unit('In the city', 'Streets, crossings and directions', 0xFFE4572E, tag: 'HSK 3 · Unit 24', level: 3, [
+    Lesson(id: 'n3-town-1', title: 'Crossing the road', subtitle: '街 · 马路 · 路口', kind: _v, words: [
+      W('街', 'jiē', 'street (everyday word)'),
+      W('马路', 'mǎlù', 'road (for cars)'),
+      W('路口', 'lùkǒu', 'crossroads / junction'),
+      W('路边', 'lùbiān', 'roadside'),
+      W('红绿灯', 'hónglǜdēng', 'traffic lights'),
+      W('汽车', 'qìchē', 'car (motor vehicle)'),
+      W('安全', 'ānquán', 'safe; safety'),
+    ], sentences: [
+      S(['过', '马路', '要', '小心'], 'guò mǎlù yào xiǎoxīn', 'Be careful when crossing the road.'),
+      S(['到', '路口', '往', '左', '走'], 'dào lùkǒu wǎng zuǒ zǒu', 'Turn left at the crossroads.'),
+      S(['路边', '有', '一', '辆', '汽车'], 'lùbiān yǒu yí liàng qìchē', "There's a car at the roadside."),
+      S(['前面', '有', '红绿灯'], 'qiánmiàn yǒu hónglǜdēng', 'There are traffic lights ahead.'),
+    ]),
+    Lesson(id: 'n3-town-2', title: 'All directions', subtitle: '东北 · 东南 · 西北', kind: _v, words: [
+      W('东北', 'dōngběi', 'northeast'),
+      W('东南', 'dōngnán', 'southeast'),
+      W('西北', 'xīběi', 'northwest'),
+      W('西南', 'xīnán', 'southwest'),
+      W('东方', 'dōngfāng', 'the East'),
+      W('西方', 'xīfāng', 'the West'),
+      W('南方', 'nánfāng', 'the south'),
+      W('北', 'běi', 'north'),
+      W('方向', 'fāngxiàng', 'direction'),
+    ], sentences: [
+      S(['他', '是', '东北', '人'], 'tā shì dōngběi rén', "He's from the Northeast."),
+      S(['我', '家', '在', '城市', '的', '西南', '边'], 'wǒ jiā zài chéngshì de xīnán biān', 'My home is in the southwest of the city.'),
+      S(['这个', '方向', '对', '吗'], 'zhège fāngxiàng duì ma', 'Is this the right direction?'),
+      S(['南方', '的', '冬天', '不', '冷'], 'nánfāng de dōngtiān bù lěng', "Winters in the south aren't cold."),
+      S(['往', '北', '走', '就', '到', '了'], 'wǎng běi zǒu jiù dào le', "Go north and you're there."),
+    ]),
+  ]),
+  Unit('Out in nature', 'Mountains, sea and pandas', 0xFF5C6BC0, tag: 'HSK 3 · Unit 25', level: 3, [
+    Lesson(id: 'n3-nat-1', title: 'Sea and mountains', subtitle: '山 · 海 · 风', kind: _v, words: [
+      W('山', 'shān', 'mountain'),
+      W('海', 'hǎi', 'sea'),
+      W('风', 'fēng', 'wind'),
+      W('爬', 'pá', 'to climb / to crawl'),
+      W('刮', 'guā', 'to blow (of wind)'),
+      W('草地', 'cǎodì', 'lawn / meadow'),
+      W('开花', 'kāi huā', 'to bloom'),
+    ], sentences: [
+      S(['今天', '风', '很', '大'], 'jīntiān fēng hěn dà', "It's windy today."),
+      S(['我', '喜欢', '看', '海'], 'wǒ xǐhuan kàn hǎi', 'I like looking at the sea.'),
+      S(['我们', '去', '爬', '山', '吧'], 'wǒmen qù pá shān ba', "Let's go and climb a mountain."),
+      S(['公园', '里', '的', '树', '开花', '了'], 'gōngyuán lǐ de shù kāi huā le', 'The trees in the park are in bloom.'),
+    ]),
+    Lesson(id: 'n3-nat-2', title: 'At the zoo', subtitle: '动物园 · 大熊猫 · 牛', kind: _v, words: [
+      W('动物园', 'dòngwùyuán', 'zoo'),
+      W('大熊猫', 'dàxióngmāo', 'giant panda'),
+      W('牛', 'niú', 'cow / ox'),
+      W('羊', 'yáng', 'sheep / goat'),
+      W('鸡', 'jī', 'chicken'),
+      W('毛', 'máo', 'fur / feather; (10 fen, spoken)'),
+      W('园', 'yuán', 'garden / park (in compounds)'),
+      W('养', 'yǎng', 'to raise / to keep (animals)'),
+    ], sentences: [
+      S(['动物园', '里', '有', '大熊猫'], 'dòngwùyuán lǐ yǒu dàxióngmāo', 'There are giant pandas in the zoo.'),
+      S(['草地', '上', '有', '很', '多', '牛', '和', '羊'], 'cǎodì shàng yǒu hěn duō niú hé yáng', 'There are many cows and sheep on the meadow.'),
+      S(['我', '家', '养', '了', '两', '只', '猫'], 'wǒ jiā yǎng le liǎng zhǐ māo', 'We keep two cats.'),
+    ]),
+  ]),
+  Unit('On the road', 'Trains, luggage and visitors', 0xFF3BB273, tag: 'HSK 3 · Unit 26', level: 3, [
+    Lesson(id: 'n3-trip-1', title: 'All aboard', subtitle: '出发 · 高铁 · 检票', kind: _v, words: [
+      W('出发', 'chūfā', 'to set off'),
+      W('高铁', 'gāotiě', 'high-speed train'),
+      W('检票', 'jiǎn piào', 'to check tickets'),
+      W('行李', 'xíngli', 'luggage'),
+      W('游客', 'yóukè', 'tourist'),
+      W('到处', 'dàochù', 'everywhere'),
+      W('市', 'shì', 'city (in names)'),
+      W('地点', 'dìdiǎn', 'place / venue'),
+    ], sentences: [
+      S(['我们', '几', '点', '出发'], 'wǒmen jǐ diǎn chūfā', 'What time do we set off?'),
+      S(['坐', '高铁', '很', '快'], 'zuò gāotiě hěn kuài', "It's quick by high-speed train."),
+      S(['公园', '里', '到处', '都', '是', '游客'], 'gōngyuán lǐ dàochù dōu shì yóukè', 'There are tourists everywhere in the park.'),
+      S(['我', '的', '行李', '在', '车', '上'], 'wǒ de xíngli zài chē shàng', 'My luggage is in the car.'),
+    ]),
+    Lesson(id: 'n3-trip-2', title: 'Being a guest', subtitle: '来自 · 外地 · 做客', kind: _v, words: [
+      W('来自', 'láizì', 'to come from'),
+      W('外地', 'wàidì', 'other parts of the country'),
+      W('做客', 'zuò kè', 'to be a guest'),
+      W('请客', 'qǐngkè', 'to treat (someone to a meal)'),
+      W('面前', 'miànqián', 'in front of (someone)'),
+      W('身边', 'shēnbiān', "at one's side"),
+      W('起', 'qǐ', 'to rise / to get up', note: 'After a verb it can mean "start to": 下起雨 = it starts raining.'),
+    ], sentences: [
+      S(['我', '来自', '中国'], 'wǒ láizì Zhōngguó', "I'm from China."),
+      S(['欢迎', '来', '我', '家', '做客'], 'huānyíng lái wǒ jiā zuò kè', "You're welcome to visit my home."),
+      S(['这', '次', '我', '请客'], 'zhè cì wǒ qǐngkè', "It's my treat this time."),
+      S(['他', '在', '外地', '工作'], 'tā zài wàidì gōngzuò', 'He works in another part of the country.'),
+    ]),
+  ]),
+  Unit('Sport and shows', 'Matches, parties and staying well', 0xFF00838F, tag: 'HSK 3 · Unit 27', level: 3, [
+    Lesson(id: 'n3-sport-1', title: 'On the court', subtitle: '运动会 · 运动员 · 体育馆', kind: _v, words: [
+      W('运动会', 'yùndònghuì', 'sports day'),
+      W('运动员', 'yùndòngyuán', 'athlete'),
+      W('体育馆', 'tǐyùguǎn', 'sports hall'),
+      W('球场', 'qiúchǎng', 'court / pitch'),
+      W('网球', 'wǎngqiú', 'tennis'),
+      W('羽毛球', 'yǔmáoqiú', 'badminton'),
+      W('得分', 'dé fēn', 'to score (points)'),
+    ], sentences: [
+      S(['他', '是', '有名', '的', '运动员'], 'tā shì yǒumíng de yùndòngyuán', "He's a famous athlete."),
+      S(['我们', '去', '体育馆', '打', '羽毛球', '吧'], 'wǒmen qù tǐyùguǎn dǎ yǔmáoqiú ba', "Let's go to the sports hall and play badminton."),
+      S(['学校', '明天', '有', '运动会'], 'xuéxiào míngtiān yǒu yùndònghuì', "There's a sports day at school tomorrow."),
+    ]),
+    Lesson(id: 'n3-show-1', title: 'The evening party', subtitle: '晚会 · 表演 · 跳', kind: _v, words: [
+      W('晚会', 'wǎnhuì', 'evening party / gala'),
+      W('表演', 'biǎoyǎn', 'to perform / performance'),
+      W('跳', 'tiào', 'to jump / to dance'),
+      W('声', 'shēng', 'sound / voice (short form)'),
+      W('难听', 'nántīng', 'unpleasant to hear'),
+      W('难看', 'nánkàn', 'ugly'),
+      W('一块儿', 'yíkuàir', 'together (spoken)'),
+    ], sentences: [
+      S(['她', '在', '晚会', '上', '表演', '节目'], 'tā zài wǎnhuì shàng biǎoyǎn jiémù', "She's performing at the party."),
+      S(['咱们', '一块儿', '去', '吧'], 'zánmen yíkuàir qù ba', "Let's go together."),
+      S(['我', '唱', '得', '很', '难听'], 'wǒ chàng de hěn nántīng', "I'm terrible at singing."),
+    ]),
+    Lesson(id: 'n3-health-1', title: 'In and out of hospital', subtitle: '住院 · 出院 · 聊', kind: _v, words: [
+      W('住院', 'zhù yuàn', 'to be in hospital'),
+      W('出院', 'chū yuàn', 'to leave hospital'),
+      W('聊', 'liáo', 'to chat (short form)'),
+      W('聊天儿', 'liáo tiānr', 'to have a chat'),
+    ], sentences: [
+      S(['爷爷', '住院', '了'], 'yéye zhù yuàn le', 'Grandpa is in hospital.'),
+      S(['他', '什么', '时候', '能', '出院'], 'tā shénme shíhou néng chū yuàn', 'When can he leave hospital?'),
+      S(['奶奶', '喜欢', '跟', '邻居', '聊天儿'], 'nǎinai xǐhuan gēn línjū liáo tiānr', 'Grandma likes chatting with the neighbours.'),
     ]),
   ]),
 ];

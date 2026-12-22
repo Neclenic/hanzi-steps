@@ -136,6 +136,22 @@ List<LessonStep> _practice(Lesson lesson, Random rnd, bool withAudio) {
   return steps;
 }
 
+/// One question about a word for the daily review. The wrong answers come from [others] first.
+ChoiceStep reviewStep(Word w, List<Word> others, Random rnd, {bool withAudio = false}) {
+  final round = practiceLesson([w, ...others.where((o) => o.hanzi != w.hanzi)]);
+  final kinds = [_meaningOf, _hanziFor, _pinyinFor, if (withAudio) _listenFor];
+  return kinds[rnd.nextInt(kinds.length)](w, round, rnd);
+}
+
+/// Can both words be right for the same English? "here" is both 这儿 and "here (same as 这儿)" 这里.
+bool sameMeaning(Word a, Word b) => _glosses(a.meaning).intersection(_glosses(b.meaning)).isNotEmpty;
+
+Set<String> _glosses(String meaning) => {
+      for (final g in meaning.toLowerCase().replaceAll(RegExp(r'\(.*?\)'), '').split(RegExp(r'[/;,]')))
+        if (g.trim().isNotEmpty) g.trim(),
+      if (meaning.startsWith('(')) meaning.toLowerCase(), // "(counts books)" is all in brackets
+    };
+
 SentenceStep _sentenceStep(Sentence s, Lesson lesson, Random rnd) {
   // Add up to two wrong tiles from this lesson's words.
   final extras = lesson.words.map((w) => w.hanzi).where((h) => !s.tiles.contains(h)).toList()..shuffle(rnd);
@@ -227,7 +243,7 @@ List<Word> _distractors(Word w, Lesson lesson, Random rnd, bool Function(Word a,
 }
 
 ChoiceStep _meaningOf(Word w, Lesson lesson, Random rnd) {
-  final opts = [w, ..._distractors(w, lesson, rnd, (a, b) => a.meaning == b.meaning)]..shuffle(rnd);
+  final opts = [w, ..._distractors(w, lesson, rnd, sameMeaning)]..shuffle(rnd);
   return ChoiceStep(
     instruction: 'What does this mean?',
     prompt: w.hanzi,
@@ -242,7 +258,7 @@ ChoiceStep _meaningOf(Word w, Lesson lesson, Random rnd) {
 }
 
 ChoiceStep _hanziFor(Word w, Lesson lesson, Random rnd) {
-  final opts = [w, ..._distractors(w, lesson, rnd, (a, b) => a.hanzi == b.hanzi || a.meaning == b.meaning)]
+  final opts = [w, ..._distractors(w, lesson, rnd, (a, b) => a.hanzi == b.hanzi || sameMeaning(a, b))]
     ..shuffle(rnd);
   return ChoiceStep(
     instruction: 'Pick the Chinese for "${w.meaning}"',
@@ -301,7 +317,7 @@ ChoiceStep _listenFor(Word w, Lesson lesson, Random rnd) {
   // Words that sound the same (like 他 and 她, both tā) can't be told apart by ear.
   final opts = [
     w,
-    ..._distractors(w, lesson, rnd, (a, b) => a.meaning == b.meaning || a.pinyin == b.pinyin),
+    ..._distractors(w, lesson, rnd, (a, b) => sameMeaning(a, b) || a.pinyin == b.pinyin),
   ]..shuffle(rnd);
   return ChoiceStep(
     instruction: 'Listen. What does it mean?',

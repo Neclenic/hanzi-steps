@@ -53,18 +53,22 @@ List<ShadowItem> allShadowItems() {
 }
 
 /// A round of up to [count] items. Lesson sentences come from finished lessons
-/// ([done]); with too few of those, the first lessons of the course fill in.
-List<ShadowItem> shadowRound(ShadowSet set, {Set<String> done = const {}, int count = 8, Random? random}) {
+/// ([done]); with too few of those, the first lessons of the course fill in. [recorded] leaves out
+/// sentences that have no recording yet: there is no voice line to compare with.
+List<ShadowItem> shadowRound(ShadowSet set,
+    {Set<String> done = const {}, int count = 8, Random? random, bool Function(String hanzi)? recorded}) {
+  List<ShadowItem> usable(List<ShadowItem> items) =>
+      recorded == null ? items : [for (final i in items) if (recorded(i.hanzi)) i];
   final r = random ?? Random();
   List<ShadowItem> pool;
   switch (set) {
     case ShadowSet.lessons:
-      final finished = courseShadowItems(allLessons.where((l) => done.contains(l.id)));
-      pool = finished.length >= count ? finished : courseShadowItems().take(max(count, finished.length + count)).toList();
+      final finished = usable(courseShadowItems(allLessons.where((l) => done.contains(l.id))));
+      pool = finished.length >= count ? finished : usable(courseShadowItems()).take(max(count, finished.length + count)).toList();
     case ShadowSet.dialogues:
-      pool = dialogueShadowItems();
+      pool = usable(dialogueShadowItems());
     case ShadowSet.phrases:
-      pool = phraseShadowItems();
+      pool = usable(phraseShadowItems());
   }
   final seen = <String>{};
   pool = [for (final i in pool) if (seen.add(i.hanzi)) i]..shuffle(r);

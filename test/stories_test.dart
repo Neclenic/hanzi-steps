@@ -66,7 +66,7 @@ void main() {
     await tester.tap(find.text('医生'));
     await tester.pumpAndSettle();
     expect(find.text('doctor'), findsOneWidget);
-    await tester.tap(find.text('Add to my review list'));
+    await tester.tap(find.text('Add to daily review'));
     await tester.pumpAndSettle();
     expect(find.text('On your review list'), findsOneWidget);
     expect(progress.dueWords.map((w) => w.hanzi), contains('医生'));

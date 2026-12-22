@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/course.dart';
+import '../data/hsk_levels.dart';
+import '../logic/dictionary.dart';
 import '../logic/progress.dart';
 import '../logic/word_lookup.dart';
 import '../widgets/word_sheet.dart';
@@ -34,7 +36,14 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final q = _query.text.trim();
-    final results = q.isEmpty ? courseWords : searchWords(q);
+    final found = q.isEmpty ? courseWords : searchWords(q);
+    // Chinese is looked up in the whole dictionary too.
+    final more = [
+      if (q.isNotEmpty && isChinese(q[0]))
+        for (final e in Dictionary.instance.startingWith(q))
+          if (!found.any((w) => w.hanzi == e.hanzi)) Word(e.hanzi, e.pinyin, e.shortMeaning),
+    ];
+    final results = [...found, ...more];
     return Scaffold(
       appBar: AppBar(title: const Text('Word search')),
       body: Center(
@@ -63,8 +72,9 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
                   q.isEmpty
                       ? 'All ${courseWords.length} words in the course'
                       : results.isEmpty
-                          ? 'No course word matches "$q".'
-                          : '${results.length} ${results.length == 1 ? 'word' : 'words'}',
+                          ? 'No course word matches "$q". For other words, type the characters.'
+                          : '${found.length} ${found.length == 1 ? 'word' : 'words'} in the course'
+                              '${more.isEmpty ? '' : ', ${more.length} more in the dictionary'}',
                   style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                 ),
               ),
@@ -93,9 +103,9 @@ class WordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final level = levelOfWord(word.hanzi);
+    final level = hskLevelOf(word.hanzi);
     return ListTile(
-      onTap: () => showWordSheet(context, progress, word),
+      onTap: () => showWordSheet(context, progress, word.hanzi, reading: word),
       leading: ConstrainedBox(
         constraints: const BoxConstraints(minWidth: 64),
         child: Text(word.hanzi, style: const TextStyle(fontSize: 26)),
@@ -105,7 +115,7 @@ class WordRow extends StatelessWidget {
       trailing: trailing ??
           Row(mainAxisSize: MainAxisSize.min, children: [
             if (level != null)
-              Text('HSK $level', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+              Text(hskLabel(level), style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
             MyWordButton(hanzi: word.hanzi, progress: progress, compact: true),
           ]),
     );

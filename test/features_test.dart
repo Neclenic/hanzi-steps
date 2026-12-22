@@ -20,9 +20,10 @@ void main() {
   setUp(() => loopingAnimations = false);
 
   group('HSK courses', () {
-    test('HSK 2 and HSK 3 have about 150 and 300 words', () {
-      expect(hskWordsOf(2).length, inInclusiveRange(145, 160));
-      expect(hskWordsOf(3).length, inInclusiveRange(290, 320));
+    test('the paths of HSK 1, 2 and 3 have all their lessons', () {
+      expect(lessonsOf(1).length, greaterThanOrEqualTo(56));
+      expect(lessonsOf(2).length, greaterThanOrEqualTo(34));
+      expect(lessonsOf(3).length, greaterThanOrEqualTo(80));
     });
 
     test('every lesson has at least four words and a sentence', () {
@@ -202,16 +203,22 @@ void main() {
     await tester.pumpWidget(MaterialApp(home: HomeScreen(progress: progress)));
     await tester.pumpAndSettle();
     expect(find.text('Daily goal: 20 XP'), findsOneWidget);
+    // The HSK path is the active course: Continue shows its first lesson, All lessons opens the path.
+    expect(find.text('HSK 1 · Meet the four tones'), findsOneWidget);
+    await tester.tap(find.text('All lessons'));
+    await tester.pumpAndSettle();
     expect(find.text('START'), findsOneWidget);
     expect(find.text('Meet the four tones'), findsOneWidget);
     await tester.tap(find.text('HSK 2'));
     await tester.pumpAndSettle();
-    expect(find.text('Brothers and sisters'), findsOneWidget);
+    expect(find.text('Colours'), findsOneWidget);
     expect(find.text('START'), findsOneWidget, reason: 'HSK 2 can be started straight away');
     await tester.tap(find.text('HSK 3'));
     await tester.pumpAndSettle();
-    expect(find.text('Grandparents'), findsOneWidget);
+    expect(find.text('Aunts, uncles, neighbours'), findsOneWidget);
     expect(Settings.instance.level, 3);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mini exam'));
     await tester.pumpAndSettle();
     expect(find.text('START THE EXAM'), findsOneWidget);

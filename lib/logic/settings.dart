@@ -25,6 +25,34 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The id of the course track the Continue card follows (see lib/screens/course_tracks.dart).
+  String get activeTrack => _prefs?.getString('activeTrack') ?? 'hsk';
+  set activeTrack(String v) {
+    _prefs?.setString('activeTrack', v);
+    notifyListeners();
+  }
+
+  /// Geography: show the pinyin of the answer as a hint before answering.
+  bool get geoPinyinHint => _prefs?.getBool('geoPinyinHint') ?? false;
+  set geoPinyinHint(bool v) {
+    _prefs?.setBool('geoPinyinHint', v);
+    notifyListeners();
+  }
+
+  /// Geography: show the English name of the place on the map as a hint.
+  bool get geoEnglishHint => _prefs?.getBool('geoEnglishHint') ?? false;
+  set geoEnglishHint(bool v) {
+    _prefs?.setBool('geoEnglishHint', v);
+    notifyListeners();
+  }
+
+  /// Geography: answer by handwriting (true) or with the keyboard (false). Remembered between questions.
+  bool get geoHandwriting => _prefs?.getBool('geoHandwriting') ?? false;
+  set geoHandwriting(bool v) {
+    _prefs?.setBool('geoHandwriting', v);
+    notifyListeners();
+  }
+
   /// Use the natural recorded voice where there is a recording (otherwise the computer's voice).
   bool get naturalVoice => _prefs?.getBool('naturalVoice') ?? true;
   set naturalVoice(bool v) {
@@ -36,6 +64,20 @@ class Settings extends ChangeNotifier {
   int get level => _prefs?.getInt('level') ?? 1;
   set level(int v) {
     _prefs?.setInt('level', v);
+    notifyListeners();
+  }
+
+  /// The HSK level the reader compares your own texts with. Follows the course until it is changed.
+  int get readerLevel => _prefs?.getInt('readerLevel') ?? level;
+  set readerLevel(int v) {
+    _prefs?.setInt('readerLevel', v);
+    notifyListeners();
+  }
+
+  /// Pinyin in the reader: 0 = none, 1 = over words you don't know yet, 2 = over every word.
+  int get readerPinyin => _prefs?.getInt('readerPinyin') ?? 1;
+  set readerPinyin(int v) {
+    _prefs?.setInt('readerPinyin', v);
     notifyListeners();
   }
 

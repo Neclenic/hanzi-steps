@@ -166,12 +166,13 @@ class Speech {
     await player.resume();
   }
 
-  /// Plays recordings (file names without .mp3) one after another. Saying something else stops it.
-  Future<void> _playFiles(List<String> files, double rate) async {
+  /// Plays recordings (file names without .mp3, each with its speed) one after another. Saying
+  /// something else stops it.
+  Future<void> _playFiles(List<(String, double)> files) async {
     final mine = ++_sequence;
     await _tts?.stop();
     final player = _player ??= AudioPlayer();
-    for (final f in files) {
+    for (final (f, rate) in files) {
       if (mine != _sequence) return;
       final done = player.onPlayerComplete.first.timeout(const Duration(seconds: 3), onTimeout: () {});
       await _start(AssetSource('voice/$f.mp3'), rate);
@@ -182,21 +183,28 @@ class Speech {
   /// Speed for recordings: [slow] for the "Slowly" buttons, otherwise the Settings choice.
   double _clipRate(bool slow) => slow ? 0.7 : (Settings.instance.speechSpeed == 0 ? 0.75 : 1.0);
 
-  /// Says [syllable] (letters only, v for ü) in each of [tones], one after another, from the
-  /// tone recordings (see [toneClip]). Falls back to saying [fallback] slowly.
-  Future<void> sayTones(String syllable, List<int> tones, String fallback) async {
-    if (!available.value) return;
-    final files = [for (final t in tones) toneClip(syllable, t)];
-    if (Settings.instance.naturalVoice && files.isNotEmpty && files.every(clips.contains)) {
-      try {
-        // Tone recordings are already made slowly, so they always play at natural speed.
-        await _playFiles(files, 1.0);
-        return;
-      } catch (e) {
-        debugPrint('Recording failed, using the computer voice: $e');
+  /// Says one syllable in several tones, one after another. [parts]: texts made by [toneAudio].
+  Future<void> sayTones(List<String> parts) async {
+    if (!available.value || parts.isEmpty) return;
+    if (Settings.instance.naturalVoice) {
+      final files = [for (final p in parts) _toneFile(p)];
+      if (files.every((f) => clips.contains(f.$1))) {
+        try {
+          await _playFiles(files);
+          return;
+        } catch (e) {
+          debugPrint('Recording failed, using the computer voice: $e');
+        }
       }
     }
-    await say(fallback, slow: true);
+    await say(parts.map(shownText).join('，'), slow: true);
+  }
+
+  /// The recording for a text made by [toneAudio], and its speed. The tone recording if there is one
+  /// (those are made slowly already), otherwise the character's ordinary recording, slowed down.
+  (String, double) _toneFile(String text) {
+    final tone = toneClip(text.substring(text.indexOf('|') + 1, text.length - 1), int.parse(text[text.length - 1]));
+    return clips.contains(tone) ? (tone, 1.0) : (clipName(shownText(text)), 0.7);
   }
 
   /// Say some Chinese text out loud. Safe to call even if there's no voice.
@@ -237,7 +245,7 @@ class Speech {
       final pieces = splitIntoPieces(hanzi, (t) => clips.contains(pieceName(t)));
       if (pieces != null && pieces.isNotEmpty) {
         try {
-          await _playFiles([for (final p in pieces) pieceName(p)], _clipRate(slow));
+          await _playFiles([for (final p in pieces) (pieceName(p), _clipRate(slow))]);
           return;
         } catch (e) {
           debugPrint('Recording failed, using the computer voice: $e');

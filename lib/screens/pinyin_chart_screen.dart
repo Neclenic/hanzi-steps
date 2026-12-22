@@ -115,17 +115,20 @@ class _InitialCard extends StatelessWidget {
   }
 }
 
-/// Says [syllable] in every tone that has a character, from the tone recordings.
-void _sayAll(String syllable, List<(String, String)?> tones) {
-  final heard = [for (final c in tones) if (c != null) c.$1];
-  Speech.instance.sayTones(syllable, [for (final (i, c) in tones.indexed) if (c != null) i + 1], heard.join('，'));
-}
+/// Whether a tone can be heard: not when the only recording of its character has another tone.
+bool canHearTone(String syllable, int tone) =>
+    !chartTonesToRecord.contains('$syllable$tone') || Speech.instance.clips.contains(toneClip(syllable, tone));
+
+/// Says [syllable] in every tone that can be heard.
+void _sayAll(String syllable, List<(String, String)?> tones) => Speech.instance.sayTones([
+      for (final (i, c) in tones.indexed)
+        if (c != null && canHearTone(syllable, i + 1)) toneAudio(c.$1, syllable, i + 1),
+    ]);
 
 /// A sheet with one syllable in all four tones. Tap a tone to hear it.
 Future<void> showSyllableTones(BuildContext context, String syllable) {
   final tones = pinyinChart[syllable]!;
-  final heard = [for (final c in tones) if (c != null) c.$1];
-  if (heard.isNotEmpty) _sayAll(syllable, tones);
+  _sayAll(syllable, tones);
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -195,12 +198,13 @@ class _ToneBox extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final e = entry;
     final color = e == null ? scheme.outline : scheme.primary;
+    final heard = e != null && canHearTone(syllable, tone);
     return Card(
       margin: EdgeInsets.zero,
       color: e == null ? scheme.surfaceContainerLow : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: e == null ? null : () => Speech.instance.say(toneAudio(e.$1, syllable, tone), slow: true),
+        onTap: !heard ? null : () => Speech.instance.say(toneAudio(e.$1, syllable, tone), slow: true),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Column(children: [
@@ -210,13 +214,13 @@ class _ToneBox extends StatelessWidget {
             Text(e?.$1 ?? '–', style: TextStyle(fontSize: 34, color: e == null ? scheme.outline : null)),
             SizedBox(
               height: 32,
-              child: Text(e == null ? 'not used' : (e.$2.isEmpty ? '' : e.$2),
+              child: Text(e == null ? 'not used' : (heard ? e.$2 : 'no recording yet'),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
             ),
-            if (e != null) Icon(Icons.volume_up, size: 18, color: scheme.onSurfaceVariant),
+            if (e != null) Icon(heard ? Icons.volume_up : Icons.volume_off, size: 18, color: scheme.onSurfaceVariant),
           ]),
         ),
       ),

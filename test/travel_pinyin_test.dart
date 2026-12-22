@@ -212,6 +212,8 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(900, 2200));
       await tester.pumpWidget(MaterialApp(home: HomeScreen(progress: progress)));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('tab-practice')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Pinyin chart'));
       await tester.pumpAndSettle();
       expect(find.text('Pinyin chart 拼音表'), findsOneWidget);

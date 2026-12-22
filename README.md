@@ -5,16 +5,12 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 
 ## What's inside
 
-- **The full HSK 1 course**: all 150 words of HSK 1 (the classic level 1 word list of
-  the official Chinese exam) in 14 themed units, after a starter unit on the four tones.
-  Every lesson ends with original example sentences that only use words you already know.
-- **HSK 4 course**: 25 themed units, 81 lessons and 572 words from the classic HSK 4 list
-  (character, strong feelings, opinions, jobs, university, health, linking words, time, numbers, travel,
-  nature, home, study, business, society, fun, thinking, describing, daily life, people and ways of
-  saying things), each with original example sentences, stroke-order writing and natural-voice audio.
-- **HSK 2 and HSK 3 courses** in the same lesson style: about 150 new words for HSK 2 and
-  300 for HSK 3, continuing straight on from HSK 1. Switch level with the HSK 1 / 2 / 3 buttons
-  on the home screen. The first lesson of each level is always open.
+- **The full HSK 1, 2 and 3 courses for the new HSK 3.0 exam**: every word of levels 1 to 3 in the
+  2025 syllabus (300, 200 and 500 words), in themed units after a starter unit on the four tones.
+  Every lesson ends with original example sentences that only use words you already know. The first
+  lesson of each level is always open. Progress from before the change to HSK 3.0 is kept.
+- **HSK 4, part-way**: 25 themed units with about 450 of the 990 HSK 3.0 level 4 words so far, in the
+  same lesson style. The rest of level 4, then levels 5 and 6, come next.
 - **Daily goal and reminders**: pick 10, 20, 30 or 50 XP a day. The ring at the top of the home
   screen fills as you earn XP, with bars for the last 7 days. Tap it to change the goal or turn
   on a daily reminder at the time you choose. If you've already reached the goal, that day's
@@ -113,10 +109,20 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 - **Lesson types**: "new word" cards, tone cards with a pitch drawing,
   multiple-choice questions, a tap-to-match game, and sentence building
   (tap word tiles in the right order to make sentences like 我是学生).
-- **Spaced review**: every word you learn gets a review date. A word you remember comes back
-  after 1, 2, 4, 7, 15 and then 30 days; a word you forget comes back the same day. The
-  Review button (bottom right) shows how many words are due, and the HSK 1 card at the top
-  shows how many words you've learned and how many are well remembered.
+- **Daily review**: one button (bottom right) for everything that is due today: words, textbook
+  characters and geography, mixed. A card you miss comes back at the end of the round until you get it
+  right. Every answer is saved at once, so you can stop at any point.
+- **Smart scheduling**: each card comes back when you'd be about to forget it, worked out from your own
+  answers with [FSRS](https://github.com/open-spaced-repetition). Easy words soon wait for months;
+  hard ones come back sooner. A forgotten card stays due until you get it right.
+- **Tap any word**: in stories, dialogues, lessons, answers and notes, tap a Chinese word to open it: sound,
+  pinyin, every meaning in the dictionary, the traditional form, HSK level, its characters, example
+  sentences, and a button to add it to the daily review with the sentence you met it in. The dictionary
+  (CC-CEDICT, over 125,000 entries) works without internet. Word search finds its words too.
+- **My texts** (Read tab): paste any Chinese text, simplified or traditional, and read it with every word marked
+  as known, due / learning, new, or above your level. Each text gets an HSK level and the share of words you
+  know. Tap a word for the popup, hold it (or right-click) to mark it as known, or sort all the new words in
+  one list. Added words keep the sentence they came from. Texts stay on your device.
 - **Settings** (gear icon): choose light, dark or automatic colours, hide pinyin in questions to practise
   reading, choose slow or normal speech, test the voice, or reset your progress.
 - **Mistakes come back**: anything you get wrong is asked again at the end.
@@ -178,6 +184,46 @@ character from your finished lessons, with or without the outline.
 Stroke data comes from the free Make Me a Hanzi / Hanzi Writer project and is used under the
 Arphic Public License (see `assets/strokes/ARPHICPL.TXT`).
 
+## The home screen
+
+Four tabs, a bar at the bottom on phones and a rail on the left on wider screens:
+
+- **Learn 学**: today's goal and challenge, a big **Continue** card for the course you are
+  studying, **My courses**, and level tests (mini exam, placement test).
+- **Practice 练**: drills grouped as tones & pinyin, listening & speaking, characters & words, and games.
+- **Read 读**: your own texts, stories, dialogues, idiom stories, HSK 4–5 articles and culture notes.
+- **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
+
+**My courses** are course tracks followed lesson by lesson: **HSK 3.0** (levels 1–3 complete, 4
+part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; Book 1 lessons are added
+in `lib/data/integrated_chinese.dart`), and the **School textbook** (课本). Pick the one you are
+studying under the Continue card; Continue always opens its next lesson. Geography of China sits
+here too. To add another textbook, add a track in `lib/screens/course_tracks.dart`.
+
+## Geography of China
+
+**Geography of China** (on the home screen) is for a university course on the geography of
+China, answered in Chinese:
+
+- **Explore**: tap any place on the map to see its name, pinyin, English name and a study note.
+- **Identify & write**: a province, capital, river, lake, mountain, sea or landform lights up on
+  the map, and you answer with its Chinese name. Type characters (云南), pinyin with tone numbers
+  (yun2nan2) or marks (yúnnán), or write the characters by hand. If you type only the letters
+  (yunnan), tone boxes appear under each syllable to pick the tones.
+- **Label the map**: drag each name onto its place, or tap a name and then the place.
+- **Course topics**: twelve modules of questions in English answered in Chinese, e.g. "Which
+  province is famous for Pu-erh tea?" → 云南. Modules 1 (physical geography) and 2
+  (agriculture) have questions; modules 3–12 are ready to be filled.
+
+Choose map layers (provinces, capitals, autonomous regions, mountains, rivers and lakes, seas,
+landforms) to study one group at a time. Geography has its own spaced review, separate from
+the word review.
+
+To add content, edit `lib/data/geography/` (see the notes at the top of `modules.dart`); a new
+place also needs a shape or point on the map, added in `tool/make_china_map.py`. Run
+`python3 tool/make_strokes.py` after adding new characters so they can be handwritten.
+The map is drawn from Natural Earth data (public domain), simplified for study.
+
 ## Installing without Flutter
 
 Once this code is on GitHub, the workflow in `.github/workflows/build.yml` builds the apps
@@ -219,7 +265,14 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 
 | What | File |
 |---|---|
-| All lesson content (words, pinyin, meanings) | `lib/data/course.dart` (HSK 1), `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart` |
+| All lesson content (words, pinyin, meanings) | `lib/data/hsk1.dart`, `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart`; put together in `lib/data/course.dart` |
+| The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
+| Saved progress (a SQLite database on the learner's own computer) | `lib/db/database.dart` (tables), `lib/db/progress_store.dart` (reading, saving, bringing over older progress), `lib/logic/progress.dart` |
+| Review schedule (FSRS) and the daily review | `lib/logic/srs.dart`, `lib/logic/daily_review.dart`, `lib/screens/daily_review_screen.dart` |
+| Reader for your own texts (splitting, known words, grading) | `lib/logic/reader.dart`, `lib/screens/my_texts_screen.dart`, `lib/screens/text_reader_screen.dart` |
+| Dictionary and tapping words | `lib/logic/dictionary.dart`, `lib/widgets/hanzi_text.dart`, `lib/widgets/word_sheet.dart`, `assets/dict/cedict.txt`, `tool/make_dictionary.py` |
+| Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
+| Text still waiting for a recording | `tool/voice_pending.txt` |
 | Daily goal reminders | `lib/logic/reminders.dart` |
 | Mini exam questions and screen | `lib/data/exam.dart`, `lib/logic/exam.dart`, `lib/screens/exam_screen.dart` |
 | Speaking practice (microphone, pitch, tones) | `lib/logic/recorder.dart`, `lib/logic/pitch.dart`, `lib/screens/speaking_screen.dart` |
@@ -256,6 +309,10 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | Settings screen | `lib/screens/settings_screen.dart` |
 | Stroke data and stroke checking | `lib/logic/strokes.dart`, `assets/strokes/` |
 | The writing box | `lib/widgets/character_writer.dart` |
+| Home screen tabs and the Continue card | `lib/screens/home_screen.dart`, `lib/screens/home_tabs.dart`, `lib/widgets/home_cards.dart` |
+| Course tracks (HSK, Integrated Chinese, school textbook) | `lib/screens/course_tracks.dart`, `lib/screens/hsk_path_screen.dart`, `lib/data/integrated_chinese.dart`, `lib/screens/integrated_chinese_screen.dart` |
+| Geography of China (places, modules, question cards) | `lib/data/geography/`, `lib/logic/geography.dart`, `lib/screens/geography_screen.dart`, `lib/screens/geography_quiz_screens.dart` |
+| The map of China | `lib/widgets/china_map.dart`, `assets/geo/china.json`, `tool/make_china_map.py` |
 | Writing practice page | `lib/screens/writing_screen.dart` |
 | Reading Chinese aloud (recordings, then the computer's voice) | `lib/logic/speech.dart`, `assets/voice/`, `tool/make_voice.py` |
 | Shadowing | `lib/logic/shadowing.dart`, `lib/screens/shadowing_screen.dart`, `tool/make_pitch.dart` |
@@ -267,15 +324,46 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | The lesson path (home screen) | `lib/screens/home_screen.dart` |
 | The lesson and quiz screens | `lib/screens/lesson_screen.dart` |
 
-To add words, copy a `Word('你好', 'nǐ hǎo', 'hello')` line in `course.dart` and change it.
+To add words, copy a `Word('你好', 'nǐ hǎo', 'hello')` line in `hsk1.dart` and change it.
 Questions for new words are created automatically. To add a sentence, add a
 `Sentence(['我', '是', '学生'], 'wǒ shì xuésheng', 'I am a student.')` line to a lesson;
 each tile must be a word taught in that lesson or earlier (the tests check this).
 
+## Saved progress
+
+Progress is kept in `hanzi_steps.sqlite` in the app's data folder, with [drift](https://drift.simonbinder.eu).
+Nothing is sent anywhere. Settings (colours, speed, reminders) stay in shared_preferences. After changing a
+table in `lib/db/database.dart`, raise `schemaVersion`, add a migration step, and run
+`dart run build_runner build`. For the browser version, `web/sqlite3.wasm` and `web/drift_worker.js` must match
+the versions of the sqlite3 and drift packages (both are on those packages' GitHub release pages).
+
+## Dictionary
+
+`assets/dict/cedict.txt` is [CC-CEDICT](https://cc-cedict.org), licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with pinyin turned into tone marks and entries
+sorted. The file stays under that licence. It also says how often each word is used, from
+[jieba](https://github.com/fxsjy/jieba) (MIT licence), which is how texts are split into words. To update it, run `python3 tool/make_dictionary.py`.
+
+To make a Chinese text tappable, use `HanziText('…')` instead of `Text('…')`.
+
+## Which words count as known in the reader
+
+In this order:
+
+1. Words you marked as known.
+2. Due today: *learning*.
+3. Remembered for a week or more (FSRS stability of 7 days): *known*.
+4. From a finished lesson and never forgotten since: *known*.
+5. Anything else on the review list: *learning*.
+6. Everything else is *new* if it is at your HSK level or below, and *above your level* otherwise.
+
+A word that is on no HSK list and says no more than its parts (回家, 生日快乐, 听不懂) counts as well as the part you
+know least. People's names are left out.
+
 ## Checks
 
 `flutter test` plays through every lesson automatically and checks that no question
-has duplicate answers, that HSK 1 has exactly 150 words, that every sentence can be built
+has duplicate answers, that every HSK 1 to 3 word of the HSK 3.0 syllabus is taught, that every sentence can be built
 from words already taught, and that review works. It also checks the daily goal, builds and
 plays through mini exams for all four levels, and checks the tone detector on made-up voice
 recordings. It also checks that grammar examples and dialogues only use words already taught,
@@ -289,8 +377,9 @@ update check, and the weekly report's numbers. For the pinyin chart, it checks t
 tones and no character is used twice; for survival phrases, that the pinyin has one syllable per character.
 For similar words, it checks that each example sentence uses its word exactly once; for reading articles, that
 every word can be tapped and every question has three different options; and it checks that everything the app
-reads aloud has a natural-voice recording.
+reads aloud has a natural-voice recording or is on the waiting list (`tool/voice_pending.txt`).
 
 ## Not in this version yet
 
-Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.
+Natural-voice recordings for the words and sentences that are new with HSK 3.0 (the computer's voice reads
+them until then). Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.

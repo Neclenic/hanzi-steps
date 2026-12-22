@@ -1,0 +1,7 @@
+# Only the database needs generated code (dart run build_runner build).
+targets:
+  $default:
+    builders:
+      drift_dev:
+        generate_for:
+          - lib/db/database.dart

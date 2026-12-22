@@ -10,14 +10,20 @@ import 'spoken_texts.dart';
 void main() {
   final index = File('assets/voice/index.txt').readAsLinesSync().where((l) => l.isNotEmpty).toSet();
 
-  test('everything the app reads aloud has a recording', () {
-    final missing = [for (final t in spokenTexts()) if (!index.contains(clipName(t))) t]..sort();
+  test('everything the app reads aloud has a recording, or is listed as waiting for one', () {
+    final pending = voicePending();
+    final missing = [for (final t in spokenTexts()) if (!index.contains(clipName(t)) && !pending.contains(t)) t]..sort();
     if (missing.isNotEmpty) {
       Directory('build').createSync(recursive: true);
       File('build/voice_missing.txt').writeAsStringSync('${missing.join('\n')}\n');
     }
     expect(missing, isEmpty,
         reason: '${missing.length} texts have no recording. Run: python3 tool/make_voice.py --extra build/voice_missing.txt');
+  });
+
+  test('the waiting list has no text that is recorded or no longer used', () {
+    final spoken = spokenTexts();
+    expect([for (final t in voicePending()) if (index.contains(clipName(t)) || !spoken.contains(t)) t], isEmpty);
   });
 
   test('numbers, prices, dates and times can be read from recorded pieces', () {

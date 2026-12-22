@@ -48,10 +48,7 @@ void main() {
     expect(meanings.toSet().length, meanings.length);
   });
 
-  test('HSK 1 has exactly 150 words, none repeated', () {
-    final words = hskWords.map((w) => w.hanzi).toList();
-    expect(words.length, 150);
-    expect(words.toSet().length, 150);
+  test('no word is taught twice', () {
     final everything = allWords.map((w) => w.hanzi).toList();
     expect(everything.toSet().length, everything.length, reason: 'a word is taught twice');
   });

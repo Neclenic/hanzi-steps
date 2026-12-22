@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'anim.dart';
+import 'hanzi_text.dart';
 
 const quizGreen = Color(0xFF2E9E5B);
 const quizRed = Color(0xFFD7263D);
@@ -116,7 +117,7 @@ class QuizBottomBar extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text('Correct answer: $correctAnswer', style: const TextStyle(fontWeight: FontWeight.w600)),
               ],
-              if (explain != null) ...[const SizedBox(height: 4), Text(explain!)],
+              if (explain != null) ...[const SizedBox(height: 4), HanziText(explain!)],
               ?extra,
             ]),
           ),
@@ -147,7 +148,8 @@ class RoundResults extends StatelessWidget {
   final int total;
   final int xp;
   final String? note;
-  final VoidCallback onAgain;
+  final VoidCallback? onAgain; // null: no second button
+  final String againLabel;
   const RoundResults({
     super.key,
     required this.title,
@@ -155,6 +157,7 @@ class RoundResults extends StatelessWidget {
     required this.total,
     required this.xp,
     required this.onAgain,
+    this.againLabel = 'AGAIN',
     this.note,
   });
 
@@ -181,12 +184,14 @@ class RoundResults extends StatelessWidget {
             const SizedBox(height: 28),
             Row(mainAxisSize: MainAxisSize.min, children: [
               OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('DONE')),
-              const SizedBox(width: 12),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: quizGreen),
-                onPressed: onAgain,
-                child: const Text('AGAIN'),
-              ),
+              if (onAgain != null) ...[
+                const SizedBox(width: 12),
+                FilledButton(
+                  style: FilledButton.styleFrom(backgroundColor: quizGreen),
+                  onPressed: onAgain,
+                  child: Text(againLabel),
+                ),
+              ],
             ]),
           ]),
         ),

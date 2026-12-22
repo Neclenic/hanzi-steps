@@ -5,6 +5,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
 const _green = Color(0xFF2E9E5B);
@@ -247,7 +248,7 @@ class _TranscriptLine extends StatelessWidget {
           ),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(line.zh, style: const TextStyle(fontSize: 20)),
+            HanziText(line.zh, style: const TextStyle(fontSize: 20)),
             if (Settings.instance.showPinyin) Text(line.pinyin, style: TextStyle(color: scheme.primary)),
             Text(line.en, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
           ]),

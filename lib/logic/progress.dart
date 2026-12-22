@@ -1,27 +1,42 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/course.dart';
+import '../data/hsk3_moves.dart';
+import '../data/textbook.dart';
+import '../db/database.dart';
+import '../db/progress_store.dart';
+import 'dictionary.dart';
+import 'srs.dart';
+import 'textbook.dart';
+import 'word_lookup.dart';
 
 /// Remembers which lessons are done, total XP and the daily streak.
-/// Saved on the computer so it is still there next time the app opens.
+/// Saved in a database on the computer (lib/db), so it is still there next time the app opens.
 class Progress extends ChangeNotifier {
-  final SharedPreferences _prefs;
-  Progress._(this._prefs);
+  final ProgressStore _store;
+  Progress._(this._store);
 
-  static Future<Progress> load() async => Progress._(await SharedPreferences.getInstance());
+  /// Opens the database with the learner's progress. Tests replace this with one kept in memory.
+  static AppDatabase Function() openDatabase = AppDatabase.onDevice;
 
-  Set<String> get completed => (_prefs.getStringList('completed') ?? const []).toSet();
-  int get xp => _prefs.getInt('xp') ?? 0;
+  static Future<Progress> load() async {
+    final p = Progress._(await ProgressStore.open(openDatabase()));
+    await p.carryOverToHsk3();
+    await p._reviewTextbook();
+    return p;
+  }
+
+  Set<String> get completed => _store.list('completed').toSet();
+  int get xp => _store.value<int>('xp') ?? 0;
 
   int get streak {
-    final last = _prefs.getString('lastDay');
+    final last = _store.value<String>('lastDay');
     if (last == null) return 0;
     final gap = _today().difference(DateTime.parse(last)).inDays;
-    return gap <= 1 ? (_prefs.getInt('streak') ?? 0) : 0;
+    return gap <= 1 ? (_store.value<int>('streak') ?? 0) : 0;
   }
 
   bool isDone(Lesson l) => completed.contains(l.id);
@@ -36,80 +51,71 @@ class Progress extends ChangeNotifier {
   }
 
   // ---- Spaced review ----
-  // Each learned word sits in a "box" from 1 to 6. Remembering a word moves it up a box,
-  // and higher boxes wait longer before the word comes back:
-  //   box 1: 1 day, 2: 2 days, 3: 4 days, 4: 7 days, 5: 15 days, 6: 30 days.
-  // Forgetting a word sends it back to box 1, due again today.
-  static const _waitDays = [0, 1, 2, 4, 7, 15, 30];
+  // Every learned word is a card that comes back when you'd be about to forget it (FSRS, see
+  // srs.dart). Geography and textbook characters have cards in decks of their own.
 
-  Map<String, List<int>> get _review {
-    try {
-      return (jsonDecode(_prefs.getString('review') ?? '{}') as Map)
-          .map((k, v) => MapEntry(k as String, (v as List).cast<int>()));
-    } catch (_) {
-      return {};
-    }
-  }
+  Map<String, CardState> get _review => _store.cards('word');
 
-  static int _dayNumber(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
-  static int get _todayNumber => _dayNumber(DateTime.now());
+  static int get _todayNumber => dayNumber(DateTime.now());
 
-  /// Updates review boxes after a lesson or review. [results]: word → answered right every time.
+  /// Updates the word cards after a lesson or review. [results]: word → answered right every time.
   Future<void> _applyReview(Map<String, bool> results) async {
-    final r = _review;
-    final today = _todayNumber;
-    final fresh = results.keys.where((w) => !r.containsKey(w)).length;
+    final fresh = results.keys.where((w) => !_review.containsKey(w)).length;
     if (fresh > 0) await _addToDay('wordDays', fresh);
-    results.forEach((word, right) {
-      final box = r[word]?[0] ?? 0;
-      final next = right ? (box + 1).clamp(1, 6) : 1;
-      r[word] = [next, today + (right ? _waitDays[next] : 0)];
-    });
-    await _prefs.setString('review', jsonEncode(r));
+    await _store.answerCards('word', results, _todayNumber);
   }
+
+  /// How likely you are to remember a card today; 0 if it has never been answered.
+  double _recall(String deck, String item) => switch (_store.cards(deck)[item]) {
+        final c? => recallChance(c, _todayNumber),
+        null => 0,
+      };
 
   /// Learned words that are due for review today, the least-known first.
   List<Word> get dueWords {
     final r = _review;
     final today = _todayNumber;
-    // Words from finished lessons, plus words added from stories.
-    final pool = {...learnedWords, ...allWords.where((w) => r.containsKey(w.hanzi))};
-    final due = pool.where((w) => (r[w.hanzi]?[1] ?? today) <= today).toList()
-      ..sort((a, b) => (r[a.hanzi]?[0] ?? 0).compareTo(r[b.hanzi]?[0] ?? 0));
-    return due;
+    // Words from finished lessons, plus words added from stories and the dictionary.
+    final pool = {
+      ...learnedWords,
+      ...allWords.where((w) => r.containsKey(w.hanzi)),
+      for (final e in _store.words.entries)
+        if (r.containsKey(e.key)) e.value,
+    };
+    final due = pool.where((w) => (r[cardFor(w)]?.due ?? today) <= today).toList();
+    final recall = {for (final w in due) w: _recall('word', cardFor(w))};
+    return due..sort((a, b) => recall[a]!.compareTo(recall[b]!));
   }
 
-  /// How many words are in each box (index 0 = not learned yet).
-  List<int> get boxCounts {
-    final r = _review;
-    final counts = List.filled(7, 0);
-    for (final w in allWords) {
-      counts[r[w.hanzi]?[0] ?? 0]++;
-    }
-    return counts;
+  /// How many course words are well remembered: they can wait a week or more.
+  int get strongWords => {
+        for (final w in allWords)
+          if ((_review[w.hanzi]?.stability ?? 0) >= strongStability) w.hanzi,
+      }.length;
+
+  /// Textbook characters that are due today, the least-known first.
+  List<String> get dueTextbookChars => _dueIn('tb');
+
+  /// Geography items that have been answered before and are due today, the least-known first.
+  List<String> get dueGeo => _dueIn('geo');
+
+  List<String> _dueIn(String deck) {
+    final due = [
+      for (final e in _store.cards(deck).entries)
+        if (e.value.due <= _todayNumber) (e.key, _recall(deck, e.key)),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    return [for (final (item, _) in due) item];
   }
 
   // ---- Word review ----
   // For each word we keep a "trouble" score: +2 when answered wrong, -1 when right.
   // Practice picks the words with the highest scores.
 
-  Map<String, int> get _trouble {
-    try {
-      return (jsonDecode(_prefs.getString('trouble') ?? '{}') as Map).cast<String, int>();
-    } catch (_) {
-      return {};
-    }
-  }
+  Map<String, int> get _trouble => _store.tallies('trouble');
 
-  Future<void> recordAnswer(String wordKey, bool right) async {
-    final t = _trouble;
-    final next = (t[wordKey] ?? 0) + (right ? -1 : 2);
-    if (next <= 0) {
-      t.remove(wordKey);
-    } else {
-      t[wordKey] = next;
-    }
-    await _prefs.setString('trouble', jsonEncode(t));
+  Future<void> recordAnswer(String wordKey, bool right) {
+    final next = (_trouble[wordKey] ?? 0) + (right ? -1 : 2);
+    return _store.setTally('trouble', wordKey, next <= 0 ? null : next);
   }
 
   /// Words from finished lessons, ready for review.
@@ -134,7 +140,7 @@ class Progress extends ChangeNotifier {
   Future<void> finishLesson(Lesson l, int earnedXp, {Map<String, bool> results = const {}}) async {
     await _applyReview(results);
     if (l.kind != LessonKind.practice) {
-      await _prefs.setStringList('completed', {...completed, l.id}.toList());
+      await _store.addToList('completed', [l.id]);
     }
     await _count(l.kind == LessonKind.practice ? 'practiceRuns' : 'lessonRuns');
     await _addXp(earnedXp);
@@ -143,14 +149,8 @@ class Progress extends ChangeNotifier {
 
   // ---- Daily goal ----
 
-  /// XP earned on each recent day, as {"2026-11-19": 35}.
-  Map<String, int> get _days {
-    try {
-      return (jsonDecode(_prefs.getString('xpDays') ?? '{}') as Map).map((k, v) => MapEntry(k as String, v as int));
-    } catch (_) {
-      return {};
-    }
-  }
+  /// XP earned on each day, as {"2026-11-19": 35}.
+  Map<String, int> get _days => _store.days('xpDays');
 
   static String _key(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -161,16 +161,16 @@ class Progress extends ChangeNotifier {
   /// XP earned on each of the last 7 days, oldest first (today is last).
   List<int> get lastWeekXp => lastDaysXp(7);
 
-  /// XP earned on each of the last [n] days (up to 30), oldest first.
+  /// XP earned on each of the last [n] days, oldest first.
   List<int> lastDaysXp(int n) {
     final d = _days, t = _today();
     return [for (var i = n - 1; i >= 0; i--) d[_key(t.subtract(Duration(days: i)))] ?? 0];
   }
 
   /// How much XP a day the learner is aiming for.
-  int get dailyGoal => _prefs.getInt('dailyGoal') ?? 20;
+  int get dailyGoal => _store.value<int>('dailyGoal') ?? 20;
   Future<void> setDailyGoal(int v) async {
-    await _prefs.setInt('dailyGoal', v);
+    await _store.setValue('dailyGoal', v);
     notifyListeners();
   }
 
@@ -182,18 +182,11 @@ class Progress extends ChangeNotifier {
   /// Adds XP to the total and to today, and counts today for the streak.
   Future<void> _addXp(int n) async {
     final wasMet = goalMetToday;
-    await _prefs.setInt('xp', xp + n);
-    final d = _days, today = _key(_today());
-    d[today] = (d[today] ?? 0) + n;
-    // Keep only the last few weeks.
-    final keys = d.keys.toList()..sort();
-    for (final k in keys.take(keys.length > 30 ? keys.length - 30 : 0)) {
-      d.remove(k);
-    }
-    await _prefs.setString('xpDays', jsonEncode(d));
+    await _store.setValue('xp', xp + n);
+    await _addToDay('xpDays', n);
     await _bumpStreak();
     if (!wasMet && goalMetToday) {
-      await _prefs.setInt('goalDays', goalDays + 1);
+      await _store.setValue('goalDays', goalDays + 1);
       onGoalChanged?.call();
     }
   }
@@ -212,64 +205,44 @@ class Progress extends ChangeNotifier {
   int? get bestExam => bestExamFor(1);
 
   /// Best mini exam score for one HSK level, or null if never taken.
-  int? bestExamFor(int level) => _prefs.getInt(_examKey(level));
-  int get examsTaken => _prefs.getInt('examsTaken') ?? 0;
+  int? bestExamFor(int level) => _store.value<int>(_examKey(level));
+  int get examsTaken => _store.value<int>('examsTaken') ?? 0;
 
   /// Levels whose mini exam has been passed.
-  Set<int> get examsPassed => (_prefs.getStringList('examsPassed') ?? const []).map(int.parse).toSet();
+  Set<int> get examsPassed => _store.list('examsPassed').map(int.parse).toSet();
 
   /// Did any mini exam get full marks?
-  bool get examFullMarks => _prefs.getBool('examFullMarks') ?? false;
+  bool get examFullMarks => _store.value<bool>('examFullMarks') ?? false;
 
   Future<void> finishExam(int score, int earnedXp, {int level = 1, bool passed = false, bool fullMarks = false}) async {
-    if (score > (bestExamFor(level) ?? -1)) await _prefs.setInt(_examKey(level), score);
-    await _prefs.setInt('examsTaken', examsTaken + 1);
-    if (passed) await _prefs.setStringList('examsPassed', {...examsPassed, level}.map((e) => '$e').toList());
-    if (fullMarks) await _prefs.setBool('examFullMarks', true);
+    if (score > (bestExamFor(level) ?? -1)) await _store.setValue(_examKey(level), score);
+    await _store.setValue('examsTaken', examsTaken + 1);
+    if (passed) await _store.addToList('examsPassed', ['$level']);
+    if (fullMarks) await _store.setValue('examFullMarks', true);
     await _addXp(earnedXp);
     notifyListeners();
   }
 
   // ---- Counters and practice results (for stats and badges) ----
 
-  Map<String, dynamic> _json(String key) {
-    try {
-      return (jsonDecode(_prefs.getString(key) ?? '{}') as Map).cast<String, dynamic>();
-    } catch (_) {
-      return {};
-    }
-  }
-
   /// How many times something has happened, e.g. 'speakRight' or 'typedRight'.
-  int count(String name) => (_json('counters')[name] as num?)?.toInt() ?? 0;
+  int count(String name) => _store.tally('counters', name);
 
   Future<void> bump(String name, [int n = 1]) async {
     await _count(name, n);
     notifyListeners();
   }
 
-  Future<void> _count(String name, [int n = 1]) async {
-    final c = _json('counters');
-    c[name] = ((c[name] as num?) ?? 0) + n;
-    await _prefs.setString('counters', jsonEncode(c));
-  }
+  Future<void> _count(String name, [int n = 1]) => _store.setTally('counters', name, count(name) + n);
 
   /// Every counter at once (used to measure today's challenge).
-  Map<String, int> get counters => _json('counters').map((k, v) => MapEntry(k, (v as num).toInt()));
+  Map<String, int> get counters => {..._store.tallies('counters')};
 
   // ---- Time and words per day (for the weekly report) ----
 
-  Map<String, int> _dayMap(String key) => _json(key).map((k, v) => MapEntry(k, (v as num).toInt()));
+  Map<String, int> _dayMap(String key) => _store.days(key);
 
-  Future<void> _addToDay(String key, int n) async {
-    final d = _dayMap(key), today = _key(_today());
-    d[today] = (d[today] ?? 0) + n;
-    final keys = d.keys.toList()..sort();
-    for (final k in keys.take(keys.length > 60 ? keys.length - 60 : 0)) {
-      d.remove(k);
-    }
-    await _prefs.setString(key, jsonEncode(d));
-  }
+  Future<void> _addToDay(String key, int n) => _store.addToDay(key, todayKey, n);
 
   /// Adds time spent in the app today.
   Future<void> addSeconds(int s) => _addToDay('timeDays', s);
@@ -304,18 +277,18 @@ class Progress extends ChangeNotifier {
   }
 
   /// The day the weekly report was last opened, as "2026-11-20".
-  String? get reportSeen => _prefs.getString('reportSeen');
+  String? get reportSeen => _store.value<String>('reportSeen');
   Future<void> setReportSeen() async {
-    await _prefs.setString('reportSeen', _key(_today()));
+    await _store.setValue('reportSeen', _key(_today()));
     notifyListeners();
   }
 
   // ---- Daily challenge ----
 
   /// Today's challenge as saved: {day, id, base, claimed}.
-  Map<String, dynamic> get challengeState => _json('challenge');
+  Map<String, dynamic> get challengeState => _store.value<Map<String, dynamic>>('challenge') ?? const {};
   Future<void> setChallengeState(Map<String, dynamic> v) async {
-    await _prefs.setString('challenge', jsonEncode(v));
+    await _store.setValue('challenge', v);
     notifyListeners();
   }
 
@@ -324,54 +297,114 @@ class Progress extends ChangeNotifier {
 
   // ---- Measure words, writing from memory, idioms ----
 
-  Map<String, (int, int)> get measureStats => _rightTotal('measureStats');
+  Map<String, (int, int)> get measureStats => {..._store.scores('measureStats')};
   Future<void> recordMeasure(String measure, bool right) async {
-    await _addRightTotal('measureStats', measure, right);
+    await _store.addAnswer('measureStats', measure, right);
     if (right) await _count('measureRight');
     notifyListeners();
   }
 
-  Set<String> get idiomsRead => (_prefs.getStringList('idiomsRead') ?? const []).toSet();
+  Set<String> get idiomsRead => _store.list('idiomsRead').toSet();
   Future<void> finishIdiom(String id, int earnedXp) async {
-    await _prefs.setStringList('idiomsRead', {...idiomsRead, id}.toList());
+    await _store.addToList('idiomsRead', [id]);
     await _count('idiomRuns');
     await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  // ---- HSK 3.0 ----
+
+  /// Once, after the course was rearranged for HSK 3.0: keeps what you had learned.
+  ///
+  /// Review boxes are saved per word, so they carry over by themselves. This marks the new lessons
+  /// as finished when you already know every word in them, and puts words you had learned in a
+  /// lesson that lost them into review if they weren't there yet.
+  Future<void> carryOverToHsk3() async {
+    if (_store.value<bool>('hsk3Moved') ?? false) return;
+    final done = completed;
+    final r = _review;
+    final fromMoved = {for (final id in done) ...?movedInHsk3[id]};
+    final known = {
+      ...r.keys,
+      ...fromMoved,
+      for (final l in allLessons)
+        if (done.contains(l.id))
+          for (final w in l.words) w.hanzi,
+    };
+    final finished = [
+      for (final l in allLessons)
+        if (l.words.isNotEmpty && !done.contains(l.id) && l.words.every((w) => known.contains(w.hanzi))) l.id,
+    ];
+    final missing = fromMoved.where((w) => !r.containsKey(w)).toList();
+    await _store.together(() async {
+      await _store.addToList('completed', finished);
+      await _store.putCards('word', {for (final w in missing) w: CardState.fresh(_todayNumber)});
+      await _store.setValue('hsk3Moved', true);
+    });
+  }
+
+  // ---- Course tracks (Integrated Chinese and other textbooks) ----
+
+  /// The lessons finished in a course track, by lesson id.
+  Set<String> trackDone(String track) => _store.list('trackDone_$track').toSet();
+
+  /// Marks a lesson of a course track as finished and adds the XP earned.
+  Future<void> finishTrackLesson(String track, String lessonId, int earnedXp) async {
+    await _store.addToList('trackDone_$track', [lessonId]);
+    await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  // ---- Geography of China ----
+  // Items are places on the map ("p:yunnan") and question cards ("c:m02-puer"). They are reviewed
+  // like words, in a deck of their own.
+
+  Map<String, CardState> get _geo => _store.cards('geo');
+
+  /// Right and total answers for each geography item, as {"p:yunnan": (right, total)}.
+  Map<String, (int, int)> get geoStats => {..._store.scores('geoStats')};
+
+  /// Whether a geography item has been answered at all.
+  bool geoSeen(String item) => _geo.containsKey(item);
+
+  /// Whether a geography item is remembered well enough to count as learned.
+  bool geoLearned(String item) => (_geo[item]?.stability ?? 0) >= learnedStability;
+
+  /// Whether a geography item has been answered before and is due again today.
+  bool geoDue(String item) => switch (_geo[item]) { final c? => c.due <= _todayNumber, null => false };
+
+  /// Remembers a geography answer. [again]: another try at a question missed in the same round,
+  /// which counts for the review schedule but not for the right and total answers.
+  Future<void> recordGeo(String item, bool right, {bool again = false}) async {
+    await _store.answerCards('geo', {item: right}, _todayNumber);
+    if (!again) {
+      await _store.addAnswer('geoStats', item, right);
+      if (right) await _count('geoRight');
+    }
     notifyListeners();
   }
 
   // ---- Update check ----
 
   /// When the app last looked for a new version, as "2026-11-20".
-  String? get updateChecked => _prefs.getString('updateChecked');
-  Future<void> setUpdateChecked() => _prefs.setString('updateChecked', _key(_today()));
-
-  Map<String, (int, int)> _rightTotal(String key) => _json(key).map((k, v) {
-        final l = (v as List).cast<num>();
-        return MapEntry(k, (l[0].toInt(), l[1].toInt()));
-      });
-
-  Future<void> _addRightTotal(String key, String item, bool right) async {
-    final m = _json(key);
-    final l = ((m[item] as List?) ?? [0, 0]).cast<num>();
-    m[item] = [l[0] + (right ? 1 : 0), l[1] + 1];
-    await _prefs.setString(key, jsonEncode(m));
-  }
+  String? get updateChecked => _store.value<String>('updateChecked');
+  Future<void> setUpdateChecked() => _store.setValue('updateChecked', _key(_today()));
 
   /// Right and total answers for each tone, as {1: (right, total)}.
-  Map<int, (int, int)> get toneStats => _rightTotal('toneStats').map((k, v) => MapEntry(int.parse(k), v));
+  Map<int, (int, int)> get toneStats => _store.scores('toneStats').map((k, v) => MapEntry(int.parse(k), v));
 
   /// Remembers whether a tone (1–4) was heard or said right.
   Future<void> recordTone(int tone, bool right) async {
     if (tone < 1 || tone > 4) return;
-    await _addRightTotal('toneStats', '$tone', right);
+    await _store.addAnswer('toneStats', '$tone', right);
     notifyListeners();
   }
 
   /// Right and total answers for each tone pair, as {"3-4": (right, total)}.
-  Map<String, (int, int)> get pairStats => _rightTotal('pairStats');
+  Map<String, (int, int)> get pairStats => {..._store.scores('pairStats')};
 
   Future<void> recordPair(String pair, bool right) async {
-    await _addRightTotal('pairStats', pair, right);
+    await _store.addAnswer('pairStats', pair, right);
     notifyListeners();
   }
 
@@ -380,7 +413,7 @@ class Progress extends ChangeNotifier {
     final t = _trouble;
     final out = <(Word, int)>[
       for (final e in t.entries)
-        if (wordFor(e.key) case final w?) (w, e.value),
+        if (wordFor(e.key) ?? _store.words[e.key] case final w?) (w, e.value),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return out;
   }
@@ -389,39 +422,35 @@ class Progress extends ChangeNotifier {
   int get wordsLearned => {...learnedWords.map((w) => w.hanzi), ..._review.keys}.length;
 
   // ---- Dialogues and games ----
-  Set<String> get dialoguesDone => (_prefs.getStringList('dialoguesDone') ?? const []).toSet();
+  Set<String> get dialoguesDone => _store.list('dialoguesDone').toSet();
 
   Future<void> finishDialogue(String id, int earnedXp) async {
-    await _prefs.setStringList('dialoguesDone', {...dialoguesDone, id}.toList());
+    await _store.addToList('dialoguesDone', [id]);
     await _count('dialogueRuns');
     await _addXp(earnedXp);
     notifyListeners();
   }
 
   // ---- Listening at real speed ----
-  Set<String> get listenDone => (_prefs.getStringList('listenDone') ?? const []).toSet();
+  Set<String> get listenDone => _store.list('listenDone').toSet();
 
   /// Best score for each listening clip, e.g. 2 (of 3 questions).
-  int listenBest(String id) => (_json('listenBest')[id] as num?)?.toInt() ?? 0;
+  int listenBest(String id) => _store.tally('listenBest', id);
 
   Future<void> finishListening(String id, int right, int earnedXp) async {
-    await _prefs.setStringList('listenDone', {...listenDone, id}.toList());
-    final best = _json('listenBest');
-    if (right > ((best[id] as num?) ?? 0)) {
-      best[id] = right;
-      await _prefs.setString('listenBest', jsonEncode(best));
-    }
+    await _store.addToList('listenDone', [id]);
+    if (right > _store.tally('listenBest', id)) await _store.setTally('listenBest', id, right);
     await _count('listenRuns');
     await _addXp(earnedXp);
     notifyListeners();
   }
 
-  int gameBest(String game) => _prefs.getInt('gameBest_$game') ?? 0;
+  int gameBest(String game) => _store.value<int>('gameBest_$game') ?? 0;
 
   /// Saves a game score and returns true if it's a new best.
   Future<bool> finishGame(String game, int score, int earnedXp) async {
     final best = score > gameBest(game);
-    if (best) await _prefs.setInt('gameBest_$game', score);
+    if (best) await _store.setValue('gameBest_$game', score);
     await _count('gameRuns');
     await _addXp(earnedXp);
     notifyListeners();
@@ -431,26 +460,22 @@ class Progress extends ChangeNotifier {
   // ---- Look-alike characters ----
 
   /// Right and total answers for each look-alike group, as {"mai": (right, total)}.
-  Map<String, (int, int)> get lookAlikeStats => _rightTotal('lookStats');
+  Map<String, (int, int)> get lookAlikeStats => {..._store.scores('lookStats')};
 
   Future<void> recordLookAlike(String groupId, bool right) async {
-    await _addRightTotal('lookStats', groupId, right);
+    await _store.addAnswer('lookStats', groupId, right);
     notifyListeners();
   }
 
   // ---- Reading practice ----
-  Set<String> get readingDone => (_prefs.getStringList('readDone') ?? const []).toSet();
+  Set<String> get readingDone => _store.list('readDone').toSet();
 
   /// Best score for each reading article, e.g. 2 (of 3 questions).
-  int readingBest(String id) => (_json('readBest')[id] as num?)?.toInt() ?? 0;
+  int readingBest(String id) => _store.tally('readBest', id);
 
   Future<void> finishReading(String id, int right, int earnedXp) async {
-    await _prefs.setStringList('readDone', {...readingDone, id}.toList());
-    final best = _json('readBest');
-    if (right > ((best[id] as num?) ?? 0)) {
-      best[id] = right;
-      await _prefs.setString('readBest', jsonEncode(best));
-    }
+    await _store.addToList('readDone', [id]);
+    if (right > _store.tally('readBest', id)) await _store.setTally('readBest', id, right);
     await _count('readRuns');
     await _addXp(earnedXp);
     notifyListeners();
@@ -459,133 +484,269 @@ class Progress extends ChangeNotifier {
   // ---- Words with similar meanings ----
 
   /// Right and total answers for each pair of similar words, as {"yiwei-renwei": (right, total)}.
-  Map<String, (int, int)> get synonymStats => _rightTotal('synStats');
+  Map<String, (int, int)> get synonymStats => {..._store.scores('synStats')};
 
   Future<void> recordSynonym(String pairId, bool right) async {
-    await _addRightTotal('synStats', pairId, right);
+    await _store.addAnswer('synStats', pairId, right);
     notifyListeners();
   }
 
   // ---- My word list ----
 
   /// Words the learner saved to their own list, newest first.
-  List<String> get myWords => _prefs.getStringList('myWords') ?? const [];
+  List<String> get myWords => _store.list('myWords');
 
   bool isMyWord(String hanzi) => myWords.contains(hanzi);
 
   /// Adds the word to the list, or takes it off if it's already there. Returns true if it was added.
-  Future<bool> toggleMyWord(String hanzi) async {
+  /// [word]: what it means, for a word the course doesn't teach.
+  Future<bool> toggleMyWord(String hanzi, {Word? word}) async {
+    if (word != null && lookupWord(hanzi) == null) await _store.saveWord(hanzi, word);
     final list = [...myWords];
     final added = !list.remove(hanzi);
     if (added) list.insert(0, hanzi);
-    await _prefs.setStringList('myWords', list);
+    await _store.setList('myWords', list);
     notifyListeners();
     return added;
+  }
+
+  // ---- The reader for your own texts ----
+
+  /// Texts pasted into the reader, the newest first.
+  List<ImportedText> get texts => _store.texts;
+
+  Future<ImportedText> addText(String title, String content) async {
+    final t = await _store.addText(title, content, _todayNumber);
+    notifyListeners();
+    return t;
+  }
+
+  Future<void> deleteText(ImportedText t) async {
+    await _store.deleteText(t.id);
+    notifyListeners();
+  }
+
+  /// Marks a text as read. The first time, it earns [earnedXp].
+  Future<void> finishText(ImportedText t, int earnedXp) async {
+    if (texts.any((x) => x.id == t.id && x.finished)) return;
+    await _store.updateText(t.copyWith(finished: true));
+    await _count('textsRead');
+    await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  /// Words the learner said they know, though the app never taught them.
+  Set<String> get markedKnown => _store.list('knownWords').toSet();
+
+  Future<void> setKnown(String hanzi, bool known) async {
+    known
+        ? await _store.addToList('knownWords', [hanzi])
+        : await _store.setList('knownWords', _store.list('knownWords').where((w) => w != hanzi).toList());
+    notifyListeners();
+  }
+
+  /// Everything taught in finished lessons: course words and school textbook characters.
+  Set<String> get taughtWords {
+    final done = textbookDone;
+    return {
+      for (final w in learnedWords) w.hanzi,
+      for (final l in tbLessons)
+        if (done.contains(l.id))
+          for (final c in l.chars) c.char,
+    };
+  }
+
+  /// The review card for each word and textbook character, by its characters. When there are two
+  /// readings, the better known one counts.
+  Map<String, CardState> get wordCards {
+    final out = <String, CardState>{};
+    for (final deck in ['tb', 'word']) {
+      for (final MapEntry(key: item, value: card) in _store.cards(deck).entries) {
+        final hanzi = item.split('[').first, other = out[hanzi];
+        if (other == null || (card.stability ?? 0) > (other.stability ?? 0)) out[hanzi] = card;
+      }
+    }
+    return out;
+  }
+
+  /// Puts many words on the review list, [perDay] of them due each day from today on.
+  Future<void> addAllToReview(List<(Word, String?)> words, {int perDay = 10}) async {
+    final fresh = [for (final w in words) if (!isInReview(w.$1)) w];
+    await _store.together(() async {
+      for (final (w, sentence) in fresh) {
+        if (wordFor(cardFor(w)) == null) await _store.saveWord(cardFor(w), w, sentence: sentence);
+      }
+      await _store.putCards('word', {
+        for (final (i, (w, _)) in fresh.indexed) cardFor(w): CardState.fresh(_todayNumber + i ~/ perDay),
+      });
+    });
+    notifyListeners();
   }
 
   // ---- Placement test ----
 
   /// Has the learner taken (or dismissed) the placement test?
-  bool get placementSeen => _prefs.getBool('placementSeen') ?? false;
+  bool get placementSeen => _store.value<bool>('placementSeen') ?? false;
   Future<void> setPlacementSeen() async {
-    await _prefs.setBool('placementSeen', true);
+    await _store.setValue('placementSeen', true);
     notifyListeners();
   }
+
+  /// A card for something learned outside the app's lessons, the [i]th of many: they come back
+  /// spread over the next two weeks.
+  static CardState _known(int i) =>
+      CardState(stability: 2, difficulty: 5, last: _todayNumber, due: _todayNumber + 1 + (i % 14));
 
   /// Marks lessons as done after a placement test. Their words go on the review list,
   /// spread over the next two weeks so they don't all come back on the same day.
   Future<void> skipLessons(List<Lesson> lessons) async {
-    await _prefs.setStringList('completed', {...completed, ...lessons.map((l) => l.id)}.toList());
-    final r = _review;
-    final today = _todayNumber;
-    var i = 0;
-    for (final l in lessons) {
-      for (final w in l.words) {
-        if (r.containsKey(w.hanzi)) continue;
-        r[w.hanzi] = [2, today + 1 + (i++ % 14)];
-      }
-    }
-    await _prefs.setString('review', jsonEncode(r));
-    await _prefs.setBool('placementSeen', true);
+    await _store.addToList('completed', lessons.map((l) => l.id));
+    final fresh = {for (final l in lessons) for (final w in l.words) w.hanzi}.where((w) => !_review.containsKey(w));
+    await _store.putCards('word', {
+      for (final (i, w) in fresh.toList().indexed) w: _known(i),
+    });
+    await _store.setValue('placementSeen', true);
     notifyListeners();
   }
 
   // ---- Pet panda ----
 
-  String get pandaName => _prefs.getString('pandaName') ?? 'Bamboo';
+  String get pandaName => _store.value<String>('pandaName') ?? 'Bamboo';
   Future<void> setPandaName(String name) async {
-    await _prefs.setString('pandaName', name);
+    await _store.setValue('pandaName', name);
     notifyListeners();
   }
 
   /// Days since the last XP was earned (0 = today), or null if never.
   int? get daysAway {
-    final last = _prefs.getString('lastDay');
+    final last = _store.value<String>('lastDay');
     return last == null ? null : _today().difference(DateTime.parse(last)).inDays;
   }
 
   // ---- Badges ----
-  Set<String> get badgesSeen => (_prefs.getStringList('badgesSeen') ?? const []).toSet();
-  Future<void> setBadgesSeen(Set<String> ids) => _prefs.setStringList('badgesSeen', ids.toList());
+  Set<String> get badgesSeen => _store.list('badgesSeen').toSet();
+  Future<void> setBadgesSeen(Set<String> ids) => _store.setList('badgesSeen', ids);
 
   /// The longest streak so far.
-  int get bestStreak => max(_prefs.getInt('bestStreak') ?? 0, streak);
+  int get bestStreak => max(_store.value<int>('bestStreak') ?? 0, streak);
 
   /// On how many days the daily goal was reached.
-  int get goalDays => _prefs.getInt('goalDays') ?? 0;
+  int get goalDays => _store.value<int>('goalDays') ?? 0;
 
   /// Counts today towards the daily streak.
   Future<void> _bumpStreak() async {
     final today = _today();
-    final last = _prefs.getString('lastDay');
+    final last = _store.value<String>('lastDay');
     final gap = last == null ? null : today.difference(DateTime.parse(last)).inDays;
     if (gap != 0) {
       final next = gap == 1 ? streak + 1 : 1;
-      await _prefs.setInt('streak', next);
-      await _prefs.setString('lastDay', today.toIso8601String());
-      if (next > (_prefs.getInt('bestStreak') ?? 0)) await _prefs.setInt('bestStreak', next);
+      await _store.setValue('streak', next);
+      await _store.setValue('lastDay', today.toIso8601String());
+      if (next > (_store.value<int>('bestStreak') ?? 0)) await _store.setValue('bestStreak', next);
     }
   }
 
-  /// Puts a word on the review list (from a story), due today. Returns false if it was already there.
-  Future<bool> addToReview(Word w) async {
-    final r = _review;
-    if (r.containsKey(w.hanzi)) return false;
-    r[w.hanzi] = [1, _todayNumber];
-    await _prefs.setString('review', jsonEncode(r));
+  /// Puts a word on the review list, due today. Returns false if it was already there.
+  /// [sentence]: the sentence it was met in.
+  Future<bool> addToReview(Word w, {String? sentence}) async {
+    if (isInReview(w)) return false;
+    final item = cardFor(w);
+    if (wordFor(item) == null) await _store.saveWord(item, w, sentence: sentence);
+    await _store.putCards('word', {item: CardState.fresh(_todayNumber)});
     notifyListeners();
     return true;
   }
 
-  bool isInReview(Word w) => _review.containsKey(w.hanzi);
+  bool isInReview(Word w) => _review.containsKey(cardFor(w));
+
+  /// The name of a word's review card: its characters. If the course teaches another reading of them
+  /// (只 zhǐ), a word like 只 zhī gets a card of its own, 只[zhī].
+  String cardFor(Word w) {
+    final c = wordFor(w.hanzi);
+    return c == null || sameReading(w.hanzi, c.pinyin, w.pinyin) ? w.hanzi : '${w.hanzi}[${w.pinyin}]';
+  }
+
+  /// A word the learner added that the course doesn't teach, by its characters.
+  Word? addedWord(String hanzi) => _store.words[hanzi];
+
+  /// The sentence in which an added word was met.
+  String? sentenceFor(Word w) => _store.sentenceFor(cardFor(w));
 
   // ---- Stories ----
-  Set<String> get storiesRead => (_prefs.getStringList('storiesRead') ?? const []).toSet();
+  Set<String> get storiesRead => _store.list('storiesRead').toSet();
 
   Future<void> finishStory(String id, int earnedXp) async {
-    await _prefs.setStringList('storiesRead', {...storiesRead, id}.toList());
+    await _store.addToList('storiesRead', [id]);
     await _count('storyRuns');
     await _addXp(earnedXp);
     notifyListeners();
   }
 
-  // ---- Textbook ----
-  Set<String> get textbookDone => (_prefs.getStringList('tbDone') ?? const []).toSet();
+  // ---- Daily review ----
 
-  Future<void> finishTextbook(String id, int earnedXp) async {
-    await _prefs.setStringList('tbDone', {...textbookDone, id}.toList());
+  /// Remembers an answer in the daily review. [again]: another try at a card missed in the same
+  /// round, which counts for the schedule but not for the trouble list and totals.
+  Future<void> recordReview(String deck, String item, bool right, {bool again = false}) async {
+    if (deck == 'geo') return recordGeo(item, right, again: again);
+    if (deck == 'word') {
+      await _applyReview({item: right});
+      if (!again) await recordAnswer(item, right);
+    } else {
+      await _store.answerCards(deck, {item: right}, _todayNumber);
+    }
+    notifyListeners();
+  }
+
+  /// Adds the XP of a daily review round. [whole]: false if it was left early.
+  Future<void> finishReview(int earnedXp, {bool whole = true}) async {
+    if (whole) await _count('practiceRuns');
+    if (earnedXp > 0) await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  /// Once, for textbook lessons finished before their characters were reviewed: puts those
+  /// characters on the review list, spread over the next two weeks.
+  Future<void> _reviewTextbook() async {
+    if (_store.value<bool>('tbReviewed') ?? false) return;
+    final done = textbookDone;
+    final chars = {
+      for (final l in tbLessons)
+        if (done.contains(l.id))
+          for (final c in l.chars) c.char,
+    }.map((c) => tbCharFor(c)!);
+    await _store.together(() async {
+      for (final deck in ['word', 'tb']) {
+        final fresh = chars.where((c) => tbDeck(c) == deck && !_store.cards(deck).containsKey(c.char)).toList();
+        await _store.putCards(deck, {for (final (i, c) in fresh.indexed) c.char: _known(i)});
+      }
+      await _store.setValue('tbReviewed', true);
+    });
+  }
+
+  // ---- Textbook ----
+  Set<String> get textbookDone => _store.list('tbDone').toSet();
+
+  /// [answers]: how it went with each new character of the lesson. They go on the review list.
+  Future<void> finishTextbook(String id, int earnedXp, {Map<String, bool> answers = const {}}) async {
+    final decks = <String, Map<String, bool>>{};
+    for (final MapEntry(key: char, value: right) in answers.entries) {
+      if (tbCharFor(char) case final c?) (decks[tbDeck(c)] ??= {})[char] = right;
+    }
+    if (decks['word'] case final words?) await _applyReview(words);
+    if (decks['tb'] case final chars?) await _store.answerCards('tb', chars, _todayNumber);
+    await _store.addToList('tbDone', [id]);
     await _count('textbookRuns');
     await _addXp(earnedXp);
     notifyListeners();
   }
 
+  /// Forgets everything learned, but keeps the daily goal. The copy that versions up to 1.10
+  /// left in shared_preferences goes too.
   Future<void> reset() async {
-    for (final k in ['completed', 'xp', 'streak', 'lastDay', 'trouble', 'review', 'storiesRead', 'xpDays', 'examBest', 'examBest2', 'examBest3', 'examsTaken', 'examsPassed', 'examFullMarks',
-      'counters', 'toneStats', 'pairStats', 'dialoguesDone', 'badgesSeen', 'bestStreak', 'goalDays',
-      'gameBest_match', 'gameBest_fall', 'lookStats', 'myWords', 'placementSeen', 'pandaName', 'tbDone',
-      'timeDays', 'wordDays', 'reportSeen', 'challenge', 'measureStats', 'idiomsRead', 'examBest4', 'listenDone',
-      'listenBest', 'synStats', 'readDone', 'readBest']) {
-      await _prefs.remove(k);
+    await _store.clear(keep: {'importedFromPrefs', 'hsk3Moved', 'tbReviewed', 'dailyGoal', 'updateChecked'});
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in prefs.getKeys().where(ProgressStore.isOldProgress).toList()) {
+      await prefs.remove(k);
     }
     notifyListeners();
   }

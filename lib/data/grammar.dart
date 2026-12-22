@@ -115,17 +115,17 @@ const grammarTips = <GrammarTip>[
   ]),
   GrammarTip('h2-num-2', 'Comparing with 比', 'A 比 B + describing word',
       'To say A is more … than B, use A 比 B and then the describing word. Don\'t add 很.', [
-    _E('西瓜 比 苹果 贵 。', 'xīguā bǐ píngguǒ guì.', 'Watermelon is more expensive than apples.'),
-    _E('他 比 我 高 。', 'tā bǐ wǒ gāo.', 'He is taller than me.'),
+    _E('电脑 比 电视 贵 。', 'diànnǎo bǐ diànshì guì.', 'The computer is more expensive than the TV.'),
+    _E('今天 比 昨天 冷 。', 'jīntiān bǐ zuótiān lěng.', 'Today is colder than yesterday.'),
   ]),
   GrammarTip('h2-day-2', 'Already and right now: 已经 … 了, 正在', '已经 + verb + 了 / 正在 + verb',
       '已经 … 了 says something has already happened. 正在 says it is happening right now.', [
     _E('我 已经 起床 了 。', 'wǒ yǐjīng qǐchuáng le.', "I'm already up."),
     _E('妈妈 正在 休息 。', 'māma zhèngzài xiūxi.', 'Mum is resting right now.'),
   ]),
-  GrammarTip('h2-day-3', 'Just a moment: 一下', 'verb + 一下',
+  GrammarTip('n1-day-2', 'Just a moment: 一下', 'verb + 一下',
       'Adding 一下 after a verb makes it short and casual, like "have a quick …". It makes requests sound softer.', [
-    _E('请 等 一下 。', 'qǐng děng yíxià.', 'Please wait a moment.'),
+    _E('你 听 一下 。', 'nǐ tīng yíxià.', 'Have a listen.'),
     _E('我 看 一下 。', 'wǒ kàn yíxià.', 'Let me have a look.'),
   ]),
   GrammarTip('h2-way-2', 'Distance: 离; from … to: 从 … 到', 'A 离 B + 远 / 近',

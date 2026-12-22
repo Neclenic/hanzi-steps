@@ -73,11 +73,11 @@ class IdiomStoryScreen extends StatefulWidget {
 class _IdiomStoryScreenState extends State<IdiomStoryScreen> {
   bool _pinyin = true;
 
-  void _word(String token) {
+  void _word(String token, String sentence) {
     final w = idiomWord(token);
     if (w == null) return;
     Speech.instance.say(token);
-    showWordSheet(context, widget.progress, w);
+    showWordSheet(context, widget.progress, token, reading: w, sentence: sentence);
   }
 
   void _quiz() => Navigator.of(context).push(MaterialPageRoute(
@@ -141,7 +141,7 @@ class _IdiomStoryScreenState extends State<IdiomStoryScreen> {
                   ),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      RubyLine(line, pinyin: _pinyin, size: 24, onWord: _word),
+                      RubyLine(line, pinyin: _pinyin, size: 24, onWord: (t) => _word(t, line.text)),
                       const SizedBox(height: 2),
                       Text(line.en, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
                     ]),

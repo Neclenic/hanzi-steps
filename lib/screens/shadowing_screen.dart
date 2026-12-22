@@ -74,7 +74,11 @@ class ShadowingScreen extends StatelessWidget {
                         builder: (_) => ShadowRoundScreen(
                           progress: progress,
                           title: set.title,
-                          items: shadowRound(set, done: progress.completed),
+                          items: shadowRound(
+                            set,
+                            done: progress.completed,
+                            recorded: (h) => Speech.instance.clips.isEmpty || Speech.instance.clips.contains(clipName(h)),
+                          ),
                         ),
                       )),
                     ),

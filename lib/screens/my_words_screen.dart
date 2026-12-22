@@ -17,7 +17,7 @@ class MyWordsScreen extends StatelessWidget {
   /// The saved words that can still be found, newest first.
   static List<Word> wordsOf(Progress p) => [
         for (final h in p.myWords)
-          if (lookupWord(h) case final w?) w,
+          if (lookupWord(h) ?? p.addedWord(h) case final w?) w,
       ];
 
   @override
