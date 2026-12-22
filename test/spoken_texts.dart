@@ -9,6 +9,7 @@ import 'package:hanzi_steps/data/course.dart';
 import 'package:hanzi_steps/data/dialogues.dart';
 import 'package:hanzi_steps/data/exam.dart';
 import 'package:hanzi_steps/data/idioms.dart';
+import 'package:hanzi_steps/data/integrated_chinese.dart';
 import 'package:hanzi_steps/data/listening.dart';
 import 'package:hanzi_steps/data/look_alikes.dart';
 import 'package:hanzi_steps/data/measure_words.dart';
@@ -112,6 +113,33 @@ Set<String> spokenTexts() {
         addLine(line.zh);
       }
       add(p.lines.map((x) => x.text).join());
+    }
+  }
+  // Integrated Chinese: dialogues, examples and readings line by line, words, exercises.
+  for (final l in icLessons) {
+    for (final line in [
+      for (final p in l.parts) ...[...p.lines, for (final g in p.grammar) ...g.examples],
+      ...l.reading,
+    ]) {
+      addLine(line.zh);
+    }
+    for (final w in l.vocab) {
+      if (!w.isPerson) add(w.hanzi);
+    }
+    for (final x in l.listens) {
+      add(x.zh);
+    }
+    for (final f in l.fills) {
+      add(tbText(f.zh).replaceFirst('＿', f.options.first));
+    }
+    for (final o in l.orders) {
+      add(buildWordOrder(o.zh, o.en, r).answer.join());
+    }
+    for (final a in l.asks) {
+      add(a.options.first);
+    }
+    for (final t in l.translations) {
+      add(t.answers.first.$1);
     }
   }
   // Idioms and their stories.

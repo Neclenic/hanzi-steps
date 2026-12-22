@@ -126,6 +126,8 @@ void main() {
               expect(c.options.length, 3, reason: c.prompt);
               expect(c.options.toSet().length, 3, reason: c.prompt);
               expect(c.correct, inInclusiveRange(0, 2));
+            case TbTyped _:
+              fail('no typing in these exercises');
             case TbBuild b:
               expect(b.isRight(b.answer), isTrue);
               expect(b.bank.toList()..sort(), b.answer.toList()..sort());
@@ -198,6 +200,8 @@ void main() {
       switch (q) {
         case TbChoice c:
           await tester.tap(find.widgetWithText(AnswerTile, c.options[c.correct]));
+        case TbTyped _:
+          fail('no typing in these exercises');
         case TbBuild b:
           for (final w in b.answer) {
             await tester.tap(find.text(w).last);

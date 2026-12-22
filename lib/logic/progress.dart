@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/course.dart';
 import '../data/hsk3_moves.dart';
+import '../data/integrated_chinese.dart';
 import '../data/textbook.dart';
 import '../db/database.dart';
 import '../db/progress_store.dart';
@@ -348,9 +349,32 @@ class Progress extends ChangeNotifier {
   /// The lessons finished in a course track, by lesson id.
   Set<String> trackDone(String track) => _store.list('trackDone_$track').toSet();
 
-  /// Marks a lesson of a course track as finished and adds the XP earned.
-  Future<void> finishTrackLesson(String track, String lessonId, int earnedXp) async {
+  /// Marks a lesson of a course track as finished and adds the XP earned. Its [words] (each with a
+  /// sentence that uses it) go on the review list, if they aren't there yet.
+  Future<void> finishTrackLesson(String track, String lessonId, int earnedXp,
+      {List<(Word, String?)> words = const []}) async {
     await _store.addToList('trackDone_$track', [lessonId]);
+    if (words.isNotEmpty) await addAllToReview(words);
+    await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  /// The most questions answered right in one go, for an exercise of a course track (null: not done yet).
+  int? trackBest(String exercise) => _store.tallies('trackBest')[exercise];
+
+  /// Finishes an exercise of a course track. [answers]: how it went with the words it asked about,
+  /// by their characters; [words] says what they mean, each with a sentence that uses it.
+  /// A word has one review card, whichever course asks about it.
+  Future<void> finishTrackExercise(String exercise, int right, int earnedXp,
+      {List<(Word, String?)> words = const [], Map<String, bool> answers = const {}}) async {
+    final asked = [for (final w in words) if (answers.containsKey(w.$1.hanzi)) w];
+    await _store.together(() async {
+      for (final (w, sentence) in asked) {
+        if (wordFor(cardFor(w)) == null) await _store.saveWord(cardFor(w), w, sentence: sentence);
+      }
+      await _applyReview({for (final (w, _) in asked) cardFor(w): answers[w.hanzi]!});
+      if (right > (trackBest(exercise) ?? -1)) await _store.setTally('trackBest', exercise, right);
+    });
     await _addXp(earnedXp);
     notifyListeners();
   }
@@ -545,14 +569,18 @@ class Progress extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Everything taught in finished lessons: course words and school textbook characters.
+  /// Everything taught in finished lessons: course words, school textbook characters and the words
+  /// of Integrated Chinese.
   Set<String> get taughtWords {
-    final done = textbookDone;
+    final done = textbookDone, ic = trackDone('ic');
     return {
       for (final w in learnedWords) w.hanzi,
       for (final l in tbLessons)
         if (done.contains(l.id))
           for (final c in l.chars) c.char,
+      for (final l in icLessons)
+        if (ic.contains(l.id))
+          for (final w in l.vocab) w.hanzi,
     };
   }
 
