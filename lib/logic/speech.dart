@@ -1,19 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:path_provider/path_provider.dart';
 
+import 'device.dart';
 import 'settings.dart';
 
 /// Reads Chinese aloud. Most words and sentences come with recordings of a natural
-/// voice (Xiaoxiao, made with Azure neural text-to-speech and shipped in assets/voice).
-/// Anything without a recording is read by the voice built into the computer
-/// (Windows, Mac and web browsers all have one, though Windows may need
-/// the Chinese language pack installed — see the README).
+/// voice (Xiaoxiao, made with Azure neural text-to-speech): in assets/voice on computers, and
+/// downloaded on phones.
+/// Anything without a recording is read by the voice built into the computer or phone
+/// (they all have one, though Windows and Android may need the Chinese language
+/// pack installed — see the README).
 class Speech {
   Speech._();
   static final Speech instance = Speech._();
@@ -22,8 +26,24 @@ class Speech {
   bool _ready = false;
   bool _systemVoice = false;
 
-  /// The recordings that ship with the app, by file name (see [clipName]).
+  /// The recordings that are here, by file name (see [clipName]).
   Set<String> clips = {};
+
+  /// Where the recordings are: a folder with downloaded ones (phones), or null if they came with
+  /// the app.
+  String? _folder;
+
+  /// Uses the recordings in a folder ([names] without .mp3). See lib/logic/voice_packs.dart.
+  void useFolder(String folder, Set<String> names) {
+    _folder = folder;
+    clips = names;
+    available.value = _systemVoice || clips.isNotEmpty;
+  }
+
+  Source _recording(String name) => switch (_folder) {
+        final folder? => DeviceFileSource('$folder/$name.mp3', mimeType: 'audio/mpeg'),
+        null => AssetSource('voice/$name.mp3'),
+      };
   AudioPlayer? _player;
 
   /// True when a Mandarin voice was found on this computer.
@@ -40,12 +60,16 @@ class Speech {
   Future<void> init() async {
     if (_ready) return;
     _ready = true;
-    try {
-      final list = await rootBundle.loadString('assets/voice/index.txt');
-      clips = list.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toSet();
-      if (clips.isNotEmpty) available.value = true;
-    } catch (e) {
-      debugPrint('No voice recordings: $e');
+    await useSpeaker();
+    // Phones download their recordings (lib/logic/voice_packs.dart).
+    if (!onPhone) {
+      try {
+        final list = await rootBundle.loadString('assets/voice/index.txt');
+        clips = list.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toSet();
+        if (clips.isNotEmpty) available.value = true;
+      } catch (e) {
+        debugPrint('No voice recordings: $e');
+      }
     }
     try {
       final tts = FlutterTts();
@@ -68,6 +92,18 @@ class Speech {
       // No speech support on this platform (or in tests): recordings may still play.
       debugPrint('Speech unavailable: $e');
       available.value = clips.isNotEmpty;
+    }
+  }
+
+  /// Phones: play through the speaker even when the phone is on silent, and turn other music down
+  /// for a moment instead of stopping it. Recording changes this on iPhones, so [VoiceRecorder]
+  /// calls it again when it is done.
+  Future<void> useSpeaker() async {
+    if (!onPhone) return;
+    try {
+      await AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.duckOthers).build());
+    } catch (e) {
+      debugPrint('Could not set up the sound: $e');
     }
   }
 
@@ -103,7 +139,7 @@ class Speech {
     if (clips.contains(name)) {
       try {
         await _tts?.stop();
-        await _start(AssetSource('voice/$name.mp3'), rate);
+        await _start(_recording(name), rate);
         return;
       } catch (e) {
         debugPrint('Recording failed: $e');
@@ -116,12 +152,21 @@ class Speech {
     }
   }
 
+  int _answers = 0;
+
   /// Plays a recording made in the app (a WAV file in memory), e.g. your own answer.
   Future<void> playBytes(Uint8List wav) async {
     _sequence++;
     try {
       await _tts?.stop();
-      await _start(BytesSource(wav, mimeType: 'audio/wav'), 1.0);
+      // The player on iPhones and Macs can't play from memory, only from a file.
+      if (onApple) {
+        final file = File('${(await getTemporaryDirectory()).path}/my-answer-${_answers++ % 4}.wav');
+        await file.writeAsBytes(wav, flush: true);
+        await _start(DeviceFileSource(file.path, mimeType: 'audio/wav'), 1.0);
+      } else {
+        await _start(BytesSource(wav, mimeType: 'audio/wav'), 1.0);
+      }
     } catch (e) {
       debugPrint('Could not play the recording: $e');
     }
@@ -178,7 +223,7 @@ class Speech {
     for (final (f, rate) in files) {
       if (mine != _sequence) return;
       final done = player.onPlayerComplete.first.timeout(const Duration(seconds: 3), onTimeout: () {});
-      await _start(AssetSource('voice/$f.mp3'), rate);
+      await _start(_recording(f), rate);
       await done;
     }
   }
@@ -224,7 +269,7 @@ class Speech {
       if (Settings.instance.naturalVoice && clips.contains(tone)) {
         try {
           await _tts?.stop();
-          await _start(AssetSource('voice/$tone.mp3'), 1.0);
+          await _start(_recording(tone), 1.0);
           return;
         } catch (e) {
           debugPrint('Recording failed: $e');
@@ -236,7 +281,7 @@ class Speech {
     if (Settings.instance.naturalVoice && clips.contains(clip)) {
       try {
         await _tts?.stop();
-        await _start(AssetSource('voice/$clip.mp3'), _clipRate(slow));
+        await _start(_recording(clip), _clipRate(slow));
         return;
       } catch (e) {
         debugPrint('Recording failed, using the computer voice: $e');

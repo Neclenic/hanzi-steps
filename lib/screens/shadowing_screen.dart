@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/device.dart';
 import '../logic/pitch.dart';
 import '../logic/progress.dart';
 import '../logic/recorder.dart';
@@ -14,6 +15,7 @@ import '../logic/settings.dart';
 import '../logic/shadowing.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'speaking_screen.dart';
 
@@ -26,7 +28,7 @@ Map<String, VoiceLine>? _lines;
 Future<Map<String, VoiceLine>> loadVoiceLines() async {
   if (_lines != null) return _lines!;
   try {
-    final j = jsonDecode(await rootBundle.loadString('assets/voice/pitch.json')) as Map<String, dynamic>;
+    final j = jsonDecode(await rootBundle.loadString('assets/pitch.json')) as Map<String, dynamic>;
     _lines = {for (final e in j.entries) e.key: VoiceLine.fromJson(e.value as Map<String, dynamic>)};
   } catch (e) {
     debugPrint('No pitch lines: $e');
@@ -48,7 +50,7 @@ class ShadowingScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Text(
               'Shadowing is how many interpreters train. Xiaoxiao says a sentence, and you say it straight after her, '
               'copying her rhythm and the rise and fall of her voice. Then you see your tone line next to hers.',
@@ -261,7 +263,7 @@ class _ShadowRoundScreenState extends State<ShadowRoundScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               LinearProgressIndicator(value: (_i + (_stage == _Stage.done ? 1 : 0)) / widget.items.length),
               const SizedBox(height: 16),
               Card(
@@ -300,7 +302,7 @@ class _ShadowRoundScreenState extends State<ShadowRoundScreen> {
               const SizedBox(height: 8),
               Text(
                 switch (_stage) {
-                  _Stage.ready => 'Press the button (or Space). Listen, then repeat straight away.',
+                  _Stage.ready => 'Press the button${onPhone ? '' : ' (or Space)'}. Listen, then repeat straight away.',
                   _Stage.listening => 'Listen…',
                   _Stage.recording => 'Now you! Say it like Xiaoxiao.',
                   _Stage.checking => 'Checking your tones…',
@@ -324,7 +326,7 @@ class _ShadowRoundScreenState extends State<ShadowRoundScreen> {
                 FilledButton.tonalIcon(
                   onPressed: _stage == _Stage.listening || _stage == _Stage.checking ? null : _next,
                   icon: const Icon(Icons.arrow_forward),
-                  label: Text(_stage == _Stage.done ? 'Next (Enter)' : 'Skip'),
+                  label: Text(_stage == _Stage.done ? (onPhone ? 'Next' : 'Next (Enter)') : 'Skip'),
                 ),
               ]),
             ]),

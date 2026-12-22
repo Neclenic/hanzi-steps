@@ -6,6 +6,7 @@ import 'logic/reminders.dart';
 import 'logic/settings.dart';
 import 'logic/speech.dart';
 import 'logic/version.dart';
+import 'logic/voice_packs.dart';
 import 'logic/weekly_report.dart';
 import 'screens/home_screen.dart';
 import 'widgets/badge_watcher.dart';
@@ -23,6 +24,8 @@ Future<void> main() async {
   await Settings.instance.load();
   // Look for a Chinese voice, but never let that hold up the app for long.
   await Speech.instance.init().timeout(const Duration(seconds: 3), onTimeout: () {});
+  // Phones download the recordings of the natural voice.
+  if (voicesAreDownloaded) VoicePacks.instance.load().ignore();
   // Set this week's reminders, and skip today's once the goal is reached.
   progress.onGoalChanged = () => refreshReminders(progress);
   refreshReminders(progress);

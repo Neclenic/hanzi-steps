@@ -38,6 +38,6 @@ Future<void> main() async {
       if (ok) 's': [for (final p in parts) squeeze(p.semitones, 12)],
     };
   }
-  File('assets/voice/pitch.json').writeAsStringSync(jsonEncode(out));
+  File('assets/pitch.json').writeAsStringSync(jsonEncode(out));
   stdout.writeln('${out.length} items, $lines with a pitch line');
 }

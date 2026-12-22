@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 
 import 'pitch.dart';
+import 'speech.dart';
 
 /// Records a few seconds from the microphone as raw samples, for speaking practice.
 class VoiceRecorder {
@@ -65,6 +66,7 @@ class VoiceRecorder {
     await _sub?.cancel();
     _sub = null;
     level.value = 0;
+    await Speech.instance.useSpeaker(); // recording changes how an iPhone plays sound
     return pcm16ToSamples(_bytes.takeBytes());
   }
 
