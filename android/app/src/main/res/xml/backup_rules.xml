@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android backs up your progress to your Google account (up to 25 MB). The voices are left out: they
+     are bigger than that, and can be downloaded again. For Android 11 and older. -->
+<full-backup-content>
+    <exclude domain="file" path="voice/"/>
+</full-backup-content>

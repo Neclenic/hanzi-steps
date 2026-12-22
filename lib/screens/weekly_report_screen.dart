@@ -5,6 +5,7 @@ import '../logic/progress.dart';
 import '../logic/speech.dart';
 import '../logic/weekly_report.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/tone_shape.dart';
 
 /// A summary of the last 7 days next to the 7 days before.
@@ -29,7 +30,7 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [WeeklyReportView(progress: widget.progress)]),
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [WeeklyReportView(progress: widget.progress)]),
           ),
         ),
       );

@@ -8,6 +8,7 @@ import '../logic/progress.dart';
 import '../logic/reader.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/speak_button.dart';
 import '../widgets/word_sheet.dart';
@@ -146,7 +147,7 @@ class _TextReaderScreenState extends State<TextReaderScreen> {
                 constraints: const BoxConstraints(maxWidth: 760),
                 // Only the paragraphs on the screen are drawn.
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+                  padding: pagePadding(context, const EdgeInsets.fromLTRB(20, 12, 20, 40)),
                   itemCount: _text.paragraphs.length + 2,
                   itemBuilder: (context, i) => i == 0
                       ? _summary(grade)
@@ -367,7 +368,7 @@ class NewWordsScreen extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
+                  padding: pagePadding(context, const EdgeInsets.fromLTRB(8, 8, 8, 32)),
                   itemCount: known.length + 1,
                   itemBuilder: (context, i) => i == 0
                       ? Padding(

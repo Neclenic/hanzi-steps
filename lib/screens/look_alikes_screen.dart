@@ -9,6 +9,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 
 /// Characters that are easy to mix up, with a tip for each group and a drill.
@@ -39,7 +40,7 @@ class LookAlikesScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 96)), children: [
                 Text(
                   'These characters look alike or sound the same. Tap a group to see how to tell them apart. '
                   'The drill asks the groups you miss more often.',

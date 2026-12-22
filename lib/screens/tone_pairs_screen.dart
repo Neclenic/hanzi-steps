@@ -10,6 +10,7 @@ import '../logic/speech.dart';
 import '../logic/pinyin_input.dart';
 import '../logic/tone_pairs.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/tone_shape.dart';
 import 'lesson_screen.dart' show SpeakButton;
@@ -117,7 +118,7 @@ class TonePairsScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
                 Text(
                   'Most Chinese words have two syllables, and tones sound a little different next to each other. '
                   'Practising the 20 pairs is the quickest way to sound natural.',

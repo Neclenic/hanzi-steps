@@ -5,6 +5,7 @@ import '../data/hsk_levels.dart';
 import '../logic/dictionary.dart';
 import '../logic/progress.dart';
 import '../logic/word_lookup.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/word_sheet.dart';
 
 /// Look up any word in the course by characters, pinyin or English.
@@ -81,7 +82,7 @@ class _WordSearchScreenState extends State<WordSearchScreen> {
             ),
             Expanded(
               child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
+                padding: pagePadding(context, const EdgeInsets.fromLTRB(8, 4, 8, 24)),
                 itemCount: results.length,
                 itemBuilder: (context, i) => WordRow(word: results[i], progress: widget.progress),
               ),

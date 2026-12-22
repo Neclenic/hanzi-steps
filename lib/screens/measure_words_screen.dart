@@ -8,6 +8,7 @@ import '../logic/progress.dart';
 import '../logic/speech.dart';
 import '../logic/textbook.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'textbook_screen.dart';
 
@@ -51,7 +52,7 @@ class MeasureWordsScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 96)), children: [
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: Colors.amber.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(10)),

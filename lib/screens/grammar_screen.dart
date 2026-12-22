@@ -4,6 +4,7 @@ import '../data/course.dart';
 import '../data/grammar.dart';
 import '../logic/progress.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import 'lesson_screen.dart' show GrammarCard;
 
 /// Every grammar tip in one place, grouped by HSK level.
@@ -28,7 +29,7 @@ class GrammarScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Text('Each tip also appears in its lesson. A tick means you have done that lesson.',
                 style: TextStyle(color: scheme.onSurfaceVariant)),
             for (final level in levels) ...[
@@ -54,7 +55,7 @@ class GrammarScreen extends StatelessWidget {
                           body: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 640),
-                              child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: GrammarCard(tip: tip)),
+                              child: SingleChildScrollView(padding: pagePadding(context, const EdgeInsets.all(24)), child: GrammarCard(tip: tip)),
                             ),
                           ),
                         ),

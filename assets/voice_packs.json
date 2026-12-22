@@ -1,0 +1,58 @@
+{
+ "packs": [
+  {
+   "file": "voice-01-7b000f52.bin",
+   "bytes": 8006585,
+   "sha256": "7b000f52fa84a87e02ee829b7c04789a85d050cebb9d14fe65b743a71d30597a",
+   "clips": 912
+  },
+  {
+   "file": "voice-02-2e8d0be6.bin",
+   "bytes": 7986477,
+   "sha256": "2e8d0be6bb63651f00de2e3ade4ff6e8370f726f9fff37b3f7a51ec120908227",
+   "clips": 702
+  },
+  {
+   "file": "voice-03-e456d445.bin",
+   "bytes": 8001463,
+   "sha256": "e456d4457d7a4493d5bbcb04215c2c8cf06401b6228fcaa8254c11bf3d24419e",
+   "clips": 695
+  },
+  {
+   "file": "voice-04-1a24fa5f.bin",
+   "bytes": 8055601,
+   "sha256": "1a24fa5fceaae882183dd99437347ade14864f2ca91eba36a87d98a49884f291",
+   "clips": 649
+  },
+  {
+   "file": "voice-05-2421a3c3.bin",
+   "bytes": 7927752,
+   "sha256": "2421a3c3804123e10c99419d5ae4c84b4bed7aba2fa9f329ec7c3999c641f1d4",
+   "clips": 430
+  },
+  {
+   "file": "voice-06-be01c6d5.bin",
+   "bytes": 7987254,
+   "sha256": "be01c6d54a3c40277f3f8a2968731af110bc8b55deed3aada742ff82dc777e11",
+   "clips": 485
+  },
+  {
+   "file": "voice-07-263765c3.bin",
+   "bytes": 8074463,
+   "sha256": "263765c36c60103f5b79216aa6ca3771eaacf17de818a25c8a2ac6612a79d27f",
+   "clips": 497
+  },
+  {
+   "file": "voice-08-c6ff5782.bin",
+   "bytes": 7891752,
+   "sha256": "c6ff578225aa2edab933cb385d7b5b31025f6600981d11d621e32a065a28da72",
+   "clips": 202
+  },
+  {
+   "file": "voice-09-65390c90.bin",
+   "bytes": 7988213,
+   "sha256": "65390c90da10664aa783f0a008db311089b809cbb5a353cf8897ecdf1e9691c4",
+   "clips": 710
+  }
+ ]
+}

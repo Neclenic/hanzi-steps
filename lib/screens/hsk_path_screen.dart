@@ -7,6 +7,7 @@ import '../logic/exam.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import 'exam_screen.dart';
 import 'lesson_screen.dart';
 
@@ -39,7 +40,7 @@ class HskPathScreen extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 8, 16, 32)),
                 children: [
                   Center(
                     child: SingleChildScrollView(

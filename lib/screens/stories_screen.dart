@@ -8,6 +8,7 @@ import '../logic/speech.dart';
 import '../logic/story_words.dart';
 import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/word_sheet.dart';
 
 const _green = Color(0xFF2E9E5B);
@@ -31,7 +32,7 @@ class StoriesScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
                 Text(
                   'Short stories using the words you are learning. Tap any word to see what it means.',
                   style: TextStyle(color: scheme.onSurfaceVariant),
@@ -197,7 +198,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 32), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(20, 16, 20, 32)), children: [
             Text('Tap a word for its meaning. Underlined words are new.',
                 style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
             const SizedBox(height: 16),

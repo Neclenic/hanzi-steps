@@ -5,6 +5,7 @@ import '../data/char_stories.dart';
 import '../data/culture.dart';
 import '../data/course.dart';
 import '../data/grammar.dart';
+import '../logic/device.dart';
 import '../logic/exercises.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
@@ -370,8 +371,8 @@ class _LessonScreenState extends State<LessonScreen> {
             child: Text(label.toUpperCase()),
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
+        if (!onPhone) const SizedBox(height: 6),
+        if (!onPhone) Text(
             [
               step is SentenceStep ? 'Tip: press 1–9 to add a word, Backspace to undo' : 'Tip: press 1–4 to choose',
               'Enter to continue',

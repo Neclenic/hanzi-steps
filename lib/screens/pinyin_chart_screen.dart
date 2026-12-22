@@ -6,6 +6,7 @@ import '../logic/pinyin_quiz.dart';
 import '../logic/progress.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/tone_shape.dart';
 import 'textbook_screen.dart';
@@ -38,7 +39,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 96)), children: [
             Text(
               'Every sound in Mandarin is one of these ${pinyinChart.length} syllables, said with one of four tones. '
               'Tap a syllable to hear all four tones in real characters.',
@@ -48,7 +49,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
             TextField(
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'Find a syllable, like zhong or lü (type v for ü)',
+                hintText: 'Like zhong, or lv for lü',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),

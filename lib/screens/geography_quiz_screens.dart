@@ -9,6 +9,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../widgets/china_map.dart';
 import '../widgets/geo_question.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'geography_screen.dart' show GeoSplitLayout;
 
@@ -314,7 +315,7 @@ class _GeoLabelScreenState extends State<GeoLabelScreen> {
                 ),
               ),
               panel: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: pagePadding(context, const EdgeInsets.all(16)),
                 children: [
                   Text(
                     'Drag each name onto the map, or tap a name and then its place.',

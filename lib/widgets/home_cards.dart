@@ -225,7 +225,9 @@ class ActivityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
-        final perRow = (c.maxWidth / minTileWidth).floor().clamp(1, 6);
+        // Small tiles always stand in twos on a phone, however narrow it is.
+        final fewest = minTileWidth <= 170 && c.maxWidth >= 300 ? 2 : 1;
+        final perRow = (c.maxWidth / minTileWidth).floor().clamp(fewest, 6);
         final w = (c.maxWidth - 8 * (perRow - 1)) / perRow;
         return Wrap(spacing: 8, runSpacing: 8, children: [for (final t in tiles) SizedBox(width: w, child: t)]);
       });

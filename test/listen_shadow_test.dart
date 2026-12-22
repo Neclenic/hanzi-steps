@@ -157,7 +157,7 @@ void main() {
     });
 
     test("Xiaoxiao's pitch line and a recording exist for everything that can be shadowed", () {
-      final lines = jsonDecode(File('assets/voice/pitch.json').readAsStringSync()) as Map<String, dynamic>;
+      final lines = jsonDecode(File('assets/pitch.json').readAsStringSync()) as Map<String, dynamic>;
       final pending = voicePending();
       final missing = [
         for (final i in allShadowItems())

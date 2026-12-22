@@ -4,6 +4,7 @@ import '../data/reading.dart';
 import '../logic/progress.dart';
 import '../logic/story_words.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import 'stories_screen.dart' show StoryReaderScreen;
 
 const _green = Color(0xFF2E9E5B);
@@ -35,7 +36,7 @@ class ReadingScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
                 Text(
                   'Short news reports, opinions and stories at HSK 4 and 5 level, like the reading part of the exam. '
                   'Tap any word to hear it and see what it means, then answer three questions.',

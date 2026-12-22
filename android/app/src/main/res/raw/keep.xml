@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A release build throws away pictures that no Android file mentions. This one is only named in
+     lib/logic/reminders.dart; without it, reminders don't work. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

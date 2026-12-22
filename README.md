@@ -1,7 +1,7 @@
 # Hanzi Steps 汉字
 
-A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
-(and in a web browser), and the same code can later become a phone app.
+An app for learning Chinese from the start. It runs on Android phones and iPhones, on Windows and
+Mac, and in a web browser, all from the same code.
 
 ## What's inside
 
@@ -134,31 +134,50 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 
 ## Sound
 
-About 5,100 recordings of a natural Mandarin voice (Xiaoxiao, made with Azure neural text-to-speech)
-come with the app in `assets/voice`, so no internet is needed. They cover everything the app reads
+About 6,000 recordings of a natural Mandarin voice (Xiaoxiao, made with Azure neural text-to-speech)
+come with the Windows and Mac apps in `assets/voice`, so no internet is needed. Phones download them (see
+below). They cover everything the app reads
 aloud: every course word and its characters, sentence, story (and whole story), dialogue, textbook lesson
 and exercise, idiom, survival phrase, counting-word phrase (一本书, 两本书, 这本书), listening clip and
 pinyin-chart character. Prices, dates, times and phone numbers, which the app makes up while running,
 are read from about 400 short recorded pieces joined together (三十五块 + 五, 下午 + 两点 + 半).
 Settings → Natural voice turns them off.
 
-To record new text after adding content, run `python3 tool/make_voice.py --extra tool/voice_extra.txt`.
+**On phones** the app comes without the recordings, which keeps the download at 18 MB instead of over 100. The
+home screen offers them (72 MB). They arrive in nine parts, starting with what a beginner hears first; each
+part is used as soon as it is there, a download that is cut off goes on where it stopped, and Settings →
+Sound can delete them again. Until then, the phone's own Chinese voice reads. The parts are made by
+`tool/make_voice_packs.py`, and GitHub Actions puts them into a release called `voices`. After recording
+something new, run that script and commit what it changes: phones then download only a small new part.
+If the repository becomes private, that release can no longer be read by the app: move the packs to a public
+repository then, and change `voicePacksUrl` in `lib/logic/voice_packs.dart`.
+
+To record new text after adding content, the easiest way is the **Record voices** workflow on GitHub (Actions
+page → Record voices → Run workflow). It needs an Azure Speech key, saved once as the repository secret
+`AZURE_SPEECH_KEY` (and the variable `AZURE_SPEECH_REGION` if the region isn't swedencentral). It records what
+is missing, packs it for phones and puts it on a branch, with a link to open the pull request. The free tier
+of Azure Speech is enough.
+
+To do the same on your own computer, run `python3 tool/make_voice.py --extra tool/voice_extra.txt`,
+then `python3 tool/make_voice_packs.py`.
 It also records each listening clip in `lib/data/listening.dart` whole, as `listen-<id>.mp3`, with
 speaker A read by Xiaoxiao and speaker B by Yunxi. After recording new sentences, run
-`dart run tool/make_pitch.dart` (needs ffmpeg) to update `assets/voice/pitch.json`, the pitch lines
+`dart run tool/make_pitch.dart` (needs ffmpeg) to update `assets/pitch.json`, the pitch lines
 of Xiaoxiao's voice that shadowing draws. It needs network access to the Azure Speech service (see the top of that file). The key is never stored
 in the project. `test/spoken_texts.dart` lists everything the app can read aloud, and
 `test/voice_coverage_test.dart` fails if any of it has no recording. It then writes what is missing to
 `build/voice_missing.txt` and `build/voice_pieces.txt`; record them with
 `python3 tool/make_voice.py --extra build/voice_missing.txt --pieces build/voice_pieces.txt`.
 
-Anything without a recording (for example randomly made numbers) is read by the Chinese voice that comes
-with your computer. If the app says "no Chinese voice found", add one and restart the app:
+Anything without a recording is read by the Chinese voice that comes with your computer or phone. If the app says "no Chinese voice found", add one and restart the app:
 
 - **Windows:** Settings → Time & language → Speech → Manage voices → Add voices →
   "Chinese (Simplified, China)".
 - **Mac:** System Settings → Accessibility → Spoken Content → System voice →
   Manage Voices → Chinese (China mainland), then download a voice such as Tingting.
+- **Android:** Settings → System → Languages → Text-to-speech output → Speech Services by Google → Install
+  voice data → Chinese (China).
+- **iPhone:** Settings → Accessibility → Spoken Content → Voices → Chinese.
 - **Browser (`flutter run -d chrome`):** Chrome usually has a Chinese voice already.
 
 ## Stories
@@ -247,6 +266,39 @@ The Mac app isn't signed with a paid Apple developer account, so the first time,
 it and choose **Open**, then confirm. Windows may show a "Windows protected your PC" notice
 for the same reason: click **More info → Run anyway**.
 
+## Phones
+
+**Android** (7 or later). Download `HanziSteps-Android.apk` from
+[Releases](https://github.com/Neclenic/hanzi-steps/releases) on your phone and open it. Android asks once
+whether your browser may install apps: allow it. If it says the app doesn't fit your phone, take
+`HanziSteps-Android-older-phones.apk`. New versions install over the old one and keep your progress.
+
+**iPhone** (iOS 15 or later). GitHub builds `HanziSteps-iPhone-unsigned.ipa` (under Artifacts on the
+[Actions page](https://github.com/Neclenic/hanzi-steps/actions)), but an iPhone only runs apps that are signed:
+- free: install the file from a computer with a tool such as Sideloadly and your own Apple ID. Apple lets
+  such an app run for 7 days, then it has to be installed again.
+- to share it with others (TestFlight, App Store): an Apple Developer account, which costs money every year.
+
+### The Android signing key (once, for the owner of the project)
+
+Android installs an update only if it is signed with the same key as the version before. Until the key
+exists, GitHub builds test versions called `HanziSteps-Android-TEST.apk`, which are not published: a later
+version could not replace them, and removing the app removes your progress.
+
+1. In PowerShell (keytool comes with Android Studio; without it, `winget install Microsoft.OpenJDK.21` and
+   use `keytool` instead of the long path). Choose a password when it asks:
+
+   ```powershell
+   cd ~\Documents
+   & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -keystore hanzi-steps.jks -storetype PKCS12 -alias hanzisteps -keyalg RSA -keysize 4096 -validity 18250 -dname "CN=Hanzi Steps"
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes("$pwd\hanzi-steps.jks")) | Set-Clipboard
+   ```
+
+2. On GitHub: Settings → Secrets and variables → Actions → New repository secret. Add
+   `ANDROID_KEYSTORE_BASE64` (paste: the last command copied it) and `ANDROID_KEYSTORE_PASSWORD` (the password).
+3. Keep copies of `hanzi-steps.jks` and the password in a safe place. If they are lost, nobody can update
+   the app that people have installed. Never put them in the project.
+
 ## How to run it from the code
 
 You only need to do steps 1 and 2 once.
@@ -327,6 +379,8 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | The map of China | `lib/widgets/china_map.dart`, `assets/geo/china.json`, `tool/make_china_map.py` |
 | Writing practice page | `lib/screens/writing_screen.dart` |
 | Reading Chinese aloud (recordings, then the computer's voice) | `lib/logic/speech.dart`, `assets/voice/`, `tool/make_voice.py` |
+| Downloading the voices on phones | `lib/logic/voice_packs.dart`, `lib/widgets/voice_download.dart`, `tool/make_voice_packs.py` |
+| App icon and splash screen | `tool/make_icons.py` |
 | Shadowing | `lib/logic/shadowing.dart`, `lib/screens/shadowing_screen.dart`, `tool/make_pitch.dart` |
 | Listening at real speed | `lib/data/listening.dart`, `lib/screens/listening_screen.dart` |
 | Speak on a topic | `lib/data/topics.dart`, `lib/screens/topics_screen.dart` |
@@ -395,4 +449,4 @@ reads aloud has a natural-voice recording or is on the waiting list (`tool/voice
 
 Natural-voice recordings for the words and sentences that are new with HSK 3.0 and Integrated Chinese (the
 computer's voice reads them until then). Lessons 3 to 10 of Integrated Chinese. Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
-recording of their character is in another tone. Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.
+recording of their character is in another tone. Accounts. Speaking practice checks tones only, not whole pronunciation.

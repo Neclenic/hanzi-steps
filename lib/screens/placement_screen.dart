@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/course.dart';
+import '../logic/device.dart';
 import '../logic/placement.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 
 /// A short quiz that finds out how much of a course you already know,
@@ -117,7 +119,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
 
   Widget _intro(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return ListView(padding: const EdgeInsets.all(32), children: [
+    return ListView(padding: pagePadding(context, const EdgeInsets.all(32)), children: [
       const Center(child: PopIn(child: Text('🧭', style: TextStyle(fontSize: 72)))),
       const SizedBox(height: 12),
       const Text('Already know some Chinese?',
@@ -162,7 +164,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     return Column(children: [
       LinearProgressIndicator(value: (_step + _q / _qs.length) / _steps.length, minHeight: 6),
       Expanded(
-        child: ListView(key: ValueKey('$_step-$_q'), padding: const EdgeInsets.all(24), children: [
+        child: ListView(key: ValueKey('$_step-$_q'), padding: pagePadding(context, const EdgeInsets.all(24)), children: [
           Text('HSK $_level · part ${_step + 1} of ${_steps.length}: $unitNames',
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
           const SizedBox(height: 8),
@@ -186,7 +188,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
           Center(
             child: TextButton(
               onPressed: () => _answer(null),
-              child: const Text('I don\'t know (0)'),
+              child: Text('I don\'t know${onPhone ? '' : ' (0)'}'),
             ),
           ),
         ]),
@@ -201,7 +203,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     final lastUnit = _passed == 0 ? null : _steps[_passed - 1].units.last;
     final next = lessonsOf(_level).where((l) => !skip.contains(l) && !widget.progress.isDone(l)).firstOrNull;
     return Stack(children: [
-      ListView(padding: const EdgeInsets.all(32), children: [
+      ListView(padding: pagePadding(context, const EdgeInsets.all(32)), children: [
         Center(child: PopIn(child: Text(_passed == 0 ? '🌱' : (allKnown ? '🏆' : '🎯'), style: const TextStyle(fontSize: 72)))),
         const SizedBox(height: 12),
         Text(

@@ -6,6 +6,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
 const _green = Color(0xFF2E9E5B);
@@ -27,7 +28,7 @@ class ListeningScreen extends StatelessWidget {
         builder: (context, _) => Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               Text(
                 'Real Chinese at real speed, like the listening part of the HSK exam. '
                 'Play a clip (twice is fine, as in the exam), answer the questions, then read what was said.',
@@ -120,7 +121,7 @@ class _ListenClipScreenState extends State<ListenClipScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),

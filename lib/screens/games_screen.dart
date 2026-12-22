@@ -9,6 +9,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 
 /// Words for the games: the ones you've learned, or the first lessons' words to start with.
@@ -75,7 +76,7 @@ class GamesScreen extends StatelessWidget {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               Text('Short games with the words you have learned.', style: TextStyle(color: scheme.onSurfaceVariant)),
               const SizedBox(height: 12),
               card('⚡', 'Speed match', 'Match characters with their meanings. How many can you get in 60 seconds?', 'match',
@@ -595,7 +596,7 @@ class _FallingGameState extends State<FallingGame> with SingleTickerProviderStat
   }
 
   Widget _prompt(ColorScheme scheme) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+        padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 10, 16, 16)),
         child: Row(children: [
           const Text('Catch:', style: TextStyle(fontSize: 16)),
           const SizedBox(width: 10),

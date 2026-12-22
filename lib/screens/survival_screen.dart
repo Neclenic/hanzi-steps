@@ -9,6 +9,7 @@ import '../logic/speech.dart';
 import '../logic/survival_quiz.dart';
 import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import 'speaking_screen.dart';
 import 'textbook_screen.dart';
 
@@ -27,7 +28,7 @@ class SurvivalScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListenableBuilder(
             listenable: progress,
-            builder: (context, _) => ListView(padding: const EdgeInsets.all(16), children: [
+            builder: (context, _) => ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               Text(
                 'The phrases you need on a trip, with the answers you are likely to hear. '
                 'Listen, say them out loud, then test yourself.',
@@ -112,7 +113,7 @@ class PhrasePackScreen extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListenableBuilder(
             listenable: Settings.instance,
-            builder: (context, _) => ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
+            builder: (context, _) => ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 24)), children: [
               Text(pack.intro, style: TextStyle(color: scheme.onSurfaceVariant)),
               const SizedBox(height: 12),
               Wrap(spacing: 8, runSpacing: 8, children: [

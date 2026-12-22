@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
@@ -18,6 +20,20 @@ class Reminders {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
   static const _days = 7;
+
+  /// How reminders look and sound. Android lists the name under the app's notification settings.
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily',
+      'Daily reminder',
+      channelDescription: 'A nudge to reach your daily goal, at the time you chose',
+      color: Color(0xFFD7263D),
+      category: AndroidNotificationCategory.reminder,
+    ),
+    macOS: DarwinNotificationDetails(),
+    iOS: DarwinNotificationDetails(),
+    windows: WindowsNotificationDetails(),
+  );
   static const _darwin = DarwinInitializationSettings(
     requestAlertPermission: false,
     requestSoundPermission: false,
@@ -38,7 +54,7 @@ class Reminders {
     try {
       _ready = await _plugin.initialize(
             settings: const InitializationSettings(
-              android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+              android: AndroidInitializationSettings('ic_notification'),
               // Ask for permission only when reminders are switched on.
               iOS: _darwin,
               macOS: _darwin,
@@ -57,7 +73,7 @@ class Reminders {
     return _ready;
   }
 
-  /// Asks the computer for permission to show notifications (needed on Mac).
+  /// Asks for permission to show notifications (needed on phones and on Mac).
   Future<bool> requestPermission() async {
     if (!await _init()) return false;
     try {
@@ -101,12 +117,7 @@ class Reminders {
               : 'A quick lesson earns your $goal XP for today.',
           // An exact moment in time; the computer shows it at that local time.
           scheduledDate: tz.TZDateTime.from(day, tz.UTC),
-          notificationDetails: const NotificationDetails(
-            android: AndroidNotificationDetails('daily', 'Daily reminder'),
-            macOS: DarwinNotificationDetails(),
-            iOS: DarwinNotificationDetails(),
-            windows: WindowsNotificationDetails(),
-          ),
+          notificationDetails: _details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
@@ -123,12 +134,7 @@ class Reminders {
         id: 99,
         title: '你好! This is your Hanzi Steps reminder',
         body: 'Reminders will look like this.',
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails('daily', 'Daily reminder'),
-          macOS: DarwinNotificationDetails(),
-          iOS: DarwinNotificationDetails(),
-          windows: WindowsNotificationDetails(),
-        ),
+        notificationDetails: _details,
       );
       return true;
     } catch (e) {

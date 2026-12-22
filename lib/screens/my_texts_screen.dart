@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../data/hsk_levels.dart';
 import '../db/database.dart';
+import '../logic/device.dart';
 import '../logic/dictionary.dart';
 import '../logic/progress.dart';
 import '../logic/reader.dart';
 import '../logic/settings.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'text_reader_screen.dart';
 
@@ -62,7 +64,7 @@ class MyTextsScreen extends StatelessWidget {
                 child: texts.isEmpty
                     ? _empty(scheme)
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+                        padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 96)),
                         itemCount: texts.length,
                         itemBuilder: (context, i) => _card(context, texts[i], knowledge, scheme),
                       ),
@@ -172,6 +174,7 @@ class _AddTextScreenState extends State<AddTextScreen> {
   static const _limit = 30000;
 
   final _title = TextEditingController(), _content = TextEditingController();
+  final _writing = FocusNode();
   bool _busy = false;
 
   @override
@@ -182,6 +185,7 @@ class _AddTextScreenState extends State<AddTextScreen> {
 
   @override
   void dispose() {
+    _writing.dispose();
     _title.dispose();
     _content.dispose();
     super.dispose();
@@ -237,23 +241,27 @@ class _AddTextScreenState extends State<AddTextScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: pagePadding(context, const EdgeInsets.all(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              TextField(
-                key: const ValueKey('textTitle'),
-                controller: _title,
-                decoration: const InputDecoration(
-                  labelText: 'Title (optional)',
-                  hintText: 'The first line is used if you leave this empty',
-                  border: OutlineInputBorder(),
+              // The title makes room while you type the text with a phone's keyboard.
+              if (!(_writing.hasFocus && MediaQuery.viewInsetsOf(context).bottom > 0)) ...[
+                TextField(
+                  key: const ValueKey('textTitle'),
+                  controller: _title,
+                  decoration: const InputDecoration(
+                    labelText: 'Title (optional)',
+                    hintText: 'The first line is used if you leave this empty',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 12),
+              ],
               Expanded(
                 child: TextField(
                   key: const ValueKey('textContent'),
                   controller: _content,
-                  autofocus: true,
+                  focusNode: _writing,
+                  autofocus: !onPhone, // on a phone, most people paste
                   expands: true,
                   maxLines: null,
                   textAlignVertical: TextAlignVertical.top,

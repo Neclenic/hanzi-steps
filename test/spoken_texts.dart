@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:hanzi_steps/data/course.dart';
 import 'package:hanzi_steps/data/dialogues.dart';
 import 'package:hanzi_steps/data/exam.dart';
+import 'package:hanzi_steps/data/geography/modules.dart';
 import 'package:hanzi_steps/data/idioms.dart';
 import 'package:hanzi_steps/data/integrated_chinese.dart';
 import 'package:hanzi_steps/data/listening.dart';
@@ -221,6 +222,15 @@ Set<String> spokenTexts() {
     }
     for (final e in p.examples) {
       add(e.zh);
+    }
+  }
+  // Geography: the places on the map, and the answers of the question cards.
+  for (final p in geoPlaces) {
+    add(p.hanzi);
+  }
+  for (final m in geoModules) {
+    for (final c in m.cards) {
+      if (c.hanzi case final term?) add(term); // the others are places
     }
   }
   // Reading articles: each paragraph, each word, and the whole text.

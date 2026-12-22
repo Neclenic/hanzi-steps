@@ -375,7 +375,7 @@ void main() {
       }
       // Part 2: don't know.
       for (var i = 0; i < 3; i++) {
-        await tester.tap(find.text('I don\'t know (0)'));
+        await tester.tap(find.textContaining('I don\'t know'));
         await tester.pumpAndSettle();
       }
       final unit = placementSteps(1).first.units.last;

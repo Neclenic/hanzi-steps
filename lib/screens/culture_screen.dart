@@ -4,6 +4,7 @@ import '../data/course.dart';
 import '../data/culture.dart';
 import '../logic/progress.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import 'lesson_screen.dart' show CultureCard;
 
 (Unit, Lesson)? _where(String lessonId) {
@@ -28,7 +29,7 @@ class CultureScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Text('Festivals, food, names and good manners. Each note also appears in its lesson.',
                 style: TextStyle(color: scheme.onSurfaceVariant)),
             for (final level in levels) ...[
@@ -54,7 +55,7 @@ class CultureScreen extends StatelessWidget {
                           body: Center(
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 640),
-                              child: SingleChildScrollView(padding: const EdgeInsets.all(24), child: CultureCard(note: note)),
+                              child: SingleChildScrollView(padding: pagePadding(context, const EdgeInsets.all(24)), child: CultureCard(note: note)),
                             ),
                           ),
                         ),

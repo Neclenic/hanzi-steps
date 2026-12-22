@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'anim.dart';
 import 'hanzi_text.dart';
+import 'page_padding.dart';
 
 const quizGreen = Color(0xFF2E9E5B);
 const quizRed = Color(0xFFD7263D);
@@ -101,7 +102,7 @@ class QuizBottomBar extends StatelessWidget {
     final wrong = checked && !right;
     return Container(
       color: checked ? (right ? quizGreen : quizRed).withValues(alpha: 0.12) : null,
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
+      padding: pagePadding(context, const EdgeInsets.fromLTRB(24, 16, 24, 20)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (checked) ...[
           FadeSlideIn(

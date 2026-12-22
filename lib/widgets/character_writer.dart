@@ -189,12 +189,18 @@ class CharacterWriterState extends State<CharacterWriter> with TickerProviderSta
           border: Border.all(color: finished ? const Color(0xFF2E9E5B) : scheme.outlineVariant, width: 2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: GestureDetector(
-          // Start the stroke where the finger/mouse went down, not after it has moved a bit.
-          dragStartBehavior: DragStartBehavior.down,
-          onPanStart: _panStart,
-          onPanUpdate: _panUpdate,
-          onPanEnd: _panEnd,
+        child: RawGestureDetector(
+          gestures: {
+            _PenRecognizer: GestureRecognizerFactoryWithHandlers<_PenRecognizer>(
+              _PenRecognizer.new,
+              (r) => r
+                // Start the stroke where the finger/mouse went down, not after it has moved a bit.
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = _panStart
+                ..onUpdate = _panUpdate
+                ..onEnd = _panEnd,
+            ),
+          },
           child: AnimatedBuilder(
             animation: Listenable.merge([_watch, _hint]),
             builder: (context, _) => CustomPaint(
@@ -239,6 +245,16 @@ class CharacterWriterState extends State<CharacterWriter> with TickerProviderSta
         TextButton.icon(onPressed: restart, icon: const Icon(Icons.refresh), label: const Text('Start again')),
       ]),
     ]);
+  }
+}
+
+/// Draws from the moment the finger touches the paper. The page around it scrolls, so with an
+/// ordinary recognizer a downward stroke on a phone would scroll the page instead.
+class _PenRecognizer extends PanGestureRecognizer {
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    resolve(GestureDisposition.accepted);
   }
 }
 

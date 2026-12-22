@@ -7,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/course.dart';
+import '../logic/device.dart';
 import '../logic/pitch.dart';
 import '../logic/progress.dart';
 import '../logic/recorder.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/tone_shape.dart';
 
 const _green = Color(0xFF2E9E5B);
@@ -237,7 +239,7 @@ class _SpeakingScreenState extends State<SpeakingScreen> {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(20), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(20)), children: [
               if (widget.items == null) Center(
                 child: SegmentedButton<bool>(
                   segments: const [
@@ -311,7 +313,7 @@ class _SpeakingScreenState extends State<SpeakingScreen> {
                     ? 'Listening… say "${_item.pinyin}" now'
                     : _busy
                         ? 'Checking…'
-                        : 'Tap the microphone (or press Space) and say the word',
+                        : 'Tap the microphone${onPhone ? '' : ' (or press Space)'} and say the word',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: scheme.onSurfaceVariant),
               ),

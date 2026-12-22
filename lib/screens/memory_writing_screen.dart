@@ -8,6 +8,7 @@ import '../logic/speech.dart';
 import '../logic/strokes.dart';
 import '../widgets/anim.dart';
 import '../widgets/character_writer.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 
 /// Picks [n] characters to write from memory: from learned words, trickiest first,
@@ -122,16 +123,23 @@ class _MemoryWritingScreenState extends State<MemoryWritingScreen> {
     return Column(children: [
       LinearProgressIndicator(value: _i / _chars.length),
       Expanded(
-        child: ListView(key: ValueKey(_i), padding: const EdgeInsets.all(16), children: [
+        child: ListView(
+            key: ValueKey(_i),
+            // The bar below appears when the character is done.
+            padding: finished ? const EdgeInsets.all(16) : pagePadding(context, const EdgeInsets.all(16)),
+            children: [
           const Text('默写 · Write the missing character, with no outline to trace',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 12),
           PopIn(
             child: Column(children: [
               Text(finished ? w.hanzi : gapped, style: const TextStyle(fontSize: 40)),
-              Text(w.pinyin, style: TextStyle(fontSize: 22, color: scheme.primary)),
+              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const SizedBox(width: 48),
+                Text(w.pinyin, style: TextStyle(fontSize: 22, color: scheme.primary)),
+                IconButton(tooltip: 'Hear it again', onPressed: _say, icon: const Icon(Icons.volume_up)),
+              ]),
               Text(w.meaning, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
-              IconButton(tooltip: 'Hear it again', onPressed: _say, icon: const Icon(Icons.volume_up)),
             ]),
           ),
           Center(
@@ -140,7 +148,8 @@ class _MemoryWritingScreenState extends State<MemoryWritingScreen> {
               char: c,
               showOutline: false,
               watchFirst: false,
-              size: 280,
+              // Small enough to leave room for the word and the buttons on a small phone.
+              size: (MediaQuery.sizeOf(context).height * 0.4).clamp(220, 280),
               onComplete: _finished,
             ),
           ),
@@ -151,7 +160,7 @@ class _MemoryWritingScreenState extends State<MemoryWritingScreen> {
       ),
       if (finished)
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: pagePadding(context, const EdgeInsets.all(16)),
           child: Row(children: [
             Expanded(
               child: Text(

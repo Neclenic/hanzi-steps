@@ -103,6 +103,17 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Phones: the voices are being downloaded, also after the app was closed in between.
+  bool get voiceDownload => _prefs?.getBool('voiceDownload') ?? false;
+  set voiceDownload(bool v) => _prefs?.setBool('voiceDownload', v);
+
+  /// Phones: the voices that were offered and turned down (Settings still offers them).
+  String get voicesTurnedDown => _prefs?.getString('voicesTurnedDown') ?? '';
+  set voicesTurnedDown(String v) {
+    _prefs?.setString('voicesTurnedDown', v);
+    notifyListeners();
+  }
+
   /// Look on GitHub once a day for a newer version of the app.
   bool get updateCheck => _prefs?.getBool('updateCheck') ?? true;
   set updateCheck(bool v) {

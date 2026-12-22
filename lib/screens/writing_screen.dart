@@ -7,6 +7,7 @@ import '../logic/speech.dart';
 import '../logic/strokes.dart';
 import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
+import '../widgets/page_padding.dart';
 
 /// Practise writing any character from the lessons you have finished.
 class WritingScreen extends StatefulWidget {
@@ -70,7 +71,7 @@ class _WritingScreenState extends State<WritingScreen> {
   Widget _grid(ColorScheme scheme) => Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Text(
               widget.progress.learnedWords.isEmpty
                   ? 'Finish lessons to unlock their characters here. Here are the first ones to try.'
@@ -103,7 +104,7 @@ class _WritingScreenState extends State<WritingScreen> {
   Widget _writer(int i, ColorScheme scheme) {
     final (c, w) = _chars[i];
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: pagePadding(context, const EdgeInsets.all(16)),
       child: Center(
         child: Column(children: [
           Text(w.hanzi.length > 1 ? '$c from ${w.hanzi}' : c, style: const TextStyle(fontSize: 20)),
