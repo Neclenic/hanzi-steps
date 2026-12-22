@@ -12,7 +12,11 @@ import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
+import '../widgets/choice_view.dart';
+import '../widgets/speak_button.dart';
 import '../widgets/tone_shape.dart';
+
+export '../widgets/speak_button.dart';
 
 const _green = Color(0xFF2E9E5B);
 const _red = Color(0xFFD7263D);
@@ -291,7 +295,7 @@ class _LessonScreenState extends State<LessonScreen> {
         TeachToneStep s => _TeachTone(step: s),
         GrammarStep s => GrammarCard(tip: s.tip),
         CultureStep s => CultureCard(note: s.note),
-        ChoiceStep s => _ChoiceView(step: s, selected: _selected, checked: _checked, onSelect: _select),
+        ChoiceStep s => ChoiceView(step: s, selected: _selected, checked: _checked, onSelect: _select),
         SentenceStep s => _SentenceView(
             step: s, built: _built, checked: _checked, onAdd: _addTile, onRemove: _removeTile),
         WriteStep s => _WriteView(step: s, onDone: () => setState(() => _writeDone = true)),
@@ -518,111 +522,6 @@ class _TeachTone extends StatelessWidget {
 
 // ---------- Multiple choice ----------
 
-class _ChoiceView extends StatelessWidget {
-  final ChoiceStep step;
-  final int? selected;
-  final bool checked;
-  final ValueChanged<int> onSelect;
-  const _ChoiceView({required this.step, required this.selected, required this.checked, required this.onSelect});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text(step.instruction, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      if (step.listening) ...[
-        const SizedBox(height: 24),
-        Center(child: SpeakButton(step.speak!, size: 96, filled: true)),
-        if (checked && step.speak != null)
-          Center(child: Text(step.speak!, style: const TextStyle(fontSize: 40))),
-      ],
-      if (step.prompt != null) ...[
-        const SizedBox(height: 24),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(step.prompt!, style: const TextStyle(fontSize: 72)),
-          if (step.speak != null) ...[const SizedBox(width: 8), SpeakButton(step.speak!)],
-        ]),
-        if (step.promptSub != null && (!step.promptSubIsPinyin || Settings.instance.showPinyin))
-          Center(child: Text(step.promptSub!, style: TextStyle(fontSize: 20, color: scheme.onSurfaceVariant))),
-      ],
-      const SizedBox(height: 28),
-      LayoutBuilder(builder: (context, c) {
-        final twoCols = c.maxWidth > 480;
-        final w = twoCols ? (c.maxWidth - 12) / 2 : c.maxWidth;
-        return Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final (i, o) in step.options.indexed)
-            SizedBox(width: w, child: _optionTile(context, i, o)),
-        ]);
-      }),
-    ]);
-  }
-
-  Widget _optionTile(BuildContext context, int i, ChoiceOption o) {
-    final scheme = Theme.of(context).colorScheme;
-    Color border = scheme.outlineVariant;
-    Color? bg;
-    if (checked && i == step.correct) {
-      border = _green;
-      bg = _green.withValues(alpha: 0.12);
-    } else if (checked && i == selected) {
-      border = _red;
-      bg = _red.withValues(alpha: 0.12);
-    } else if (i == selected) {
-      border = scheme.primary;
-      bg = scheme.primaryContainer.withValues(alpha: 0.5);
-    }
-    final wrongPick = checked && i == selected && i != step.correct;
-    final rightAnswer = checked && i == step.correct;
-    return Shake(
-      trigger: wrongPick ? 'wrong' : null,
-      child: AnimatedScale(
-        scale: rightAnswer ? 1.04 : (i == selected && !checked ? 0.98 : 1),
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutBack,
-        child: _optionMaterial(context, i, o, bg, border),
-      ),
-    );
-  }
-
-  Widget _optionMaterial(BuildContext context, int i, ChoiceOption o, Color? bg, Color border) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: bg ?? scheme.surface,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: border, width: 2),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: checked ? null : () => onSelect(i),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          child: Row(children: [
-            Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(border: Border.all(color: scheme.outlineVariant), borderRadius: BorderRadius.circular(8)),
-              child: Text('${i + 1}', style: TextStyle(color: scheme.onSurfaceVariant)),
-            ),
-            const SizedBox(width: 14),
-            if (o.tone != null) ...[
-              ToneShape(tone: o.tone!, size: 28, color: scheme.primary),
-              const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(o.label, style: TextStyle(fontSize: o.big ? 30 : 18, fontWeight: FontWeight.w500)),
-                if (o.sub != null && (!o.subIsPinyin || Settings.instance.showPinyin)) Text(o.sub!, style: TextStyle(fontSize: 15, color: scheme.onSurfaceVariant)),
-              ]),
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
 // ---------- Matching game ----------
 
 class _MatchView extends StatefulWidget {
@@ -725,44 +624,6 @@ class _MatchViewState extends State<_MatchView> {
       ),
     );
   }
-}
-
-/// A speaker button that reads Chinese aloud. Hidden when there's no voice.
-class SpeakButton extends StatelessWidget {
-  final String text;
-  final double size;
-  final bool filled;
-  const SpeakButton(this.text, {super.key, this.size = 40, this.filled = false});
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-        valueListenable: Speech.instance.available,
-        builder: (context, ok, _) {
-          if (!ok) {
-            return filled
-                ? const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text('(No Chinese voice on this computer)'),
-                  )
-                : const SizedBox.shrink();
-          }
-          final scheme = Theme.of(context).colorScheme;
-          final icon = Icon(Icons.volume_up_rounded, size: size * 0.6);
-          void play() => Speech.instance.say(text);
-          return filled
-              ? SizedBox(
-                  width: size,
-                  height: size,
-                  child: IconButton.filled(
-                    onPressed: play,
-                    icon: icon,
-                    tooltip: 'Play again (R)',
-                    style: IconButton.styleFrom(backgroundColor: const Color(0xFF2E86AB), foregroundColor: Colors.white),
-                  ),
-                )
-              : IconButton(onPressed: play, icon: icon, color: scheme.primary, tooltip: 'Listen (R)');
-        },
-      );
 }
 
 // ---------- Sentence building ----------

@@ -5,6 +5,7 @@ import '../data/course.dart';
 import '../data/exam.dart';
 import '../data/geography/modules.dart';
 import '../logic/daily_challenge.dart';
+import '../logic/daily_review.dart';
 import '../logic/exam.dart';
 import '../logic/exercises.dart';
 import '../logic/geography.dart';
@@ -16,6 +17,7 @@ import '../logic/weekly_report.dart';
 import '../widgets/anim.dart';
 import '../widgets/home_cards.dart';
 import 'course_tracks.dart';
+import 'daily_review_screen.dart';
 import 'dialogue_screen.dart';
 import 'dictation_screen.dart';
 import 'exam_screen.dart';
@@ -139,9 +141,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           floatingActionButton: _tab == HomeTab.learn || _tab == HomeTab.practice
-              ? _PracticeButton(
+              ? _ReviewButton(
                   progress: progress,
-                  onStart: (l) => _push(LessonScreen(lesson: l, progress: progress)),
+                  onReview: () => _push(DailyReviewScreen(progress: progress)),
+                  onPractice: (l) => _push(LessonScreen(lesson: l, progress: progress)),
                 )
               : null,
           bottomNavigationBar: wide
@@ -199,7 +202,7 @@ class _LearnTab extends StatelessWidget {
         listenable: Listenable.merge([progress, Settings.instance]),
         builder: (context, _) {
           final level = Settings.instance.level;
-          final geoPlacesLearned = geoPlaces.where((p) => progress.geoBox(geoPlaceItem(p.id)) >= 3).length;
+          final geoPlacesLearned = geoPlaces.where((p) => progress.geoLearned(geoPlaceItem(p.id))).length;
           return TabPage(maxWidth: 760, children: [
             const _NoVoiceBanner(),
             const _UpdateBanner(),
@@ -624,23 +627,26 @@ class _NoVoiceBanner extends StatelessWidget {
       );
 }
 
-/// "Practice" reviews words from finished lessons, trickiest first.
-class _PracticeButton extends StatelessWidget {
+/// One button for everything that is due today: words, textbook characters and geography. When
+/// nothing is due, it practises words from finished lessons, trickiest first.
+class _ReviewButton extends StatelessWidget {
   final Progress progress;
-  final ValueChanged<Lesson> onStart;
-  const _PracticeButton({required this.progress, required this.onStart});
+  final VoidCallback onReview;
+  final ValueChanged<Lesson> onPractice;
+  const _ReviewButton({required this.progress, required this.onReview, required this.onPractice});
 
   @override
   Widget build(BuildContext context) {
-    final words = progress.wordsToPractice();
-    if (words.length < 2) return const SizedBox.shrink(); // finish a word lesson first
-    final due = progress.dueWords.length;
+    final due = dueCount(progress);
+    if (due == 0 && progress.wordsToPractice().length < 2) {
+      return const SizedBox.shrink(); // finish a word lesson first
+    }
     return FloatingActionButton.extended(
-      onPressed: () => onStart(practiceLesson(progress.wordsToPractice())),
+      onPressed: due > 0 ? onReview : () => onPractice(practiceLesson(progress.wordsToPractice())),
       icon: Icon(due > 0 ? Icons.replay : Icons.fitness_center),
-      label: Text(due > 0 ? 'Review ($due ${due == 1 ? 'word' : 'words'} due)' : 'Practice'),
+      label: Text(due > 0 ? 'Daily review ($due)' : 'Practice'),
       tooltip: due > 0
-          ? 'These words are due: reviewing them now helps you remember them for longer'
+          ? 'Words, textbook characters and geography that you would soon forget'
           : 'Nothing is due. Practise the words you find hardest',
     );
   }

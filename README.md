@@ -109,10 +109,12 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
 - **Lesson types**: "new word" cards, tone cards with a pitch drawing,
   multiple-choice questions, a tap-to-match game, and sentence building
   (tap word tiles in the right order to make sentences like 我是学生).
-- **Spaced review**: every word you learn gets a review date. A word you remember comes back
-  after 1, 2, 4, 7, 15 and then 30 days; a word you forget comes back the same day. The
-  Review button (bottom right) shows how many words are due, and the HSK 1 card at the top
-  shows how many words you've learned and how many are well remembered.
+- **Daily review**: one button (bottom right) for everything that is due today: words, textbook
+  characters and geography, mixed. A card you miss comes back at the end of the round until you get it
+  right. Every answer is saved at once, so you can stop at any point.
+- **Smart scheduling**: each card comes back when you'd be about to forget it, worked out from your own
+  answers with [FSRS](https://github.com/open-spaced-repetition). Easy words soon wait for months;
+  hard ones come back sooner. A forgotten card stays due until you get it right.
 - **Settings** (gear icon): choose light, dark or automatic colours, hide pinyin in questions to practise
   reading, choose slow or normal speech, test the voice, or reset your progress.
 - **Mistakes come back**: anything you get wrong is asked again at the end.
@@ -258,6 +260,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | All lesson content (words, pinyin, meanings) | `lib/data/hsk1.dart`, `lib/data/hsk2.dart`, `lib/data/hsk3.dart`, `lib/data/hsk4.dart`, `lib/data/hsk4b.dart`; put together in `lib/data/course.dart` |
 | The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
 | Saved progress (a SQLite database on the learner's own computer) | `lib/db/database.dart` (tables), `lib/db/progress_store.dart` (reading, saving, bringing over older progress), `lib/logic/progress.dart` |
+| Review schedule (FSRS) and the daily review | `lib/logic/srs.dart`, `lib/logic/daily_review.dart`, `lib/screens/daily_review_screen.dart` |
 | Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
 | Text still waiting for a recording | `tool/voice_pending.txt` |
 | Daily goal reminders | `lib/logic/reminders.dart` |

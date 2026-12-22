@@ -1,3 +1,4 @@
+import 'daily_review.dart';
 import 'progress.dart';
 
 /// How the pet panda grows: one stage for each XP milestone.
@@ -31,15 +32,15 @@ PandaMood pandaMood({required int? daysAway, required int due, required bool goa
   return PandaMood.content;
 }
 
-PandaMood pandaMoodOf(Progress p) => pandaMood(daysAway: p.daysAway, due: p.dueWords.length, goalMet: p.goalMetToday);
+PandaMood pandaMoodOf(Progress p) => pandaMood(daysAway: p.daysAway, due: dueCount(p), goalMet: p.goalMetToday);
 
 /// What the panda says.
 String pandaSays(PandaMood mood, {required String name, required int due, int? daysAway}) => switch (mood) {
       PandaMood.asleep => 'Zzz… Hi, I\'m $name! Finish your first lesson to wake me up.',
       PandaMood.happy => 'Yum, that was a great day! 太好了! Thanks for feeding me.',
       PandaMood.content => 'Hi! Let\'s learn something new today.',
-      PandaMood.hungry => 'My tummy is rumbling… $due words are waiting for review. Feed me?',
+      PandaMood.hungry => 'My tummy is rumbling… $due cards are waiting for review. Feed me?',
       PandaMood.sad => daysAway != null && daysAway >= 3
-          ? 'I missed you! It\'s been $daysAway days.${due == 0 ? ' Let\'s learn something together.' : ' $due ${due == 1 ? 'word is' : 'words are'} waiting.'}'
-          : 'So hungry… $due words are waiting for review. Please feed me!',
+          ? 'I missed you! It\'s been $daysAway days.${due == 0 ? ' Let\'s learn something together.' : ' $due ${due == 1 ? 'card is' : 'cards are'} waiting.'}'
+          : 'So hungry… $due cards are waiting for review. Please feed me!',
     };

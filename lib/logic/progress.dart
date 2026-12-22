@@ -5,8 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/course.dart';
 import '../data/hsk3_moves.dart';
+import '../data/textbook.dart';
 import '../db/database.dart';
 import '../db/progress_store.dart';
+import 'srs.dart';
+import 'textbook.dart';
 
 /// Remembers which lessons are done, total XP and the daily streak.
 /// Saved in a database on the computer (lib/db), so it is still there next time the app opens.
@@ -20,6 +23,7 @@ class Progress extends ChangeNotifier {
   static Future<Progress> load() async {
     final p = Progress._(await ProgressStore.open(openDatabase()));
     await p.carryOverToHsk3();
+    await p._reviewTextbook();
     return p;
   }
 
@@ -45,33 +49,25 @@ class Progress extends ChangeNotifier {
   }
 
   // ---- Spaced review ----
-  // Each learned word sits in a "box" from 1 to 6. Remembering a word moves it up a box,
-  // and higher boxes wait longer before the word comes back:
-  //   box 1: 1 day, 2: 2 days, 3: 4 days, 4: 7 days, 5: 15 days, 6: 30 days.
-  // Forgetting a word sends it back to box 1, due again today.
-  static const _waitDays = [0, 1, 2, 4, 7, 15, 30];
+  // Every learned word is a card that comes back when you'd be about to forget it (FSRS, see
+  // srs.dart). Geography and textbook characters have cards in decks of their own.
 
   Map<String, CardState> get _review => _store.cards('word');
 
-  static int _dayNumber(DateTime d) => DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000;
-  static int get _todayNumber => _dayNumber(DateTime.now());
+  static int get _todayNumber => dayNumber(DateTime.now());
 
-  /// Where a card goes after an answer: up a box when right, back to box 1 when wrong.
-  static CardState _answered(CardState? card, bool right, int today) {
-    final next = right ? ((card?.box ?? 0) + 1).clamp(1, 6) : 1;
-    return (box: next, due: today + (right ? _waitDays[next] : 0));
-  }
-
-  /// Updates review boxes after a lesson or review. [results]: word → answered right every time.
+  /// Updates the word cards after a lesson or review. [results]: word → answered right every time.
   Future<void> _applyReview(Map<String, bool> results) async {
-    final r = _review;
-    final today = _todayNumber;
-    final fresh = results.keys.where((w) => !r.containsKey(w)).length;
+    final fresh = results.keys.where((w) => !_review.containsKey(w)).length;
     if (fresh > 0) await _addToDay('wordDays', fresh);
-    await _store.putCards('word', {
-      for (final e in results.entries) e.key: _answered(r[e.key], e.value, today),
-    });
+    await _store.answerCards('word', results, _todayNumber);
   }
+
+  /// How likely you are to remember a card today; 0 if it has never been answered.
+  double _recall(String deck, String item) => switch (_store.cards(deck)[item]) {
+        final c? => recallChance(c, _todayNumber),
+        null => 0,
+      };
 
   /// Learned words that are due for review today, the least-known first.
   List<Word> get dueWords {
@@ -79,19 +75,29 @@ class Progress extends ChangeNotifier {
     final today = _todayNumber;
     // Words from finished lessons, plus words added from stories.
     final pool = {...learnedWords, ...allWords.where((w) => r.containsKey(w.hanzi))};
-    final due = pool.where((w) => (r[w.hanzi]?.due ?? today) <= today).toList()
-      ..sort((a, b) => (r[a.hanzi]?.box ?? 0).compareTo(r[b.hanzi]?.box ?? 0));
-    return due;
+    final due = pool.where((w) => (r[w.hanzi]?.due ?? today) <= today).toList();
+    final recall = {for (final w in due) w: _recall('word', w.hanzi)};
+    return due..sort((a, b) => recall[a]!.compareTo(recall[b]!));
   }
 
-  /// How many words are in each box (index 0 = not learned yet).
-  List<int> get boxCounts {
-    final r = _review;
-    final counts = List.filled(7, 0);
-    for (final w in allWords) {
-      counts[r[w.hanzi]?.box ?? 0]++;
-    }
-    return counts;
+  /// How many course words are well remembered: they can wait a week or more.
+  int get strongWords => {
+        for (final w in allWords)
+          if ((_review[w.hanzi]?.stability ?? 0) >= strongStability) w.hanzi,
+      }.length;
+
+  /// Textbook characters that are due today, the least-known first.
+  List<String> get dueTextbookChars => _dueIn('tb');
+
+  /// Geography items that have been answered before and are due today, the least-known first.
+  List<String> get dueGeo => _dueIn('geo');
+
+  List<String> _dueIn(String deck) {
+    final due = [
+      for (final e in _store.cards(deck).entries)
+        if (e.value.due <= _todayNumber) (e.key, _recall(deck, e.key)),
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
+    return [for (final (item, _) in due) item];
   }
 
   // ---- Word review ----
@@ -325,7 +331,7 @@ class Progress extends ChangeNotifier {
     final missing = fromMoved.where((w) => !r.containsKey(w)).toList();
     await _store.together(() async {
       await _store.addToList('completed', finished);
-      await _store.putCards('word', {for (final w in missing) w: (box: 1, due: _todayNumber)});
+      await _store.putCards('word', {for (final w in missing) w: CardState.fresh(_todayNumber)});
       await _store.setValue('hsk3Moved', true);
     });
   }
@@ -343,29 +349,31 @@ class Progress extends ChangeNotifier {
   }
 
   // ---- Geography of China ----
-  // Items are places on the map ("p:yunnan") and question cards ("c:m02-puer"). They move through
-  // the same six boxes as words, but in a review list of their own, so geography never crowds
-  // the daily word review.
+  // Items are places on the map ("p:yunnan") and question cards ("c:m02-puer"). They are reviewed
+  // like words, in a deck of their own.
 
-  Map<String, CardState> get _geoBoxes => _store.cards('geo');
+  Map<String, CardState> get _geo => _store.cards('geo');
 
   /// Right and total answers for each geography item, as {"p:yunnan": (right, total)}.
   Map<String, (int, int)> get geoStats => {..._store.scores('geoStats')};
 
-  /// The box (1–6) of a geography item, or 0 if it has never been answered.
-  int geoBox(String item) => _geoBoxes[item]?.box ?? 0;
+  /// Whether a geography item has been answered at all.
+  bool geoSeen(String item) => _geo.containsKey(item);
+
+  /// Whether a geography item is remembered well enough to count as learned.
+  bool geoLearned(String item) => (_geo[item]?.stability ?? 0) >= learnedStability;
 
   /// Whether a geography item has been answered before and is due again today.
-  bool geoDue(String item) {
-    final b = _geoBoxes[item];
-    return b != null && b.due <= _todayNumber;
-  }
+  bool geoDue(String item) => switch (_geo[item]) { final c? => c.due <= _todayNumber, null => false };
 
-  /// Remembers a geography answer: right moves the item up a box, wrong sends it back to box 1.
-  Future<void> recordGeo(String item, bool right) async {
-    await _store.putCards('geo', {item: _answered(_geoBoxes[item], right, _todayNumber)});
-    await _store.addAnswer('geoStats', item, right);
-    if (right) await _count('geoRight');
+  /// Remembers a geography answer. [again]: another try at a question missed in the same round,
+  /// which counts for the review schedule but not for the right and total answers.
+  Future<void> recordGeo(String item, bool right, {bool again = false}) async {
+    await _store.answerCards('geo', {item: right}, _todayNumber);
+    if (!again) {
+      await _store.addAnswer('geoStats', item, right);
+      if (right) await _count('geoRight');
+    }
     notifyListeners();
   }
 
@@ -502,13 +510,18 @@ class Progress extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A card for something learned outside the app's lessons, the [i]th of many: they come back
+  /// spread over the next two weeks.
+  static CardState _known(int i) =>
+      CardState(stability: 2, difficulty: 5, last: _todayNumber, due: _todayNumber + 1 + (i % 14));
+
   /// Marks lessons as done after a placement test. Their words go on the review list,
   /// spread over the next two weeks so they don't all come back on the same day.
   Future<void> skipLessons(List<Lesson> lessons) async {
     await _store.addToList('completed', lessons.map((l) => l.id));
     final fresh = {for (final l in lessons) for (final w in l.words) w.hanzi}.where((w) => !_review.containsKey(w));
     await _store.putCards('word', {
-      for (final (i, w) in fresh.toList().indexed) w: (box: 2, due: _todayNumber + 1 + (i % 14)),
+      for (final (i, w) in fresh.toList().indexed) w: _known(i),
     });
     await _store.setValue('placementSeen', true);
     notifyListeners();
@@ -554,7 +567,7 @@ class Progress extends ChangeNotifier {
   /// Puts a word on the review list (from a story), due today. Returns false if it was already there.
   Future<bool> addToReview(Word w) async {
     if (isInReview(w)) return false;
-    await _store.putCards('word', {w.hanzi: (box: 1, due: _todayNumber)});
+    await _store.putCards('word', {w.hanzi: CardState.fresh(_todayNumber)});
     notifyListeners();
     return true;
   }
@@ -571,10 +584,58 @@ class Progress extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---- Daily review ----
+
+  /// Remembers an answer in the daily review. [again]: another try at a card missed in the same
+  /// round, which counts for the schedule but not for the trouble list and totals.
+  Future<void> recordReview(String deck, String item, bool right, {bool again = false}) async {
+    if (deck == 'geo') return recordGeo(item, right, again: again);
+    if (deck == 'word') {
+      await _applyReview({item: right});
+      if (!again) await recordAnswer(item, right);
+    } else {
+      await _store.answerCards(deck, {item: right}, _todayNumber);
+    }
+    notifyListeners();
+  }
+
+  /// Adds the XP of a daily review round. [whole]: false if it was left early.
+  Future<void> finishReview(int earnedXp, {bool whole = true}) async {
+    if (whole) await _count('practiceRuns');
+    if (earnedXp > 0) await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  /// Once, for textbook lessons finished before their characters were reviewed: puts those
+  /// characters on the review list, spread over the next two weeks.
+  Future<void> _reviewTextbook() async {
+    if (_store.value<bool>('tbReviewed') ?? false) return;
+    final done = textbookDone;
+    final chars = {
+      for (final l in tbLessons)
+        if (done.contains(l.id))
+          for (final c in l.chars) c.char,
+    }.map((c) => tbCharFor(c)!);
+    await _store.together(() async {
+      for (final deck in ['word', 'tb']) {
+        final fresh = chars.where((c) => tbDeck(c) == deck && !_store.cards(deck).containsKey(c.char)).toList();
+        await _store.putCards(deck, {for (final (i, c) in fresh.indexed) c.char: _known(i)});
+      }
+      await _store.setValue('tbReviewed', true);
+    });
+  }
+
   // ---- Textbook ----
   Set<String> get textbookDone => _store.list('tbDone').toSet();
 
-  Future<void> finishTextbook(String id, int earnedXp) async {
+  /// [answers]: how it went with each new character of the lesson. They go on the review list.
+  Future<void> finishTextbook(String id, int earnedXp, {Map<String, bool> answers = const {}}) async {
+    final decks = <String, Map<String, bool>>{};
+    for (final MapEntry(key: char, value: right) in answers.entries) {
+      if (tbCharFor(char) case final c?) (decks[tbDeck(c)] ??= {})[char] = right;
+    }
+    if (decks['word'] case final words?) await _applyReview(words);
+    if (decks['tb'] case final chars?) await _store.answerCards('tb', chars, _todayNumber);
     await _store.addToList('tbDone', [id]);
     await _count('textbookRuns');
     await _addXp(earnedXp);
@@ -584,7 +645,7 @@ class Progress extends ChangeNotifier {
   /// Forgets everything learned, but keeps the daily goal. The copy that versions up to 1.10
   /// left in shared_preferences goes too.
   Future<void> reset() async {
-    await _store.clear(keep: {'importedFromPrefs', 'hsk3Moved', 'dailyGoal', 'updateChecked'});
+    await _store.clear(keep: {'importedFromPrefs', 'hsk3Moved', 'tbReviewed', 'dailyGoal', 'updateChecked'});
     final prefs = await SharedPreferences.getInstance();
     for (final k in prefs.getKeys().where(ProgressStore.isOldProgress).toList()) {
       await prefs.remove(k);

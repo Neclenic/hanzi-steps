@@ -7,163 +7,16 @@ import '../data/geography/modules.dart';
 import '../logic/geography.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
-import '../logic/speech.dart';
-import '../widgets/anim.dart';
 import '../widgets/china_map.dart';
-import '../widgets/hanzi_answer.dart';
+import '../widgets/geo_question.dart';
 import '../widgets/quiz_parts.dart';
 import 'geography_screen.dart' show GeoSplitLayout;
 
 const _roundSize = 10;
 
-/// One question to answer in Chinese.
-class _Question {
-  final String item; // progress key
-  final String prompt;
-  final String? sub;
-  final GeoAnswer answer;
-  final String? place; // shown on the map
-  final String explain;
-  const _Question(this.item, this.prompt, this.sub, this.answer, this.place, this.explain);
-}
-
-/// The question, the answer box, and after answering: right or wrong, the answer and a note.
-class _QuestionPanel extends StatefulWidget {
-  final _Question q;
-  final int index;
-  final int total;
-  final ValueChanged<bool> onAnswered;
-  final VoidCallback onNext;
-
-  /// Shown under the feedback, e.g. a small map for question cards.
-  final Widget? afterAnswer;
-  const _QuestionPanel({
-    super.key,
-    required this.q,
-    required this.index,
-    required this.total,
-    required this.onAnswered,
-    required this.onNext,
-    this.afterAnswer,
-  });
-
-  @override
-  State<_QuestionPanel> createState() => _QuestionPanelState();
-}
-
-class _QuestionPanelState extends State<_QuestionPanel> {
-  HanziAnswerResult? _result;
-
-  void _answered(HanziAnswerResult r) {
-    setState(() => _result = r);
-    widget.onAnswered(r.right);
-    Speech.instance.say(widget.q.answer.hanzi);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final q = widget.q;
-    final r = _result;
-    return ListenableBuilder(
-      listenable: Settings.instance,
-      builder: (context, _) => ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          LinearProgressIndicator(value: (widget.index + (r == null ? 0 : 1)) / widget.total),
-          const SizedBox(height: 12),
-          Text(q.prompt, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          if (q.sub != null) ...[
-            const SizedBox(height: 4),
-            Text(q.sub!, style: TextStyle(color: scheme.onSurfaceVariant)),
-          ],
-          if (Settings.instance.geoPinyinHint && r == null) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Hint: ${q.answer.pinyin}',
-              style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600),
-            ),
-          ],
-          const SizedBox(height: 16),
-          if (r == null)
-            HanziAnswerBox(key: ValueKey(q.item), answer: q.answer, onAnswered: _answered)
-          else
-            FadeSlideIn(
-              from: const Offset(0, 0.3),
-              child: Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: (r.right ? quizGreen : quizRed).withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(r.right ? Icons.check_circle : Icons.cancel, color: r.right ? quizGreen : quizRed),
-                        const SizedBox(width: 8),
-                        Text(
-                          r.right ? 'Right!' : 'Not quite',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: r.right ? quizGreen : quizRed,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (r.message != null) ...[const SizedBox(height: 4), Text(r.message!)],
-                    const SizedBox(height: 8),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            q.answer.hanzi,
-                            style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.volume_up),
-                          tooltip: 'Listen',
-                          onPressed: () => Speech.instance.say(q.answer.hanzi),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      q.answer.pinyin,
-                      style: TextStyle(fontSize: 18, color: scheme.primary, fontWeight: FontWeight.w600),
-                    ),
-                    Text(q.answer.english),
-                    const SizedBox(height: 8),
-                    Text(q.explain),
-                  ],
-                ),
-              ),
-            ),
-          if (r != null && widget.afterAnswer != null) ...[const SizedBox(height: 12), widget.afterAnswer!],
-          if (r != null) ...[
-            const SizedBox(height: 16),
-            FilledButton(
-              autofocus: true,
-              style: FilledButton.styleFrom(
-                backgroundColor: r.right ? quizGreen : quizRed,
-                minimumSize: const Size.fromHeight(52),
-              ),
-              onPressed: widget.onNext,
-              child: Text(widget.index + 1 < widget.total ? 'CONTINUE' : 'FINISH'),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 /// Shared round logic: questions one after another, then the results.
 mixin _Round<T extends StatefulWidget> on State<T> {
-  late List<_Question> qs = buildQuestions();
+  late List<GeoQuestion> qs = buildQuestions();
   int i = 0;
   int right = 0;
   bool done = false;
@@ -171,7 +24,7 @@ mixin _Round<T extends StatefulWidget> on State<T> {
   bool _recorded = false;
 
   Progress get progress;
-  List<_Question> buildQuestions();
+  List<GeoQuestion> buildQuestions();
 
   Future<void> answered(bool ok) async {
     if (_recorded) return;
@@ -227,18 +80,11 @@ class _GeoIdentifyScreenState extends State<GeoIdentifyScreen> with _Round {
   }
 
   @override
-  List<_Question> buildQuestions() {
+  List<GeoQuestion> buildQuestions() {
     final places = placesIn(widget.layers);
     return [
       for (final p in pickGeoItems(places, (p) => geoPlaceItem(p.id), widget.progress, n: _roundSize))
-        _Question(
-          geoPlaceItem(p.id),
-          'What is the ${p.kind.english.toLowerCase()} lit up on the map?',
-          '${p.kind.hanzi}${Settings.instance.geoEnglishHint ? ' · ${p.english}' : ''}',
-          GeoAnswer.place(p),
-          p.id,
-          p.note,
-        ),
+        GeoQuestion.place(p),
     ];
   }
 
@@ -258,7 +104,7 @@ class _GeoIdentifyScreenState extends State<GeoIdentifyScreen> with _Round {
           : GeoSplitLayout(
               panelWidth: 420,
               map: ChinaMap(data: map, layers: widget.layers, marks: {qs[i].place!: GeoMark.target}),
-              panel: _QuestionPanel(
+              panel: GeoQuestionPanel(
                 key: ValueKey('q$i-${qs[i].item}'),
                 q: qs[i],
                 index: i,
@@ -296,9 +142,9 @@ class _GeoCardsScreenState extends State<GeoCardsScreen> with _Round {
   }
 
   @override
-  List<_Question> buildQuestions() => [
+  List<GeoQuestion> buildQuestions() => [
     for (final c in pickGeoItems(widget.module.cards, (c) => geoCardItem(c.id), widget.progress, n: _roundSize))
-      _Question(geoCardItem(c.id), c.question, null, GeoAnswer.card(c), c.place, c.explain),
+      GeoQuestion.card(c),
   ];
 
   @override
@@ -314,7 +160,7 @@ class _GeoCardsScreenState extends State<GeoCardsScreen> with _Round {
           : Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
-                child: _QuestionPanel(
+                child: GeoQuestionPanel(
                   key: ValueKey('q$i-${q.item}'),
                   q: q,
                   index: i,
@@ -327,7 +173,7 @@ class _GeoCardsScreenState extends State<GeoCardsScreen> with _Round {
                           height: 260,
                           child: ChinaMap(
                             data: map,
-                            layers: _layersFor(geoPlaceById[q.place!]!.kind),
+                            layers: layersFor(geoPlaceById[q.place!]!.kind),
                             marks: {q.place!: GeoMark.right},
                           ),
                         )
@@ -337,11 +183,6 @@ class _GeoCardsScreenState extends State<GeoCardsScreen> with _Round {
             ),
     );
   }
-
-  static Set<GeoLayer> _layersFor(GeoKind k) => {
-    for (final l in GeoLayer.values)
-      if (l.contains(k)) l,
-  };
 }
 
 /// Label the map: put each name where it belongs. Drag a name onto the map, or tap a name and

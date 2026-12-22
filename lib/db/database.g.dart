@@ -27,14 +27,36 @@ class $ReviewCardsTable extends ReviewCards
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _boxMeta = const VerificationMeta('box');
+  static const VerificationMeta _stabilityMeta = const VerificationMeta(
+    'stability',
+  );
   @override
-  late final GeneratedColumn<int> box = GeneratedColumn<int>(
-    'box',
+  late final GeneratedColumn<double> stability = GeneratedColumn<double>(
+    'stability',
     aliasedName,
-    false,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _difficultyMeta = const VerificationMeta(
+    'difficulty',
+  );
+  @override
+  late final GeneratedColumn<double> difficulty = GeneratedColumn<double>(
+    'difficulty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastMeta = const VerificationMeta('last');
+  @override
+  late final GeneratedColumn<int> last = GeneratedColumn<int>(
+    'last',
+    aliasedName,
+    true,
     type: DriftSqlType.int,
-    requiredDuringInsert: true,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _dueMeta = const VerificationMeta('due');
   @override
@@ -45,8 +67,37 @@ class $ReviewCardsTable extends ReviewCards
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _repsMeta = const VerificationMeta('reps');
   @override
-  List<GeneratedColumn> get $columns => [deck, item, box, due];
+  late final GeneratedColumn<int> reps = GeneratedColumn<int>(
+    'reps',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lapsesMeta = const VerificationMeta('lapses');
+  @override
+  late final GeneratedColumn<int> lapses = GeneratedColumn<int>(
+    'lapses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    deck,
+    item,
+    stability,
+    difficulty,
+    last,
+    due,
+    reps,
+    lapses,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -75,13 +126,23 @@ class $ReviewCardsTable extends ReviewCards
     } else if (isInserting) {
       context.missing(_itemMeta);
     }
-    if (data.containsKey('box')) {
+    if (data.containsKey('stability')) {
       context.handle(
-        _boxMeta,
-        box.isAcceptableOrUnknown(data['box']!, _boxMeta),
+        _stabilityMeta,
+        stability.isAcceptableOrUnknown(data['stability']!, _stabilityMeta),
       );
-    } else if (isInserting) {
-      context.missing(_boxMeta);
+    }
+    if (data.containsKey('difficulty')) {
+      context.handle(
+        _difficultyMeta,
+        difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
+      );
+    }
+    if (data.containsKey('last')) {
+      context.handle(
+        _lastMeta,
+        last.isAcceptableOrUnknown(data['last']!, _lastMeta),
+      );
     }
     if (data.containsKey('due')) {
       context.handle(
@@ -90,6 +151,18 @@ class $ReviewCardsTable extends ReviewCards
       );
     } else if (isInserting) {
       context.missing(_dueMeta);
+    }
+    if (data.containsKey('reps')) {
+      context.handle(
+        _repsMeta,
+        reps.isAcceptableOrUnknown(data['reps']!, _repsMeta),
+      );
+    }
+    if (data.containsKey('lapses')) {
+      context.handle(
+        _lapsesMeta,
+        lapses.isAcceptableOrUnknown(data['lapses']!, _lapsesMeta),
+      );
     }
     return context;
   }
@@ -108,13 +181,29 @@ class $ReviewCardsTable extends ReviewCards
         DriftSqlType.string,
         data['${effectivePrefix}item'],
       )!,
-      box: attachedDatabase.typeMapping.read(
+      stability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}stability'],
+      ),
+      difficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difficulty'],
+      ),
+      last: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}box'],
-      )!,
+        data['${effectivePrefix}last'],
+      ),
       due: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}due'],
+      )!,
+      reps: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reps'],
+      )!,
+      lapses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lapses'],
       )!,
     );
   }
@@ -128,21 +217,39 @@ class $ReviewCardsTable extends ReviewCards
 class ReviewCard extends DataClass implements Insertable<ReviewCard> {
   final String deck;
   final String item;
-  final int box;
+  final double? stability;
+  final double? difficulty;
+  final int? last;
   final int due;
+  final int reps;
+  final int lapses;
   const ReviewCard({
     required this.deck,
     required this.item,
-    required this.box,
+    this.stability,
+    this.difficulty,
+    this.last,
     required this.due,
+    required this.reps,
+    required this.lapses,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['deck'] = Variable<String>(deck);
     map['item'] = Variable<String>(item);
-    map['box'] = Variable<int>(box);
+    if (!nullToAbsent || stability != null) {
+      map['stability'] = Variable<double>(stability);
+    }
+    if (!nullToAbsent || difficulty != null) {
+      map['difficulty'] = Variable<double>(difficulty);
+    }
+    if (!nullToAbsent || last != null) {
+      map['last'] = Variable<int>(last);
+    }
     map['due'] = Variable<int>(due);
+    map['reps'] = Variable<int>(reps);
+    map['lapses'] = Variable<int>(lapses);
     return map;
   }
 
@@ -150,8 +257,16 @@ class ReviewCard extends DataClass implements Insertable<ReviewCard> {
     return ReviewCardsCompanion(
       deck: Value(deck),
       item: Value(item),
-      box: Value(box),
+      stability: stability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(stability),
+      difficulty: difficulty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difficulty),
+      last: last == null && nullToAbsent ? const Value.absent() : Value(last),
       due: Value(due),
+      reps: Value(reps),
+      lapses: Value(lapses),
     );
   }
 
@@ -163,8 +278,12 @@ class ReviewCard extends DataClass implements Insertable<ReviewCard> {
     return ReviewCard(
       deck: serializer.fromJson<String>(json['deck']),
       item: serializer.fromJson<String>(json['item']),
-      box: serializer.fromJson<int>(json['box']),
+      stability: serializer.fromJson<double?>(json['stability']),
+      difficulty: serializer.fromJson<double?>(json['difficulty']),
+      last: serializer.fromJson<int?>(json['last']),
       due: serializer.fromJson<int>(json['due']),
+      reps: serializer.fromJson<int>(json['reps']),
+      lapses: serializer.fromJson<int>(json['lapses']),
     );
   }
   @override
@@ -173,24 +292,46 @@ class ReviewCard extends DataClass implements Insertable<ReviewCard> {
     return <String, dynamic>{
       'deck': serializer.toJson<String>(deck),
       'item': serializer.toJson<String>(item),
-      'box': serializer.toJson<int>(box),
+      'stability': serializer.toJson<double?>(stability),
+      'difficulty': serializer.toJson<double?>(difficulty),
+      'last': serializer.toJson<int?>(last),
       'due': serializer.toJson<int>(due),
+      'reps': serializer.toJson<int>(reps),
+      'lapses': serializer.toJson<int>(lapses),
     };
   }
 
-  ReviewCard copyWith({String? deck, String? item, int? box, int? due}) =>
-      ReviewCard(
-        deck: deck ?? this.deck,
-        item: item ?? this.item,
-        box: box ?? this.box,
-        due: due ?? this.due,
-      );
+  ReviewCard copyWith({
+    String? deck,
+    String? item,
+    Value<double?> stability = const Value.absent(),
+    Value<double?> difficulty = const Value.absent(),
+    Value<int?> last = const Value.absent(),
+    int? due,
+    int? reps,
+    int? lapses,
+  }) => ReviewCard(
+    deck: deck ?? this.deck,
+    item: item ?? this.item,
+    stability: stability.present ? stability.value : this.stability,
+    difficulty: difficulty.present ? difficulty.value : this.difficulty,
+    last: last.present ? last.value : this.last,
+    due: due ?? this.due,
+    reps: reps ?? this.reps,
+    lapses: lapses ?? this.lapses,
+  );
   ReviewCard copyWithCompanion(ReviewCardsCompanion data) {
     return ReviewCard(
       deck: data.deck.present ? data.deck.value : this.deck,
       item: data.item.present ? data.item.value : this.item,
-      box: data.box.present ? data.box.value : this.box,
+      stability: data.stability.present ? data.stability.value : this.stability,
+      difficulty: data.difficulty.present
+          ? data.difficulty.value
+          : this.difficulty,
+      last: data.last.present ? data.last.value : this.last,
       due: data.due.present ? data.due.value : this.due,
+      reps: data.reps.present ? data.reps.value : this.reps,
+      lapses: data.lapses.present ? data.lapses.value : this.lapses,
     );
   }
 
@@ -199,59 +340,87 @@ class ReviewCard extends DataClass implements Insertable<ReviewCard> {
     return (StringBuffer('ReviewCard(')
           ..write('deck: $deck, ')
           ..write('item: $item, ')
-          ..write('box: $box, ')
-          ..write('due: $due')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('last: $last, ')
+          ..write('due: $due, ')
+          ..write('reps: $reps, ')
+          ..write('lapses: $lapses')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(deck, item, box, due);
+  int get hashCode =>
+      Object.hash(deck, item, stability, difficulty, last, due, reps, lapses);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReviewCard &&
           other.deck == this.deck &&
           other.item == this.item &&
-          other.box == this.box &&
-          other.due == this.due);
+          other.stability == this.stability &&
+          other.difficulty == this.difficulty &&
+          other.last == this.last &&
+          other.due == this.due &&
+          other.reps == this.reps &&
+          other.lapses == this.lapses);
 }
 
 class ReviewCardsCompanion extends UpdateCompanion<ReviewCard> {
   final Value<String> deck;
   final Value<String> item;
-  final Value<int> box;
+  final Value<double?> stability;
+  final Value<double?> difficulty;
+  final Value<int?> last;
   final Value<int> due;
+  final Value<int> reps;
+  final Value<int> lapses;
   final Value<int> rowid;
   const ReviewCardsCompanion({
     this.deck = const Value.absent(),
     this.item = const Value.absent(),
-    this.box = const Value.absent(),
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.last = const Value.absent(),
     this.due = const Value.absent(),
+    this.reps = const Value.absent(),
+    this.lapses = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ReviewCardsCompanion.insert({
     required String deck,
     required String item,
-    required int box,
+    this.stability = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.last = const Value.absent(),
     required int due,
+    this.reps = const Value.absent(),
+    this.lapses = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : deck = Value(deck),
        item = Value(item),
-       box = Value(box),
        due = Value(due);
   static Insertable<ReviewCard> custom({
     Expression<String>? deck,
     Expression<String>? item,
-    Expression<int>? box,
+    Expression<double>? stability,
+    Expression<double>? difficulty,
+    Expression<int>? last,
     Expression<int>? due,
+    Expression<int>? reps,
+    Expression<int>? lapses,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (deck != null) 'deck': deck,
       if (item != null) 'item': item,
-      if (box != null) 'box': box,
+      if (stability != null) 'stability': stability,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (last != null) 'last': last,
       if (due != null) 'due': due,
+      if (reps != null) 'reps': reps,
+      if (lapses != null) 'lapses': lapses,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -259,15 +428,23 @@ class ReviewCardsCompanion extends UpdateCompanion<ReviewCard> {
   ReviewCardsCompanion copyWith({
     Value<String>? deck,
     Value<String>? item,
-    Value<int>? box,
+    Value<double?>? stability,
+    Value<double?>? difficulty,
+    Value<int?>? last,
     Value<int>? due,
+    Value<int>? reps,
+    Value<int>? lapses,
     Value<int>? rowid,
   }) {
     return ReviewCardsCompanion(
       deck: deck ?? this.deck,
       item: item ?? this.item,
-      box: box ?? this.box,
+      stability: stability ?? this.stability,
+      difficulty: difficulty ?? this.difficulty,
+      last: last ?? this.last,
       due: due ?? this.due,
+      reps: reps ?? this.reps,
+      lapses: lapses ?? this.lapses,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -281,11 +458,23 @@ class ReviewCardsCompanion extends UpdateCompanion<ReviewCard> {
     if (item.present) {
       map['item'] = Variable<String>(item.value);
     }
-    if (box.present) {
-      map['box'] = Variable<int>(box.value);
+    if (stability.present) {
+      map['stability'] = Variable<double>(stability.value);
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<double>(difficulty.value);
+    }
+    if (last.present) {
+      map['last'] = Variable<int>(last.value);
     }
     if (due.present) {
       map['due'] = Variable<int>(due.value);
+    }
+    if (reps.present) {
+      map['reps'] = Variable<int>(reps.value);
+    }
+    if (lapses.present) {
+      map['lapses'] = Variable<int>(lapses.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -298,9 +487,356 @@ class ReviewCardsCompanion extends UpdateCompanion<ReviewCard> {
     return (StringBuffer('ReviewCardsCompanion(')
           ..write('deck: $deck, ')
           ..write('item: $item, ')
-          ..write('box: $box, ')
+          ..write('stability: $stability, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('last: $last, ')
           ..write('due: $due, ')
+          ..write('reps: $reps, ')
+          ..write('lapses: $lapses, ')
           ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReviewAnswersTable extends ReviewAnswers
+    with TableInfo<$ReviewAnswersTable, ReviewAnswer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewAnswersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _deckMeta = const VerificationMeta('deck');
+  @override
+  late final GeneratedColumn<String> deck = GeneratedColumn<String>(
+    'deck',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemMeta = const VerificationMeta('item');
+  @override
+  late final GeneratedColumn<String> item = GeneratedColumn<String>(
+    'item',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _wasRightMeta = const VerificationMeta(
+    'wasRight',
+  );
+  @override
+  late final GeneratedColumn<bool> wasRight = GeneratedColumn<bool>(
+    'was_right',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("was_right" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, deck, item, day, wasRight];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'review_answers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReviewAnswer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('deck')) {
+      context.handle(
+        _deckMeta,
+        deck.isAcceptableOrUnknown(data['deck']!, _deckMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckMeta);
+    }
+    if (data.containsKey('item')) {
+      context.handle(
+        _itemMeta,
+        item.isAcceptableOrUnknown(data['item']!, _itemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('was_right')) {
+      context.handle(
+        _wasRightMeta,
+        wasRight.isAcceptableOrUnknown(data['was_right']!, _wasRightMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wasRightMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReviewAnswer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewAnswer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      deck: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck'],
+      )!,
+      item: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      wasRight: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}was_right'],
+      )!,
+    );
+  }
+
+  @override
+  $ReviewAnswersTable createAlias(String alias) {
+    return $ReviewAnswersTable(attachedDatabase, alias);
+  }
+}
+
+class ReviewAnswer extends DataClass implements Insertable<ReviewAnswer> {
+  final int id;
+  final String deck;
+  final String item;
+  final int day;
+  final bool wasRight;
+  const ReviewAnswer({
+    required this.id,
+    required this.deck,
+    required this.item,
+    required this.day,
+    required this.wasRight,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['deck'] = Variable<String>(deck);
+    map['item'] = Variable<String>(item);
+    map['day'] = Variable<int>(day);
+    map['was_right'] = Variable<bool>(wasRight);
+    return map;
+  }
+
+  ReviewAnswersCompanion toCompanion(bool nullToAbsent) {
+    return ReviewAnswersCompanion(
+      id: Value(id),
+      deck: Value(deck),
+      item: Value(item),
+      day: Value(day),
+      wasRight: Value(wasRight),
+    );
+  }
+
+  factory ReviewAnswer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewAnswer(
+      id: serializer.fromJson<int>(json['id']),
+      deck: serializer.fromJson<String>(json['deck']),
+      item: serializer.fromJson<String>(json['item']),
+      day: serializer.fromJson<int>(json['day']),
+      wasRight: serializer.fromJson<bool>(json['wasRight']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'deck': serializer.toJson<String>(deck),
+      'item': serializer.toJson<String>(item),
+      'day': serializer.toJson<int>(day),
+      'wasRight': serializer.toJson<bool>(wasRight),
+    };
+  }
+
+  ReviewAnswer copyWith({
+    int? id,
+    String? deck,
+    String? item,
+    int? day,
+    bool? wasRight,
+  }) => ReviewAnswer(
+    id: id ?? this.id,
+    deck: deck ?? this.deck,
+    item: item ?? this.item,
+    day: day ?? this.day,
+    wasRight: wasRight ?? this.wasRight,
+  );
+  ReviewAnswer copyWithCompanion(ReviewAnswersCompanion data) {
+    return ReviewAnswer(
+      id: data.id.present ? data.id.value : this.id,
+      deck: data.deck.present ? data.deck.value : this.deck,
+      item: data.item.present ? data.item.value : this.item,
+      day: data.day.present ? data.day.value : this.day,
+      wasRight: data.wasRight.present ? data.wasRight.value : this.wasRight,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewAnswer(')
+          ..write('id: $id, ')
+          ..write('deck: $deck, ')
+          ..write('item: $item, ')
+          ..write('day: $day, ')
+          ..write('wasRight: $wasRight')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, deck, item, day, wasRight);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewAnswer &&
+          other.id == this.id &&
+          other.deck == this.deck &&
+          other.item == this.item &&
+          other.day == this.day &&
+          other.wasRight == this.wasRight);
+}
+
+class ReviewAnswersCompanion extends UpdateCompanion<ReviewAnswer> {
+  final Value<int> id;
+  final Value<String> deck;
+  final Value<String> item;
+  final Value<int> day;
+  final Value<bool> wasRight;
+  const ReviewAnswersCompanion({
+    this.id = const Value.absent(),
+    this.deck = const Value.absent(),
+    this.item = const Value.absent(),
+    this.day = const Value.absent(),
+    this.wasRight = const Value.absent(),
+  });
+  ReviewAnswersCompanion.insert({
+    this.id = const Value.absent(),
+    required String deck,
+    required String item,
+    required int day,
+    required bool wasRight,
+  }) : deck = Value(deck),
+       item = Value(item),
+       day = Value(day),
+       wasRight = Value(wasRight);
+  static Insertable<ReviewAnswer> custom({
+    Expression<int>? id,
+    Expression<String>? deck,
+    Expression<String>? item,
+    Expression<int>? day,
+    Expression<bool>? wasRight,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deck != null) 'deck': deck,
+      if (item != null) 'item': item,
+      if (day != null) 'day': day,
+      if (wasRight != null) 'was_right': wasRight,
+    });
+  }
+
+  ReviewAnswersCompanion copyWith({
+    Value<int>? id,
+    Value<String>? deck,
+    Value<String>? item,
+    Value<int>? day,
+    Value<bool>? wasRight,
+  }) {
+    return ReviewAnswersCompanion(
+      id: id ?? this.id,
+      deck: deck ?? this.deck,
+      item: item ?? this.item,
+      day: day ?? this.day,
+      wasRight: wasRight ?? this.wasRight,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (deck.present) {
+      map['deck'] = Variable<String>(deck.value);
+    }
+    if (item.present) {
+      map['item'] = Variable<String>(item.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (wasRight.present) {
+      map['was_right'] = Variable<bool>(wasRight.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewAnswersCompanion(')
+          ..write('id: $id, ')
+          ..write('deck: $deck, ')
+          ..write('item: $item, ')
+          ..write('day: $day, ')
+          ..write('wasRight: $wasRight')
           ..write(')'))
         .toString();
   }
@@ -1597,6 +2133,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ReviewCardsTable reviewCards = $ReviewCardsTable(this);
+  late final $ReviewAnswersTable reviewAnswers = $ReviewAnswersTable(this);
   late final $ScoresTable scores = $ScoresTable(this);
   late final $TalliesTable tallies = $TalliesTable(this);
   late final $DayTotalsTable dayTotals = $DayTotalsTable(this);
@@ -1608,6 +2145,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     reviewCards,
+    reviewAnswers,
     scores,
     tallies,
     dayTotals,
@@ -1620,16 +2158,24 @@ typedef $$ReviewCardsTableCreateCompanionBuilder =
     ReviewCardsCompanion Function({
       required String deck,
       required String item,
-      required int box,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      Value<int?> last,
       required int due,
+      Value<int> reps,
+      Value<int> lapses,
       Value<int> rowid,
     });
 typedef $$ReviewCardsTableUpdateCompanionBuilder =
     ReviewCardsCompanion Function({
       Value<String> deck,
       Value<String> item,
-      Value<int> box,
+      Value<double?> stability,
+      Value<double?> difficulty,
+      Value<int?> last,
       Value<int> due,
+      Value<int> reps,
+      Value<int> lapses,
       Value<int> rowid,
     });
 
@@ -1652,13 +2198,33 @@ class $$ReviewCardsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get box => $composableBuilder(
-    column: $table.box,
+  ColumnFilters<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get last => $composableBuilder(
+    column: $table.last,
     builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<int> get due => $composableBuilder(
     column: $table.due,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lapses => $composableBuilder(
+    column: $table.lapses,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -1682,13 +2248,33 @@ class $$ReviewCardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get box => $composableBuilder(
-    column: $table.box,
+  ColumnOrderings<double> get stability => $composableBuilder(
+    column: $table.stability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get last => $composableBuilder(
+    column: $table.last,
     builder: (column) => ColumnOrderings(column),
   );
 
   ColumnOrderings<int> get due => $composableBuilder(
     column: $table.due,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reps => $composableBuilder(
+    column: $table.reps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lapses => $composableBuilder(
+    column: $table.lapses,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -1708,11 +2294,25 @@ class $$ReviewCardsTableAnnotationComposer
   GeneratedColumn<String> get item =>
       $composableBuilder(column: $table.item, builder: (column) => column);
 
-  GeneratedColumn<int> get box =>
-      $composableBuilder(column: $table.box, builder: (column) => column);
+  GeneratedColumn<double> get stability =>
+      $composableBuilder(column: $table.stability, builder: (column) => column);
+
+  GeneratedColumn<double> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get last =>
+      $composableBuilder(column: $table.last, builder: (column) => column);
 
   GeneratedColumn<int> get due =>
       $composableBuilder(column: $table.due, builder: (column) => column);
+
+  GeneratedColumn<int> get reps =>
+      $composableBuilder(column: $table.reps, builder: (column) => column);
+
+  GeneratedColumn<int> get lapses =>
+      $composableBuilder(column: $table.lapses, builder: (column) => column);
 }
 
 class $$ReviewCardsTableTableManager
@@ -1748,28 +2348,44 @@ class $$ReviewCardsTableTableManager
               ({
                 Value<String> deck = const Value.absent(),
                 Value<String> item = const Value.absent(),
-                Value<int> box = const Value.absent(),
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                Value<int?> last = const Value.absent(),
                 Value<int> due = const Value.absent(),
+                Value<int> reps = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReviewCardsCompanion(
                 deck: deck,
                 item: item,
-                box: box,
+                stability: stability,
+                difficulty: difficulty,
+                last: last,
                 due: due,
+                reps: reps,
+                lapses: lapses,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String deck,
                 required String item,
-                required int box,
+                Value<double?> stability = const Value.absent(),
+                Value<double?> difficulty = const Value.absent(),
+                Value<int?> last = const Value.absent(),
                 required int due,
+                Value<int> reps = const Value.absent(),
+                Value<int> lapses = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ReviewCardsCompanion.insert(
                 deck: deck,
                 item: item,
-                box: box,
+                stability: stability,
+                difficulty: difficulty,
+                last: last,
                 due: due,
+                reps: reps,
+                lapses: lapses,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -1804,6 +2420,209 @@ typedef $$ReviewCardsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ReviewCardsTable, ReviewCard>,
       ),
       ReviewCard,
+      PrefetchHooks Function()
+    >;
+typedef $$ReviewAnswersTableCreateCompanionBuilder =
+    ReviewAnswersCompanion Function({
+      Value<int> id,
+      required String deck,
+      required String item,
+      required int day,
+      required bool wasRight,
+    });
+typedef $$ReviewAnswersTableUpdateCompanionBuilder =
+    ReviewAnswersCompanion Function({
+      Value<int> id,
+      Value<String> deck,
+      Value<String> item,
+      Value<int> day,
+      Value<bool> wasRight,
+    });
+
+class $$ReviewAnswersTableFilterComposer
+    extends Composer<_$AppDatabase, $ReviewAnswersTable> {
+  $$ReviewAnswersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get deck => $composableBuilder(
+    column: $table.deck,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get item => $composableBuilder(
+    column: $table.item,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get wasRight => $composableBuilder(
+    column: $table.wasRight,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReviewAnswersTableOrderingComposer
+    extends Composer<_$AppDatabase, $ReviewAnswersTable> {
+  $$ReviewAnswersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get deck => $composableBuilder(
+    column: $table.deck,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get item => $composableBuilder(
+    column: $table.item,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get wasRight => $composableBuilder(
+    column: $table.wasRight,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReviewAnswersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ReviewAnswersTable> {
+  $$ReviewAnswersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get deck =>
+      $composableBuilder(column: $table.deck, builder: (column) => column);
+
+  GeneratedColumn<String> get item =>
+      $composableBuilder(column: $table.item, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<bool> get wasRight =>
+      $composableBuilder(column: $table.wasRight, builder: (column) => column);
+}
+
+class $$ReviewAnswersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ReviewAnswersTable,
+          ReviewAnswer,
+          $$ReviewAnswersTableFilterComposer,
+          $$ReviewAnswersTableOrderingComposer,
+          $$ReviewAnswersTableAnnotationComposer,
+          $$ReviewAnswersTableCreateCompanionBuilder,
+          $$ReviewAnswersTableUpdateCompanionBuilder,
+          (
+            ReviewAnswer,
+            BaseReferences<_$AppDatabase, $ReviewAnswersTable, ReviewAnswer>,
+          ),
+          ReviewAnswer,
+          PrefetchHooks Function()
+        > {
+  $$ReviewAnswersTableTableManager(_$AppDatabase db, $ReviewAnswersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReviewAnswersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReviewAnswersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReviewAnswersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> deck = const Value.absent(),
+                Value<String> item = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<bool> wasRight = const Value.absent(),
+              }) => ReviewAnswersCompanion(
+                id: id,
+                deck: deck,
+                item: item,
+                day: day,
+                wasRight: wasRight,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String deck,
+                required String item,
+                required int day,
+                required bool wasRight,
+              }) => ReviewAnswersCompanion.insert(
+                id: id,
+                deck: deck,
+                item: item,
+                day: day,
+                wasRight: wasRight,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReviewAnswersTable, ReviewAnswer>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ReviewAnswersTable,
+                    ReviewAnswer
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReviewAnswersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ReviewAnswersTable,
+      ReviewAnswer,
+      $$ReviewAnswersTableFilterComposer,
+      $$ReviewAnswersTableOrderingComposer,
+      $$ReviewAnswersTableAnnotationComposer,
+      $$ReviewAnswersTableCreateCompanionBuilder,
+      $$ReviewAnswersTableUpdateCompanionBuilder,
+      (
+        ReviewAnswer,
+        BaseReferences<_$AppDatabase, $ReviewAnswersTable, ReviewAnswer>,
+      ),
+      ReviewAnswer,
       PrefetchHooks Function()
     >;
 typedef $$ScoresTableCreateCompanionBuilder = ScoresCompanion Function({
@@ -2632,6 +3451,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ReviewCardsTableTableManager get reviewCards =>
       $$ReviewCardsTableTableManager(_db, _db.reviewCards);
+  $$ReviewAnswersTableTableManager get reviewAnswers =>
+      $$ReviewAnswersTableTableManager(_db, _db.reviewAnswers);
   $$ScoresTableTableManager get scores =>
       $$ScoresTableTableManager(_db, _db.scores);
   $$TalliesTableTableManager get tallies =>

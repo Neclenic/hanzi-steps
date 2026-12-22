@@ -144,8 +144,7 @@ class _CourseCard extends StatelessWidget {
     final learned = progress.learnedWords.where((w) => hsk.contains(w.hanzi)).map((w) => w.hanzi).toSet().length;
     // Out of the whole official list, so a level that is still being written can't look finished.
     final total = hskSyllabus[level]?.length ?? hsk.length;
-    final boxes = progress.boxCounts;
-    final strong = boxes[4] + boxes[5] + boxes[6];
+    final strong = progress.strongWords;
     final due = progress.dueWords.length;
     return Card(
       margin: const EdgeInsets.only(top: 8, bottom: 4),

@@ -143,10 +143,10 @@ void main() {
     await progress.finishTrackLesson('ic', 'ic1-01', 10);
     await progress.recordGeo('p:yunnan', true);
     expect(progress.trackDone('ic'), {'ic1-01'});
-    expect(progress.geoBox('p:yunnan'), 1);
+    expect(progress.geoSeen('p:yunnan'), isTrue);
     await progress.reset();
     expect(progress.trackDone('ic'), isEmpty);
-    expect(progress.geoBox('p:yunnan'), 0);
+    expect(progress.geoSeen('p:yunnan'), isFalse);
     expect(progress.geoStats, isEmpty);
   });
 

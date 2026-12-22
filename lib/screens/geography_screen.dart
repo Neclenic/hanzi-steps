@@ -33,7 +33,7 @@ class _GeographyScreenState extends State<GeographyScreen> {
       listenable: Listenable.merge([widget.progress, Settings.instance]),
       builder: (context, _) {
         final places = _places;
-        final learned = places.where((p) => widget.progress.geoBox(geoPlaceItem(p.id)) >= 3).length;
+        final learned = places.where((p) => widget.progress.geoLearned(geoPlaceItem(p.id))).length;
         final due = places.where((p) => widget.progress.geoDue(geoPlaceItem(p.id))).length;
         return Scaffold(
           appBar: AppBar(title: const Text('Geography of China 中国地理')),
@@ -172,7 +172,7 @@ class _ModuleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final n = module.cards.length;
-    final learned = module.cards.where((c) => progress.geoBox(geoCardItem(c.id)) >= 3).length;
+    final learned = module.cards.where((c) => progress.geoLearned(geoCardItem(c.id))).length;
     final due = module.cards.where((c) => progress.geoDue(geoCardItem(c.id))).length;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
