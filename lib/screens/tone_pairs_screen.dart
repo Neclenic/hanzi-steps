@@ -12,6 +12,7 @@ import '../logic/tone_pairs.dart';
 import '../widgets/anim.dart';
 import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/tone_shape.dart';
 import 'lesson_screen.dart' show SpeakButton;
 import 'speaking_screen.dart';
@@ -369,11 +370,7 @@ class _TonePairQuizState extends State<TonePairQuiz> {
       setState(() => _selected = d);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.keyR) {
-      Speech.instance.say(_q.word.hanzi);
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
+    return soundKeys(e, _q.word.hanzi);
   }
 
   @override

@@ -9,6 +9,7 @@ import '../logic/progress.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 import 'lesson_screen.dart' show SpeakButton, WordTile;
 
 /// A sentence for dictation, with the lesson it comes from (for extra word tiles).
@@ -165,7 +166,8 @@ class _DictationScreenState extends State<DictationScreen> {
       _press();
       return KeyEventResult.handled;
     }
-    if (_checked || _activeMode != DictationMode.tiles) return KeyEventResult.ignored;
+    if (!_checked && _activeMode != DictationMode.tiles) return KeyEventResult.ignored; // typing
+    if (_checked) return soundKeys(e, _s.hanzi);
     final n = int.tryParse(e.character ?? '');
     if (n != null && n >= 1 && n <= _bank.length && !_built.contains(n - 1)) {
       setState(() => _built.add(n - 1));
@@ -175,11 +177,7 @@ class _DictationScreenState extends State<DictationScreen> {
       setState(() => _built.removeLast());
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.keyR) {
-      _play();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
+    return soundKeys(e, _s.hanzi);
   }
 
   @override

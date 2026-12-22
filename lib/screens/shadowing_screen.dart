@@ -17,6 +17,7 @@ import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 import 'speaking_screen.dart';
 
 const _green = Color(0xFF2E9E5B);
@@ -227,7 +228,7 @@ class _ShadowRoundScreenState extends State<ShadowRoundScreen> {
       _next();
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    return _stage == _Stage.ready || _stage == _Stage.done ? soundKeys(e, _item.hanzi) : KeyEventResult.ignored;
   }
 
   @override

@@ -10,6 +10,7 @@ import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
 const _kindInfo = {
@@ -236,11 +237,7 @@ class _NumberRoundScreenState extends State<NumberRoundScreen> {
           setState(() => _picked = n - 1);
           return KeyEventResult.handled;
         }
-        if (k == LogicalKeyboardKey.keyR && _q.ask != NumberAsk.type) {
-          Speech.instance.say(_q.answer.speak);
-          return KeyEventResult.handled;
-        }
-        return KeyEventResult.ignored;
+        return _q.ask == NumberAsk.type && !_checked ? KeyEventResult.ignored : soundKeys(e, _q.answer.speak);
       },
       child: Scaffold(
         appBar: AppBar(title: Text(_done ? _title : '$_title · ${_i + 1} of ${_qs.length}')),

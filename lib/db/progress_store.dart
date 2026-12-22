@@ -80,9 +80,11 @@ class ProgressStore {
   }
 
   /// Saves answers (item → right) along with the cards they changed.
-  Future<void> answerCards(String deck, Map<String, bool> answers, int day) {
+  /// [rating]: how well they were known, if the learner said so.
+  Future<void> answerCards(String deck, Map<String, bool> answers, int day, {ReviewRating? rating}) {
     final now = {
-      for (final e in answers.entries) e.key: answerCard(cards(deck)[e.key], e.value, day),
+      for (final e in answers.entries)
+        e.key: rateCard(cards(deck)[e.key], rating ?? (e.value ? ReviewRating.good : ReviewRating.again), day),
     };
     return together(() async {
       await putCards(deck, now);

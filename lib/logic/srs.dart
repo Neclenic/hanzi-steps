@@ -61,14 +61,32 @@ fsrs.Card _card(CardState c) => fsrs.Card(
       lastReview: c.last == null ? null : _date(c.last!),
     );
 
+/// How well you knew a card. Quizzes only know right ([good]) and wrong ([again]); with flip cards
+/// you say it yourself.
+enum ReviewRating {
+  again('Again', fsrs.Rating.again),
+  hard('Hard', fsrs.Rating.hard),
+  good('Good', fsrs.Rating.good),
+  easy('Easy', fsrs.Rating.easy);
+
+  final String label;
+  final fsrs.Rating _fsrs;
+  const ReviewRating(this.label, this._fsrs);
+
+  bool get isRight => this != again;
+}
+
+/// The card after a right or a wrong answer today. See [rateCard].
+CardState answerCard(CardState? card, bool right, int today, {bool fuzz = true}) =>
+    rateCard(card, right ? ReviewRating.good : ReviewRating.again, today, fuzz: fuzz);
+
 /// The card after an answer today. Right: it comes back when you'd be about to forget it. Wrong: it
 /// stays due today, until you get it right. [fuzz] moves longer waits by a day or so, so that cards
 /// learned together don't always come back together.
-CardState answerCard(CardState? card, bool right, int today, {bool fuzz = true}) {
+CardState rateCard(CardState? card, ReviewRating rating, int today, {bool fuzz = true}) {
+  final right = rating.isRight;
   final before = card ?? CardState.fresh(today);
-  final after = (fuzz ? _fuzzy : _exact)
-      .reviewCard(_card(before), right ? fsrs.Rating.good : fsrs.Rating.again, reviewDateTime: _date(today))
-      .card;
+  final after = (fuzz ? _fuzzy : _exact).reviewCard(_card(before), rating._fsrs, reviewDateTime: _date(today)).card;
   return CardState(
     stability: after.stability,
     difficulty: after.difficulty,

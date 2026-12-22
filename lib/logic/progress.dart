@@ -60,10 +60,10 @@ class Progress extends ChangeNotifier {
   static int get _todayNumber => dayNumber(DateTime.now());
 
   /// Updates the word cards after a lesson or review. [results]: word → answered right every time.
-  Future<void> _applyReview(Map<String, bool> results) async {
+  Future<void> _applyReview(Map<String, bool> results, {ReviewRating? rating}) async {
     final fresh = results.keys.where((w) => !_review.containsKey(w)).length;
     if (fresh > 0) await _addToDay('wordDays', fresh);
-    await _store.answerCards('word', results, _todayNumber);
+    await _store.answerCards('word', results, _todayNumber, rating: rating);
   }
 
   /// How likely you are to remember a card today; 0 if it has never been answered.
@@ -714,17 +714,24 @@ class Progress extends ChangeNotifier {
   // ---- Daily review ----
 
   /// Remembers an answer in the daily review. [again]: another try at a card missed in the same
-  /// round, which counts for the schedule but not for the trouble list and totals.
-  Future<void> recordReview(String deck, String item, bool right, {bool again = false}) async {
+  /// round, which counts for the schedule but not for the trouble list and totals. [rating]: how
+  /// well it was known, if the learner said so (flip cards).
+  Future<void> recordReview(String deck, String item, bool right, {bool again = false, ReviewRating? rating}) async {
     if (deck == 'geo') return recordGeo(item, right, again: again);
     if (deck == 'word') {
-      await _applyReview({item: right});
+      await _applyReview({item: right}, rating: rating);
       if (!again) await recordAnswer(item, right);
     } else {
-      await _store.answerCards(deck, {item: right}, _todayNumber);
+      await _store.answerCards(deck, {item: right}, _todayNumber, rating: rating);
     }
     notifyListeners();
   }
+
+  /// In how many days a card would come back after each rating (0: today).
+  Map<ReviewRating, int> daysAfter(String deck, String item) => {
+        for (final r in ReviewRating.values)
+          r: rateCard(_store.cards(deck)[item], r, _todayNumber, fuzz: false).due - _todayNumber,
+      };
 
   /// Adds the XP of a daily review round. [whole]: false if it was left early.
   Future<void> finishReview(int earnedXp, {bool whole = true}) async {

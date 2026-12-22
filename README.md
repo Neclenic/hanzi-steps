@@ -112,6 +112,8 @@ Mac, and in a web browser, all from the same code.
 - **Daily review**: one button (bottom right) for everything that is due today: words, textbook
   characters and geography, mixed. A card you miss comes back at the end of the round until you get it
   right. Every answer is saved at once, so you can stop at any point.
+  Words and characters come as questions, or as **flip cards** (button at the top, or F): Space turns the
+  card, then 1–4 say how well you knew it (Again, Hard, Good, Easy), with the days until it comes back.
 - **Smart scheduling**: each card comes back when you'd be about to forget it, worked out from your own
   answers with [FSRS](https://github.com/open-spaced-repetition). Easy words soon wait for months;
   hard ones come back sooner. A forgotten card stays due until you get it right.
@@ -129,8 +131,10 @@ Mac, and in a web browser, all from the same code.
 - **Progress is saved** on your computer: finished lessons, XP and a daily streak.
 - **Sound**: words, sentences and phrases are read by a natural Mandarin voice (Xiaoxiao), recorded
   into the app, with speaker buttons and "listen and choose" questions.
-- **Keyboard friendly**: press 1–4 to pick an answer (1–9 to add sentence tiles, Backspace
-  to undo), Enter to check or continue, R to hear it again, Esc to leave.
+- **Keyboard friendly**: every exercise works without the mouse. 1–9 pick an answer or a word, Enter
+  checks and goes on, R plays the sound again and S plays it slowly, Backspace takes a word back. On the
+  home screen Ctrl+1–4 change the tab and Ctrl+D starts the daily review (⌘ on a Mac). F1 or Settings →
+  Keyboard shortcuts shows the whole list (`lib/widgets/shortcuts.dart`).
 
 ## Sound
 

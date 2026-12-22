@@ -17,6 +17,7 @@ import '../widgets/character_writer.dart';
 import '../widgets/hanzi_text.dart';
 import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/word_sheet.dart';
 
 const _gridRed = Color(0xFFD7263D);
@@ -904,9 +905,15 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
     return Focus(
       autofocus: true,
       onKeyEvent: (_, e) {
-        if (e is! KeyDownEvent || _done) return KeyEventResult.ignored;
+        if (e is! KeyDownEvent) return KeyEventResult.ignored;
+        final enter = e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter;
+        if (_done) {
+          if (!enter) return KeyEventResult.ignored;
+          Navigator.pop(context);
+          return KeyEventResult.handled;
+        }
         if (_q is TbTyped && !_checked) return KeyEventResult.ignored; // the text field handles its keys
-        if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter) {
+        if (enter) {
           _press();
           return KeyEventResult.handled;
         }
@@ -916,11 +923,23 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
           setState(() => _picked = n - 1);
           return KeyEventResult.handled;
         }
+        if (!_checked && n != null && q is TbBuild && n >= 1 && n <= q.bank.length) {
+          if (!_built.contains(n - 1)) setState(() => _built.add(n - 1));
+          return KeyEventResult.handled;
+        }
         if (!_checked && q is TbBuild && e.logicalKey == LogicalKeyboardKey.backspace && _built.isNotEmpty) {
           setState(() => _built.removeLast());
           return KeyEventResult.handled;
         }
-        return KeyEventResult.ignored;
+        // Before the check, only a listening question may be heard.
+        return soundKeys(
+          e,
+          switch (q) {
+            TbChoice(:final speak, :final listen) => listen || _checked ? speak : null,
+            TbBuild(:final answer) => _checked ? answer.join() : null,
+            TbTyped(:final model) => model.$1,
+          },
+        );
       },
       child: Scaffold(
         appBar: AppBar(title: Text(_done ? widget.title : '${widget.title} · ${_i + 1} of ${_qs.length}')),

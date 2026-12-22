@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/course.dart';
@@ -18,6 +19,7 @@ import '../logic/voice_packs.dart';
 import '../logic/weekly_report.dart';
 import '../widgets/anim.dart';
 import '../widgets/home_cards.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/voice_download.dart';
 import 'course_tracks.dart';
 import 'daily_review_screen.dart';
@@ -107,6 +109,20 @@ class _HomeScreenState extends State<HomeScreen> {
         HomeTab.me => MeTab(progress: progress),
       };
 
+  /// The keyboard shortcuts of the home screen (listed in lib/widgets/shortcuts.dart).
+  Widget _keys(Widget child) => CallbackShortcuts(
+        bindings: {
+          for (final (i, key) in const [
+            LogicalKeyboardKey.digit1, LogicalKeyboardKey.digit2, LogicalKeyboardKey.digit3, LogicalKeyboardKey.digit4, //
+          ].indexed)
+            ctrl(key): () => setState(() => _tab = HomeTab.values[i]),
+          ctrl(LogicalKeyboardKey.keyD): () => _push(DailyReviewScreen(progress: progress)),
+          ctrl(LogicalKeyboardKey.comma): () => _push(SettingsScreen(progress: progress)),
+          const SingleActivator(LogicalKeyboardKey.f1): () => showShortcuts(context),
+        },
+        child: Focus(autofocus: true, skipTraversal: true, child: child),
+      );
+
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= HomeScreen.railWidth;
@@ -121,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _tab = HomeTab.learn);
       },
-      child: ListenableBuilder(
+      child: _keys(ListenableBuilder(
         listenable: progress,
         builder: (context, _) => Scaffold(
           appBar: AppBar(
@@ -187,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ])
               : pages,
         ),
-      ),
+      )),
     );
   }
 }

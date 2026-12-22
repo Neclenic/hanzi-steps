@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import '../data/course.dart' show Word;
+import '../data/textbook.dart' show TbChar;
 import 'exercises.dart';
 import 'geography.dart';
 import 'progress.dart';
@@ -15,17 +17,19 @@ sealed class ReviewItem {
 class WordReview extends ReviewItem {
   @override
   final String item;
+  final Word word;
   final ChoiceStep step;
   final String? sentence; // where the learner met it, shown after answering
-  WordReview(this.item, this.step, {this.sentence});
+  WordReview(this.item, this.word, this.step, {this.sentence});
 }
 
 /// A character from the school textbook.
 class TextbookReview extends ReviewItem {
   @override
   final String item;
+  final TbChar char;
   final ChoiceStep step;
-  TextbookReview(this.item, this.step);
+  TextbookReview(this.item, this.char, this.step);
 }
 
 /// A place on the map or a geography card, answered in Chinese.
@@ -54,10 +58,10 @@ List<ReviewItem> dailyReview(Progress p, {int n = reviewRoundSize, Random? rando
   int share(int due) => total <= n ? due : (due * n / total).ceil();
   final round = <ReviewItem>[
     for (final q in geo.take(share(geo.length))) GeoReview(q),
-    for (final c in chars.take(share(chars.length))) TextbookReview(c.char, tbReviewStep(c, rnd)),
+    for (final c in chars.take(share(chars.length))) TextbookReview(c.char, c, tbReviewStep(c, rnd)),
   ];
   for (final w in words.take(max(0, min(words.length, n - round.length)))) {
-    round.add(WordReview(p.cardFor(w), reviewStep(w, words, rnd, withAudio: withAudio), sentence: p.sentenceFor(w)));
+    round.add(WordReview(p.cardFor(w), w, reviewStep(w, words, rnd, withAudio: withAudio), sentence: p.sentenceFor(w)));
   }
   return round..shuffle(rnd);
 }

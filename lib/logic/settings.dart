@@ -53,6 +53,13 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Daily review: flip cards you rate yourself (true) or questions with answers to pick from (false).
+  bool get reviewFlip => _prefs?.getBool('reviewFlip') ?? false;
+  set reviewFlip(bool v) {
+    _prefs?.setBool('reviewFlip', v);
+    notifyListeners();
+  }
+
   /// Use the natural recorded voice where there is a recording (otherwise the computer's voice).
   bool get naturalVoice => _prefs?.getBool('naturalVoice') ?? true;
   set naturalVoice(bool v) {
