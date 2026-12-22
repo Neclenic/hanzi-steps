@@ -115,7 +115,7 @@ class WordRow extends StatelessWidget {
       trailing: trailing ??
           Row(mainAxisSize: MainAxisSize.min, children: [
             if (level != null)
-              Text('HSK $level', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+              Text(hskLabel(level), style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
             MyWordButton(hanzi: word.hanzi, progress: progress, compact: true),
           ]),
     );

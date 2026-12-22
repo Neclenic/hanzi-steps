@@ -510,6 +510,79 @@ class Progress extends ChangeNotifier {
     return added;
   }
 
+  // ---- The reader for your own texts ----
+
+  /// Texts pasted into the reader, the newest first.
+  List<ImportedText> get texts => _store.texts;
+
+  Future<ImportedText> addText(String title, String content) async {
+    final t = await _store.addText(title, content, _todayNumber);
+    notifyListeners();
+    return t;
+  }
+
+  Future<void> deleteText(ImportedText t) async {
+    await _store.deleteText(t.id);
+    notifyListeners();
+  }
+
+  /// Marks a text as read. The first time, it earns [earnedXp].
+  Future<void> finishText(ImportedText t, int earnedXp) async {
+    if (texts.any((x) => x.id == t.id && x.finished)) return;
+    await _store.updateText(t.copyWith(finished: true));
+    await _count('textsRead');
+    await _addXp(earnedXp);
+    notifyListeners();
+  }
+
+  /// Words the learner said they know, though the app never taught them.
+  Set<String> get markedKnown => _store.list('knownWords').toSet();
+
+  Future<void> setKnown(String hanzi, bool known) async {
+    known
+        ? await _store.addToList('knownWords', [hanzi])
+        : await _store.setList('knownWords', _store.list('knownWords').where((w) => w != hanzi).toList());
+    notifyListeners();
+  }
+
+  /// Everything taught in finished lessons: course words and school textbook characters.
+  Set<String> get taughtWords {
+    final done = textbookDone;
+    return {
+      for (final w in learnedWords) w.hanzi,
+      for (final l in tbLessons)
+        if (done.contains(l.id))
+          for (final c in l.chars) c.char,
+    };
+  }
+
+  /// The review card for each word and textbook character, by its characters. When there are two
+  /// readings, the better known one counts.
+  Map<String, CardState> get wordCards {
+    final out = <String, CardState>{};
+    for (final deck in ['tb', 'word']) {
+      for (final MapEntry(key: item, value: card) in _store.cards(deck).entries) {
+        final hanzi = item.split('[').first, other = out[hanzi];
+        if (other == null || (card.stability ?? 0) > (other.stability ?? 0)) out[hanzi] = card;
+      }
+    }
+    return out;
+  }
+
+  /// Puts many words on the review list, [perDay] of them due each day from today on.
+  Future<void> addAllToReview(List<(Word, String?)> words, {int perDay = 10}) async {
+    final fresh = [for (final w in words) if (!isInReview(w.$1)) w];
+    await _store.together(() async {
+      for (final (w, sentence) in fresh) {
+        if (wordFor(cardFor(w)) == null) await _store.saveWord(cardFor(w), w, sentence: sentence);
+      }
+      await _store.putCards('word', {
+        for (final (i, (w, _)) in fresh.indexed) cardFor(w): CardState.fresh(_todayNumber + i ~/ perDay),
+      });
+    });
+    notifyListeners();
+  }
+
   // ---- Placement test ----
 
   /// Has the learner taken (or dismissed) the placement test?

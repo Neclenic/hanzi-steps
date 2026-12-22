@@ -34,7 +34,7 @@ void main() {
       'Speak on a topic', 'Survival phrases', 'Writing practice', 'From memory', 'Radicals', 'Look-alikes',
       'Similar words', 'Counting words', 'Numbers', 'Grammar', 'Games',
     ],
-    HomeTab.read: ['Stories', 'Dialogues', 'Idiom stories', 'Reading practice', 'Culture'],
+    HomeTab.read: ['My texts', 'Stories', 'Dialogues', 'Idiom stories', 'Reading practice', 'Culture'],
     HomeTab.me: ['Stats & badges', 'My words', 'Word search', 'Weekly report', 'Settings'],
   };
 
@@ -58,7 +58,7 @@ void main() {
         opened++;
       }
     }
-    expect(opened, 33);
+    expect(opened, 34);
   });
 
   testWidgets('Continue follows the active course, and the chips switch it', (tester) async {

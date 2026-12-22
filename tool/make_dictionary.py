@@ -1,17 +1,19 @@
 """Makes assets/dict/cedict.txt, the offline dictionary behind the word popup, from CC-CEDICT.
 
-Run from the project folder:  python3 tool/make_dictionary.py [cedict_ts.u8 or .gz]
-Without a file it downloads the current release from mdbg.net.
+Run from the project folder:  python3 tool/make_dictionary.py [cedict_ts.u8 or .gz] [jieba dict.txt]
+Without files it downloads the current CC-CEDICT from mdbg.net and jieba's word list from GitHub.
+jieba (MIT licence) tells how often each word is used; the app splits texts into words with that.
 
 One line per entry, sorted by its UTF-8 bytes so the app can search it without unpacking anything
 (lib/logic/dictionary.dart):
-  simplified <tab> traditional (empty if the same) <tab> pinyin with tone marks <tab> meaning/meaning/…
+  simplified <tab> how often it is used (empty if unknown) <tab> traditional (empty if the same) <tab> pinyin with tone marks <tab> meaning/meaning/…
 A traditional form that is written differently gets a line pointing to the simplified one:
   traditional <tab> >simplified
 """
 import gzip, re, sys, urllib.request
 
 URL = 'https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz'
+JIEBA = 'https://raw.githubusercontent.com/fxsjy/jieba/master/jieba/dict.txt'
 OUT = 'assets/dict/cedict.txt'
 MARKS = {'a': 'āáǎà', 'e': 'ēéěè', 'i': 'īíǐì', 'o': 'ōóǒò', 'u': 'ūúǔù', 'ü': 'ǖǘǚǜ',
          'A': 'ĀÁǍÀ', 'E': 'ĒÉĚÈ', 'I': 'ĪÍǏÌ', 'O': 'ŌÓǑÒ', 'U': 'ŪÚǓÙ', 'Ü': 'ǕǗǙǛ', 'm': ['m̄', 'ḿ', 'm̌', 'm̀'],
@@ -63,10 +65,11 @@ def tidy(d):
 
 
 def main():
-    if len(sys.argv) > 1:
-        raw = open(sys.argv[1], 'rb').read()
-    else:
-        raw = urllib.request.urlopen(URL, timeout=60).read()
+    def get(arg, url):
+        return open(sys.argv[arg], 'rb').read() if len(sys.argv) > arg else urllib.request.urlopen(url, timeout=60).read()
+
+    raw = get(1, URL)
+    used = dict(l.split(' ')[:2] for l in get(2, JIEBA).decode('utf-8').splitlines() if l)
     text = (gzip.decompress(raw) if raw[:2] == b'\x1f\x8b' else raw).decode('utf-8')
     date = re.search(r'#! date=(\S+)', text)[1][:10]
     lines, point = set(), set()
@@ -76,11 +79,11 @@ def main():
             continue
         trad, simp, py, defs = m.groups()
         defs = '/'.join(t for t in (tidy(d) for d in defs.split('/')) if t)
-        lines.add(f"{simp}\t{trad if trad != simp else ''}\t{pinyin(py)}\t{defs}")
+        lines.add(f"{simp}\t{used.get(simp, '')}\t{trad if trad != simp else ''}\t{pinyin(py)}\t{defs}")
         if trad != simp:
             point.add(f'{trad}\t>{simp}')
     out = sorted(l.encode() for l in lines | point)
-    head = f'# CC-CEDICT {date}, https://cc-cedict.org, CC BY-SA 4.0. Reformatted by tool/make_dictionary.py.\n'
+    head = f'# CC-CEDICT {date}, https://cc-cedict.org, CC BY-SA 4.0. Word frequencies: jieba (MIT). Reformatted by tool/make_dictionary.py.\n'
     with open(OUT, 'wb') as f:
         f.write(head.encode() + b'\n'.join(out) + b'\n')
     print(f'{len(lines)} entries, {len(point)} traditional forms, CC-CEDICT {date}')

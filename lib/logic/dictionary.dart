@@ -27,10 +27,13 @@ class DictEntry {
     return two.length <= 70 ? two : use.first;
   }
 
+  /// A name of a person, place or organisation: its pinyin has a capital letter.
+  bool get isName => pinyin[0] != pinyin[0].toLowerCase();
+
   /// How unlikely it is that this is the reading someone wants: names, rare variants and
   /// characters that are only part of other words come last.
   int get _rank =>
-      (pinyin[0] != pinyin[0].toLowerCase() ? 4 : 0) +
+      (isName ? 4 : 0) +
       (meanings.every(_reference.hasMatch) ? 8 : 0) +
       (RegExp(r'^\((old|archaic|literary|dialect|Tw|loanword|slang)').hasMatch(meanings.first) ? 2 : 0);
 
@@ -56,7 +59,7 @@ class Dictionary {
   Future<void>? _loading;
 
   /// Reads the file, once. Until it is there, only the words of the course are known.
-  Future<void> load() => _loading ??= rootBundle.load('assets/dict/cedict.txt').then(
+  Future<void> load() => isLoaded ? Future.value() : _loading ??= rootBundle.load('assets/dict/cedict.txt').then(
         (d) => useBytes(d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes)),
       );
 
@@ -98,7 +101,7 @@ class Dictionary {
   List<String> _fields(int line) =>
       utf8.decode(Uint8List.sublistView(_bytes, _lines[line], _bytes.indexOf(10, _lines[line]))).split('\t');
 
-  static DictEntry _entry(List<String> f) => DictEntry(f[0], f[1].isEmpty ? null : f[1], f[2], f[3].split('/'));
+  static DictEntry _entry(List<String> f) => DictEntry(f[0], f[2].isEmpty ? null : f[2], f[3], f[4].split('/'));
 
   bool contains(String word) {
     if (wordFor(word) != null) return true;
@@ -139,33 +142,75 @@ class Dictionary {
     return out.take(limit).toList();
   }
 
+  /// A word in simplified characters; anything else comes back as it is.
+  String simplified(String word) {
+    if (wordFor(word) != null) return word;
+    final key = utf8.encode(word), at = _find(key);
+    if (at >= _lines.length || _compare(at, key) != 0) return word;
+    // A character that is also a simplified word (里, 后) has its own entries first or last: keep it.
+    for (var i = at; i < _lines.length && _compare(i, key) == 0; i++) {
+      if (_bytes[_lines[i] + key.length + 1] != 62) return word; // 62: ">"
+    }
+    return _fields(at)[1].substring(1);
+  }
+
   // ---- Splitting a text into words ----
 
   static const _longest = 8;
 
-  /// Splits a run of Chinese into words. Taking the longest word from the left and from the right
-  /// gives two ways to split it; the one with fewer words, then fewer single characters, wins.
+  /// All the words that the frequencies in the file were counted over.
+  static final _allWords = log(60101964);
+
+  /// How often the word on a line is used, in the word list the dictionary came with (0: not known).
+  int _uses(int line, int keyLength) {
+    var p = _lines[line] + keyLength + 1;
+    if (_bytes[p] == 62) {
+      // A traditional form: look at the simplified one.
+      final key = Uint8List.sublistView(_bytes, p + 1, _bytes.indexOf(10, p)), at = _find(key);
+      return at < _lines.length && _compare(at, key) == 0 ? _uses(at, key.length) : 0;
+    }
+    var n = 0;
+    for (; _bytes[p] != 9; p++) {
+      n = n * 10 + _bytes[p] - 48;
+    }
+    return n;
+  }
+
+  /// Splits a run of Chinese into words: of all the ways to do it, the one whose words are used most.
   List<String> split(String run) {
-    final left = <String>[], right = <String>[];
-    for (var i = 0; i < run.length;) {
-      var n = min(_longest, run.length - i);
-      while (n > 1 && !contains(run.substring(i, i + n))) {
-        n--;
+    final n = run.length;
+    final bytes = utf8.encode(run);
+    // Where each character starts in the bytes.
+    final at = [
+      for (var i = 0; i < bytes.length; i++)
+        if (bytes[i] & 0xC0 != 0x80) i,
+      bytes.length,
+    ];
+    if (at.length != n + 1) return run.split(''); // not plain Chinese
+    // best[i]: the score of the best way to split everything from i on; end[i]: where its first word ends.
+    final best = List<double>.filled(n + 1, 0), end = List<int>.filled(n + 1, n);
+    for (var i = n - 1; i >= 0; i--) {
+      // One character on its own is always possible.
+      best[i] = double.negativeInfinity;
+      for (var j = i + 1; j <= n && j - i <= _longest; j++) {
+        int? uses;
+        if (isLoaded) {
+          final key = Uint8List.sublistView(bytes, at[i], at[j]), line = _find(key);
+          final more = line < _lines.length && _compare(line, key, prefix: true) == 0;
+          if (more && _compare(line, key) == 0) uses = _uses(line, key.length);
+          if (!more && j > i + 1) break; // no word starts like this
+        } else if (wordFor(run.substring(i, j)) != null) {
+          uses = 0;
+        }
+        if (uses == null && j > i + 1) continue;
+        final score = log(max(uses ?? 0, 1)) - _allWords + best[j];
+        if (score > best[i]) {
+          best[i] = score;
+          end[i] = j;
+        }
       }
-      left.add(run.substring(i, i + n));
-      i += n;
     }
-    for (var end = run.length; end > 0;) {
-      var n = min(_longest, end);
-      while (n > 1 && !contains(run.substring(end - n, end))) {
-        n--;
-      }
-      right.insert(0, run.substring(end - n, end));
-      end -= n;
-    }
-    int singles(List<String> l) => l.where((w) => w.length == 1).length;
-    if (left.length != right.length) return left.length < right.length ? left : right;
-    return singles(left) < singles(right) ? left : right;
+    return [for (var i = 0; i < n; i = end[i]) run.substring(i, end[i])];
   }
 
   /// The word at position [index] of [text], or null if there is no Chinese there. If the text is

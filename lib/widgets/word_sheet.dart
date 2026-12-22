@@ -57,14 +57,23 @@ class ProgressScope extends InheritedWidget {
 
 /// Shows everything about one word in a sheet from the bottom. [reading]: the word as it is meant
 /// here, when that is known (只 zhī in a story, not 只 zhǐ). [sentence]: where it was tapped; it is
-/// kept with the word if the learner adds it to the review list.
-Future<void> showWordSheet(BuildContext context, Progress progress, String hanzi, {Word? reading, String? sentence}) =>
+/// kept with the word if the learner adds it to the review list. [canMark]: also offer "I know this",
+/// which the reader for the learner's own texts uses.
+Future<void> showWordSheet(
+  BuildContext context,
+  Progress progress,
+  String hanzi, {
+  Word? reading,
+  String? sentence,
+  bool canMark = false,
+}) =>
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 640),
-      builder: (_) => WordDetails(hanzi: hanzi, reading: reading, progress: progress, sentence: sentence),
+      builder: (_) =>
+          WordDetails(hanzi: hanzi, reading: reading, progress: progress, sentence: sentence, canMark: canMark),
     );
 
 /// The word popup: sound, pinyin and meaning, the dictionary, the characters it is made of, where it
@@ -75,7 +84,15 @@ class WordDetails extends StatefulWidget {
   final Word? reading;
   final String? sentence;
   final Progress progress;
-  const WordDetails({super.key, required this.hanzi, required this.progress, this.reading, this.sentence});
+  final bool canMark;
+  const WordDetails({
+    super.key,
+    required this.hanzi,
+    required this.progress,
+    this.reading,
+    this.sentence,
+    this.canMark = false,
+  });
 
   @override
   State<WordDetails> createState() => _WordDetailsState();
@@ -137,9 +154,17 @@ class _WordDetailsState extends State<WordDetails> {
       return [
         _title(hanzi, null),
         Text(
-          Dictionary.instance.isLoaded ? 'This word is not in the dictionary.' : 'Opening the dictionary…',
+          Dictionary.instance.isLoaded
+              ? 'Not in the dictionary. It may be a name; here are its characters.'
+              : 'Opening the dictionary…',
           style: quiet,
         ),
+        if (hanzi.length > 1) ...[
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final c in {...hanzi.split('').where(isChinese)}) _part(c, _reading(c, null)),
+          ]),
+        ],
       ];
     }
     // The reading that is meant here comes first.
@@ -162,12 +187,13 @@ class _WordDetailsState extends State<WordDetails> {
       if (w.note != null) ...[const SizedBox(height: 6), Text(w.note!, style: quiet)],
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-        if (level != null) _Tag('HSK $level', scheme.primaryContainer, scheme.onPrimaryContainer),
+        if (level != null) _Tag(hskLabel(level), scheme.primaryContainer, scheme.onPrimaryContainer),
         if (traditional.isNotEmpty) Text('Traditional: ${traditional.join(', ')}', style: quiet),
       ]),
       const SizedBox(height: 14),
       Wrap(spacing: 10, runSpacing: 8, children: [
         _reviewButton(w, learned),
+        if (widget.canMark && !learned) _knownButton(hanzi),
         MyWordButton(hanzi: hanzi, progress: widget.progress, word: w),
       ]),
       if (taught != null) ...[
@@ -269,6 +295,16 @@ class _WordDetailsState extends State<WordDetails> {
       onPressed: () => p.addToReview(w, sentence: _trail.length == 1 ? widget.sentence : null),
       icon: const Icon(Icons.add),
       label: const Text('Add to daily review'),
+    );
+  }
+
+  /// For words the learner knows from elsewhere: the reader stops highlighting them.
+  Widget _knownButton(String hanzi) {
+    final known = widget.progress.markedKnown.contains(hanzi);
+    return OutlinedButton.icon(
+      onPressed: () => widget.progress.setKnown(hanzi, !known),
+      icon: Icon(known ? Icons.check_circle : Icons.check, color: known ? quizGreen : null),
+      label: Text(known ? 'Marked as known' : 'I know this'),
     );
   }
 

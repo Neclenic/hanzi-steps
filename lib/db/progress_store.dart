@@ -21,6 +21,7 @@ class ProgressStore {
   final _values = <String, Object>{};
   final _words = <String, Word>{};
   final _sentences = <String, String>{};
+  final _texts = <ImportedText>[];
 
   /// Opens the saved progress. The first time, it brings over what earlier versions of the app
   /// (up to 1.10) saved in shared_preferences. The old copy is left where it is, as a backup.
@@ -61,6 +62,7 @@ class ProgressStore {
       _words[r.item] = Word(r.hanzi, r.pinyin, r.meaning);
       if (r.sentence case final s?) _sentences[r.item] = s;
     }
+    _texts.addAll(await db.select(db.importedTexts).get());
     for (final r in await db.select(db.savedValues).get()) {
       _values[r.name] = jsonDecode(r.json) as Object;
     }
@@ -102,6 +104,31 @@ class ProgressStore {
     if (sentence != null) _sentences[item] = sentence;
     await db.into(db.savedWords).insertOnConflictUpdate(SavedWordsCompanion.insert(
         item: item, hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning, sentence: Value(sentence)));
+  }
+
+  // ---- Texts the learner pasted ----
+
+  /// Every saved text, the newest first.
+  List<ImportedText> get texts => _texts.reversed.toList();
+
+  Future<ImportedText> addText(String title, String content, int day) async {
+    final t = await db
+        .into(db.importedTexts)
+        .insertReturning(ImportedTextsCompanion.insert(title: title, content: content, added: day));
+    _texts.add(t);
+    return t;
+  }
+
+  Future<void> updateText(ImportedText t) async {
+    final i = _texts.indexWhere((x) => x.id == t.id);
+    if (i < 0) return;
+    _texts[i] = t;
+    await db.update(db.importedTexts).replace(t);
+  }
+
+  Future<void> deleteText(int id) async {
+    _texts.removeWhere((t) => t.id == id);
+    await (db.delete(db.importedTexts)..where((t) => t.id.equals(id))).go();
   }
 
   // ---- Right and total answers ----
@@ -186,7 +213,7 @@ class ProgressStore {
   /// Runs several changes as one: either all of them are saved, or none.
   Future<T> together<T>(Future<T> Function() changes) => db.transaction(changes);
 
-  /// Forgets everything except the values named in [keep].
+  /// Forgets everything except the values named in [keep] and the learner's own texts.
   Future<void> clear({Set<String> keep = const {}}) {
     for (final m in <Map<String, Object>>[_cards, _scores, _tallies, _days, _lists, _words, _sentences]) {
       m.clear();
