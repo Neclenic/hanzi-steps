@@ -7,6 +7,7 @@ import '../logic/idioms.dart';
 import '../logic/progress.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/word_sheet.dart';
 import 'textbook_screen.dart';
 
@@ -27,7 +28,7 @@ class IdiomsScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(padding: const EdgeInsets.all(16), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
                 Text(
                   'Chinese has thousands of four-character sayings (成语 chéngyǔ). Most come from an old story. '
                   'Read the story, then take the short quiz.',
@@ -108,7 +109,7 @@ class _IdiomStoryScreenState extends State<IdiomStoryScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 32), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 32)), children: [
             PopIn(
               child: Column(children: [
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [

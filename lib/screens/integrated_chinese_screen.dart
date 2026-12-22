@@ -8,6 +8,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../logic/textbook.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/speak_button.dart';
 import 'textbook_screen.dart' show RubyLine, TbQuizScreen, showTbWord;
@@ -27,7 +28,7 @@ class IntegratedChineseScreen extends StatelessWidget {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               for (final book in integratedChineseBooks) ...[
                 Text(book.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
@@ -261,7 +262,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
           constraints: const BoxConstraints(maxWidth: 760),
           child: ListView(
             key: PageStorageKey('${_l.id}-$key'),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+            padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 40)),
             children: children,
           ),
         ),
@@ -449,7 +450,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
       Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 8, 16),
         decoration: BoxDecoration(
-          color: Color.alphaBlend(const Color(0xFFFFF4D6).withValues(alpha: 0.5), scheme.surface),
+          color: paperColor(scheme),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: scheme.outlineVariant),
         ),

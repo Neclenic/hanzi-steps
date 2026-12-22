@@ -10,6 +10,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/word_sheet.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart' show SpeakButton;
@@ -42,7 +43,7 @@ class DialoguesScreen extends StatelessWidget {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               Text('Short everyday conversations. Listen to the other person, then pick the right reply, '
                   'and say it yourself if you like.',
                   style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -321,44 +322,47 @@ class _DialogueScreenState extends State<DialogueScreen> {
 
   Widget _intro(Dialogue d) {
     final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(32),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        PopIn(child: Text(d.scene, style: const TextStyle(fontSize: 80))),
-        const SizedBox(height: 12),
-        Text(d.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
-        Text('HSK ${dialogueLevel(d)} · with ${d.other}', style: TextStyle(color: scheme.onSurfaceVariant)),
-        const SizedBox(height: 20),
-        Card(
-          child: ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Your part'), subtitle: Text(d.goal)),
-        ),
-        const SizedBox(height: 8),
-        Text('Tip: tap any word in the conversation to see what it means, or to save it to My words.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
-        const SizedBox(height: 24),
-        SizedBox(
-          width: 260,
-          height: 52,
-          child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: quizGreen),
-            onPressed: _start,
-            child: const Text('START', style: TextStyle(fontWeight: FontWeight.bold)),
+    // Scrolls on a small phone.
+    return Center(
+      child: SingleChildScrollView(
+        padding: pagePadding(context, const EdgeInsets.all(24)),
+        child: Column(children: [
+          PopIn(child: Text(d.scene, style: const TextStyle(fontSize: 80))),
+          const SizedBox(height: 12),
+          Text(d.title, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+          Text('HSK ${dialogueLevel(d)} · with ${d.other}', style: TextStyle(color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 20),
+          Card(
+            child: ListTile(leading: const Icon(Icons.flag_outlined), title: const Text('Your part'), subtitle: Text(d.goal)),
           ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: 260,
-          height: 48,
-          child: OutlinedButton.icon(
-            onPressed: () => _start(speak: true),
-            icon: const Icon(Icons.mic),
-            label: const Text('Role-play out loud'),
+          const SizedBox(height: 8),
+          Text('Tip: tap any word in the conversation to see what it means, or to save it to My words.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: 260,
+            height: 52,
+            child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: quizGreen),
+              onPressed: _start,
+              child: const Text('START', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text('Say your lines into the microphone instead of picking them.',
-            textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
-      ]),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: 260,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: () => _start(speak: true),
+              icon: const Icon(Icons.mic),
+              label: const Text('Role-play out loud'),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text('Say your lines into the microphone instead of picking them.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        ]),
+      ),
     );
   }
 
@@ -424,7 +428,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
       final score = _lineScore;
       return Container(
         color: scheme.surfaceContainerLow,
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        padding: pagePadding(context, const EdgeInsets.fromLTRB(20, 12, 20, 16)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Text('Your turn. Say it in Chinese:', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
@@ -478,7 +482,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
       final line = _lines[_shown - 1];
       return Container(
         color: quizGreen.withValues(alpha: 0.12),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        padding: pagePadding(context, const EdgeInsets.fromLTRB(20, 12, 20, 16)),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             const Icon(Icons.check_circle, color: quizGreen),
@@ -501,7 +505,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
     if (_options.isEmpty) return const SizedBox(height: 16);
     return Container(
       color: scheme.surfaceContainerLow,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+      padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 12, 16, 16)),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text(_wrongPick == null ? 'Your turn. What do you say?' : "That doesn't fit. Try another one.",
             style: TextStyle(fontWeight: FontWeight.bold, color: _wrongPick == null ? null : quizRed)),

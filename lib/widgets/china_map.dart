@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -349,7 +350,9 @@ class ChinaMapState extends State<ChinaMap> with SingleTickerProviderStateMixin 
                               : (d) {
                                   final zoom = _view.value.getMaxScaleOnAxis();
                                   final p = d.localPosition / scale + crop.topLeft;
-                                  widget.onTap!(widget.data.hit(p, widget.tappable, tolerance: 16 / (zoom * scale)));
+                                  // A finger is less exact than a mouse.
+                                  final reach = d.kind == PointerDeviceKind.mouse ? 16 : 24;
+                                  widget.onTap!(widget.data.hit(p, widget.tappable, tolerance: reach / (zoom * scale)));
                                 },
                           child: AnimatedBuilder(
                             animation: Listenable.merge([_pulse, _view]),
@@ -377,15 +380,16 @@ class ChinaMapState extends State<ChinaMap> with SingleTickerProviderStateMixin 
               ),
             ),
           ),
+          // Bottom left, where the map shows no place to learn.
           Positioned(
-            right: 8,
+            left: 8,
             bottom: 8,
-            child: Column(
+            child: Row(
               children: [
                 _ZoomButton(icon: Icons.add, tooltip: 'Zoom in', onPressed: () => _zoom(1.6)),
-                const SizedBox(height: 6),
+                const SizedBox(width: 6),
                 _ZoomButton(icon: Icons.remove, tooltip: 'Zoom out', onPressed: () => _zoom(1 / 1.6)),
-                const SizedBox(height: 6),
+                const SizedBox(width: 6),
                 _ZoomButton(
                   icon: Icons.fit_screen,
                   tooltip: 'Whole map',

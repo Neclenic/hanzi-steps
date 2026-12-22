@@ -8,6 +8,7 @@ import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/china_map.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import 'geography_quiz_screens.dart';
 
 /// Geography of China: map practice (explore, identify & write, label the map) and the course's
@@ -42,7 +43,7 @@ class _GeographyScreenState extends State<GeographyScreen> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: pagePadding(context, const EdgeInsets.all(16)),
                 children: [
                   FadeSlideIn(
                     child: Card(
@@ -277,7 +278,7 @@ class GeoPlaceCard extends StatelessWidget {
     final p = place;
     final capital = p.capitalOf == null ? null : geoPlaceById[p.capitalOf!];
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: pagePadding(context, const EdgeInsets.all(16)),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,

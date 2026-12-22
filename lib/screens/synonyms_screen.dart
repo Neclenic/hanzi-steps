@@ -9,6 +9,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
@@ -41,7 +42,7 @@ class SynonymsScreen extends StatelessWidget {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 16, 16, 96)), children: [
                 Text(
                   'These pairs mean almost the same thing, but only one fits in a sentence. The HSK 4 and 5 exams test them a lot. '
                   'Tap a pair to see the difference. The drill asks the pairs you miss more often.',

@@ -10,6 +10,7 @@ import '../logic/recorder.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
 const _green = Color(0xFF2E9E5B);
@@ -31,7 +32,7 @@ class TopicsScreen extends StatelessWidget {
         builder: (context, _) => Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               Text(
                 'Answer a question out loud for up to a minute, like the speaking part of the HSKK exam. '
                 'Then listen to yourself, and to how Xiaoxiao answers it.',
@@ -184,7 +185,7 @@ class _TopicScreenState extends State<TopicScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(20),

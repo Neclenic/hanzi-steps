@@ -8,6 +8,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
@@ -34,7 +35,7 @@ class NumbersScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
             Text(
               'Prices, phone numbers, dates and times come up all the time, and they go by fast. '
               'Each round has 10 questions.',

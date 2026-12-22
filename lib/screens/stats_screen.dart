@@ -8,6 +8,7 @@ import '../logic/exercises.dart';
 import '../logic/progress.dart';
 import '../logic/tone_pairs.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/tone_shape.dart';
 import 'lesson_screen.dart';
 import 'tone_pairs_screen.dart' show PairShape;
@@ -28,7 +29,7 @@ class StatsScreen extends StatelessWidget {
         body: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: ListView(padding: const EdgeInsets.all(16), children: [
+            child: ListView(padding: pagePadding(context, const EdgeInsets.all(16)), children: [
               FadeSlideIn(child: _Overview(progress: progress)),
               _Section('This week', child: Card(
                 margin: EdgeInsets.zero,

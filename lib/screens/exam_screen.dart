@@ -3,11 +3,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../logic/device.dart';
 import '../logic/exam.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/page_padding.dart';
 
 const _green = Color(0xFF2E9E5B);
 const _red = Color(0xFFD7263D);
@@ -29,7 +31,7 @@ class ExamIntroScreen extends StatelessWidget {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: ListView(padding: const EdgeInsets.all(24), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.all(24)), children: [
             const FadeSlideIn(child: Center(child: Text('📝', style: TextStyle(fontSize: 64)))),
             const SizedBox(height: 8),
             Text('A practice test in the style of the real HSK $level exam',
@@ -298,7 +300,7 @@ class _ExamScreenState extends State<ExamScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(plays >= 2 ? 'Played twice' : 'Play (${2 - plays} left) · R',
+                      Text(plays >= 2 ? 'Played twice' : 'Play (${2 - plays} left)${onPhone ? '' : ' · R'}',
                           style: TextStyle(color: scheme.onSurfaceVariant)),
                     ]),
                   ),
@@ -343,12 +345,12 @@ class _ExamScreenState extends State<ExamScreen> {
                 if (q.options.every((o) => o.picture != null))
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     for (final (i, o) in q.options.indexed)
-                      Padding(padding: const EdgeInsets.all(8), child: _pictureOption(scheme, i, o)),
+                      Flexible(child: Padding(padding: const EdgeInsets.all(8), child: _pictureOption(scheme, i, o))),
                   ])
                 else if (q.trueFalse)
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     for (final (i, o) in q.options.indexed)
-                      Padding(padding: const EdgeInsets.all(8), child: _tfOption(scheme, i, o)),
+                      Flexible(child: Padding(padding: const EdgeInsets.all(8), child: _tfOption(scheme, i, o))),
                   ])
                 else
                   for (final (i, o) in q.options.indexed) _textOption(scheme, i, o),
@@ -358,7 +360,7 @@ class _ExamScreenState extends State<ExamScreen> {
         ),
       ),
       Padding(
-        padding: const EdgeInsets.all(16),
+        padding: pagePadding(context, const EdgeInsets.all(16)),
         child: SizedBox(
           width: 280,
           height: 52,
@@ -452,7 +454,7 @@ class _ExamScreenState extends State<ExamScreen> {
         if (_answers[i] != q.correct) (i, q),
     ];
     return Stack(children: [
-      ListView(padding: const EdgeInsets.all(24), children: [
+      ListView(padding: pagePadding(context, const EdgeInsets.all(24)), children: [
         Center(child: PopIn(child: Text(passed ? '🏆' : '💪', style: const TextStyle(fontSize: 72)))),
         const SizedBox(height: 8),
         Center(

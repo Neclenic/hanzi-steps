@@ -15,6 +15,7 @@ import '../widgets/anim.dart';
 import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/word_sheet.dart';
 
@@ -56,7 +57,7 @@ class _TextbookScreenState extends State<TextbookScreen> {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 720),
-              child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 32), children: [
+              child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 12, 16, 32)), children: [
                 Text(
                   'Lessons laid out like a Chinese school textbook: rhymes, character lists and short texts, '
                   'each with new characters to read and write. Every unit ends with a review corner and a famous poem or saying.',
@@ -418,7 +419,7 @@ class _TbLessonScreenState extends State<TbLessonScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 100), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 12, 16, 100)), children: [
             Row(children: [
               Text('${tbUnitLabel(unit)} · ${unit.title}', style: TextStyle(color: scheme.onSurfaceVariant)),
               const Spacer(),
@@ -429,7 +430,7 @@ class _TbLessonScreenState extends State<TbLessonScreen> {
             Container(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
               decoration: BoxDecoration(
-                color: Color.alphaBlend(const Color(0xFFFFF4D6).withValues(alpha: 0.5), scheme.surface),
+                color: paperColor(scheme),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: scheme.outlineVariant),
               ),
@@ -570,7 +571,7 @@ class _TbCharSheetState extends State<_TbCharSheet> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 28),
+        padding: pagePadding(context, const EdgeInsets.fromLTRB(24, 0, 24, 28)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             TianZiGe(c.char, size: 110),
@@ -669,7 +670,7 @@ class _TbCornerScreenState extends State<TbCornerScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
+          child: ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(16, 4, 16, 100)), children: [
             Text('${tbUnitLabel(_u)} · ${_u.title} · ${_u.titleEn}', style: TextStyle(color: scheme.onSurfaceVariant)),
             const _Section('识字加油站', 'Radical corner'),
             Card(
@@ -1043,6 +1044,7 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
         decoration: InputDecoration(
           border: const OutlineInputBorder(),
           hintText: '汉字 or pinyin',
+          helperMaxLines: 2,
           helperText: preview ?? 'Type characters or pinyin. Tones are optional: wo3 or wǒ.',
         ),
       ),

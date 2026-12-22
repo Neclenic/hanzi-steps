@@ -4,6 +4,7 @@ import '../data/course.dart';
 import '../logic/exercises.dart';
 import '../logic/progress.dart';
 import '../logic/word_lookup.dart';
+import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart';
 import 'word_search_screen.dart';
@@ -76,7 +77,7 @@ class MyWordsScreen extends StatelessWidget {
                         ),
                       ]),
                     )
-                  : ListView(padding: const EdgeInsets.fromLTRB(8, 8, 8, 96), children: [
+                  : ListView(padding: pagePadding(context, const EdgeInsets.fromLTRB(8, 8, 8, 96)), children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                         child: Text(

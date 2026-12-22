@@ -6,6 +6,7 @@ import '../data/exam.dart';
 import '../data/geography/modules.dart';
 import '../logic/daily_challenge.dart';
 import '../logic/daily_review.dart';
+import '../logic/device.dart';
 import '../logic/exam.dart';
 import '../logic/exercises.dart';
 import '../logic/geography.dart';
@@ -13,9 +14,11 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../logic/version.dart';
+import '../logic/voice_packs.dart';
 import '../logic/weekly_report.dart';
 import '../widgets/anim.dart';
 import '../widgets/home_cards.dart';
+import '../widgets/voice_download.dart';
 import 'course_tracks.dart';
 import 'daily_review_screen.dart';
 import 'dialogue_screen.dart';
@@ -124,6 +127,7 @@ class _HomeScreenState extends State<HomeScreen> {
           appBar: AppBar(
             title: Text(wide ? 'Hanzi Steps 汉字' : (_tab == HomeTab.learn ? 'Hanzi Steps' : _tab.label),
                 style: const TextStyle(fontWeight: FontWeight.bold)),
+            titleSpacing: wide ? null : 12,
             actions: [
               _Stat(icon: Icons.local_fire_department, color: Colors.orange, value: progress.streak, tip: 'Day streak'),
               _Stat(icon: Icons.bolt, color: Colors.amber.shade700, value: progress.xp, tip: 'Total XP'),
@@ -137,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 tooltip: 'Settings',
                 onPressed: () => _push(SettingsScreen(progress: progress)),
               ),
-              const SizedBox(width: 8),
+              if (wide) const SizedBox(width: 8),
             ],
           ),
           floatingActionButton: _tab == HomeTab.learn || _tab == HomeTab.practice
@@ -204,6 +208,7 @@ class _LearnTab extends StatelessWidget {
           final level = Settings.instance.level;
           final geoPlacesLearned = geoPlaces.where((p) => progress.geoLearned(geoPlaceItem(p.id))).length;
           return TabPage(maxWidth: 760, children: [
+            if (voicesAreDownloaded) const VoiceBanner(),
             const _NoVoiceBanner(),
             const _UpdateBanner(),
             if (!progress.placementSeen && progress.completed.isEmpty)
@@ -584,7 +589,7 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Tooltip(
         message: tip,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width < 400 ? 4 : 8),
           child: Row(children: [
             Icon(icon, color: color),
             const SizedBox(width: 4),
@@ -597,6 +602,17 @@ class _Stat extends StatelessWidget {
 /// Shown only when no Chinese voice was found, with how to add one.
 class _NoVoiceBanner extends StatelessWidget {
   const _NoVoiceBanner();
+
+  static const _phoneHelp =
+      'Android: Settings → System → Languages → Text-to-speech output → Speech Services by Google → '
+      'Install voice data → Chinese (China). The names differ a little from phone to phone.\n\n'
+      'iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese → Chinese (China mainland). '
+      'Then restart the app.';
+  static const _computerHelp =
+      'Windows: Settings → Time & language → Speech → Manage voices → Add voices → '
+      'choose "Chinese (Simplified, China)". Then restart the app.\n\n'
+      'Mac: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → '
+      'Chinese (China mainland), download a voice such as Tingting. Then restart the app.';
 
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<bool>(
@@ -613,12 +629,7 @@ class _NoVoiceBanner extends StatelessWidget {
                     context: context,
                     builder: (c) => AlertDialog(
                       title: const Text('Add a Chinese voice'),
-                      content: const Text(
-                        'Windows: Settings → Time & language → Speech → Manage voices → Add voices → '
-                        'choose "Chinese (Simplified, China)". Then restart the app.\n\n'
-                        'Mac: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → '
-                        'Chinese (China mainland), download a voice such as Tingting. Then restart the app.',
-                      ),
+                      content: Text(onPhone ? _phoneHelp : _computerHelp),
                       actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
                     ),
                   ),
