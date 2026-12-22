@@ -103,10 +103,7 @@ class Speech {
     if (clips.contains(name)) {
       try {
         await _tts?.stop();
-        final player = _player ??= AudioPlayer();
-        await player.stop();
-        await player.setPlaybackRate(rate);
-        await player.play(AssetSource('voice/$name.mp3'));
+        await _start(AssetSource('voice/$name.mp3'), rate);
         return;
       } catch (e) {
         debugPrint('Recording failed: $e');
@@ -124,10 +121,7 @@ class Speech {
     _sequence++;
     try {
       await _tts?.stop();
-      final player = _player ??= AudioPlayer();
-      await player.stop();
-      await player.setPlaybackRate(1.0);
-      await player.play(BytesSource(wav, mimeType: 'audio/wav'));
+      await _start(BytesSource(wav, mimeType: 'audio/wav'), 1.0);
     } catch (e) {
       debugPrint('Could not play the recording: $e');
     }
@@ -161,34 +155,88 @@ class Speech {
 
   int _sequence = 0;
 
-  /// Plays recorded pieces one after another. Saying something else stops it.
-  Future<void> _playPieces(List<String> pieces, double rate) async {
+  /// Starts playing [source] at [rate] (1.0 is natural speed).
+  ///
+  /// Loading a file resets the speed to 1.0, on Windows and in browsers. So the speed is set after
+  /// loading, and once more after starting: a player that let go of the file loads it again then.
+  Future<void> _start(Source source, double rate) async {
+    final player = _player ??= AudioPlayer();
+    await player.setReleaseMode(ReleaseMode.stop); // keep the file, for when it is played again
+    await player.stop();
+    await player.setSource(source);
+    await player.setPlaybackRate(rate);
+    await player.resume();
+    await player.setPlaybackRate(rate);
+  }
+
+  /// Plays recordings (file names without .mp3, each with its speed) one after another. Saying
+  /// something else stops it.
+  Future<void> _playFiles(List<(String, double)> files) async {
     final mine = ++_sequence;
     await _tts?.stop();
     final player = _player ??= AudioPlayer();
-    await player.stop();
-    await player.setPlaybackRate(rate);
-    for (final p in pieces) {
+    for (final (f, rate) in files) {
       if (mine != _sequence) return;
       final done = player.onPlayerComplete.first.timeout(const Duration(seconds: 3), onTimeout: () {});
-      await player.play(AssetSource('voice/${pieceName(p)}.mp3'));
+      await _start(AssetSource('voice/$f.mp3'), rate);
       await done;
     }
   }
 
+  /// Speed for recordings: [slow] for the "Slowly" buttons, otherwise the Settings choice.
+  double _clipRate(bool slow) => slow ? 0.7 : (Settings.instance.speechSpeed == 0 ? 0.75 : 1.0);
+
+  /// Says one syllable in several tones, one after another. [parts]: texts made by [toneAudio].
+  Future<void> sayTones(List<String> parts) async {
+    if (!available.value || parts.isEmpty) return;
+    if (Settings.instance.naturalVoice) {
+      final files = [for (final p in parts) _toneFile(p)];
+      if (files.every((f) => clips.contains(f.$1))) {
+        try {
+          await _playFiles(files);
+          return;
+        } catch (e) {
+          debugPrint('Recording failed, using the computer voice: $e');
+        }
+      }
+    }
+    await say(parts.map(shownText).join('，'), slow: true);
+  }
+
+  /// The recording for a text made by [toneAudio], and its speed. The tone recording if there is one
+  /// (those are made slowly already), otherwise the character's ordinary recording, slowed down.
+  (String, double) _toneFile(String text) {
+    final tone = toneClip(text.substring(text.indexOf('|') + 1, text.length - 1), int.parse(text[text.length - 1]));
+    return clips.contains(tone) ? (tone, 1.0) : (clipName(shownText(text)), 0.7);
+  }
+
   /// Say some Chinese text out loud. Safe to call even if there's no voice.
   /// [slow] reads it slowly whatever the speed setting is.
-  Future<void> say(String hanzi, {bool slow = false}) async {
+  /// Text made by [toneAudio] plays one syllable in one exact tone.
+  Future<void> say(String text, {bool slow = false}) async {
     if (!available.value) return;
     _sequence++;
+    var hanzi = text;
+    final bar = text.indexOf('|');
+    if (bar >= 0) {
+      hanzi = text.substring(0, bar);
+      final tone = toneClip(text.substring(bar + 1, text.length - 1), int.tryParse(text[text.length - 1]) ?? 0);
+      if (Settings.instance.naturalVoice && clips.contains(tone)) {
+        try {
+          await _tts?.stop();
+          await _start(AssetSource('voice/$tone.mp3'), 1.0);
+          return;
+        } catch (e) {
+          debugPrint('Recording failed: $e');
+        }
+      }
+      slow = true;
+    }
     final clip = clipName(hanzi);
     if (Settings.instance.naturalVoice && clips.contains(clip)) {
       try {
         await _tts?.stop();
-        final player = _player ??= AudioPlayer();
-        await player.stop();
-        await player.setPlaybackRate(slow ? 0.7 : (Settings.instance.speechSpeed == 0 ? 0.85 : 1.0));
-        await player.play(AssetSource('voice/$clip.mp3'));
+        await _start(AssetSource('voice/$clip.mp3'), _clipRate(slow));
         return;
       } catch (e) {
         debugPrint('Recording failed, using the computer voice: $e');
@@ -200,7 +248,7 @@ class Speech {
       final pieces = splitIntoPieces(hanzi, (t) => clips.contains(pieceName(t)));
       if (pieces != null && pieces.isNotEmpty) {
         try {
-          await _playPieces(pieces, slow ? 0.7 : (Settings.instance.speechSpeed == 0 ? 0.85 : 1.0));
+          await _playFiles([for (final p in pieces) (pieceName(p), _clipRate(slow))]);
           return;
         } catch (e) {
           debugPrint('Recording failed, using the computer voice: $e');
@@ -224,6 +272,18 @@ class Speech {
 /// 我是学生 share one. tool/make_voice.py names the files the same way.
 String clipName(String text) =>
     sha1.convert(utf8.encode(text.replaceAll(RegExp(r'\s'), ''))).toString().substring(0, 12);
+
+/// The file name of the recording of one syllable in one tone, e.g. ("bei", 1) → py-bei1.
+/// These are recorded with the tone forced (tool/make_voice.py), so a character with two
+/// readings, like 背 bēi / bèi, is always said in the tone the learner is looking at.
+String toneClip(String syllable, int tone) => 'py-$syllable$tone';
+
+/// Text for [Speech.say] that plays [syllable] (letters only, v for ü) in [tone] from its tone
+/// recording, falling back to [hanzi]. Chinese text never contains "|", so the two can't mix up.
+String toneAudio(String hanzi, String syllable, int tone) => '$hanzi|$syllable$tone';
+
+/// The Chinese to show for text made by [toneAudio] (or any other text, unchanged).
+String shownText(String text) => text.split('|').first;
 
 /// The file name of a short recorded piece used to read numbers (see [splitIntoPieces]).
 /// Pieces are recorded with no silence around them, so they join up smoothly.

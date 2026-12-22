@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/exercises.dart';
 import '../logic/settings.dart';
+import '../logic/speech.dart' show shownText;
 import 'anim.dart';
 import 'quiz_parts.dart';
 import 'speak_button.dart';
@@ -24,7 +25,7 @@ class ChoiceView extends StatelessWidget {
         const SizedBox(height: 24),
         Center(child: SpeakButton(step.speak!, size: 96, filled: true)),
         if (checked && step.speak != null)
-          Center(child: Text(step.speak!, style: const TextStyle(fontSize: 40))),
+          Center(child: Text(shownText(step.speak!), style: const TextStyle(fontSize: 40))),
       ],
       if (step.prompt != null) ...[
         const SizedBox(height: 24),

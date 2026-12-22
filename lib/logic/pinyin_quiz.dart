@@ -31,7 +31,8 @@ List<TbChoice> buildToneQuiz({Random? random, int count = 8}) {
   final pool = <(String, int, String, String)>[
     for (final MapEntry(key: syl, value: tones) in pinyinChart.entries)
       for (final (t, c) in tones.indexed)
-        if (c != null && c.$2.isNotEmpty) (syl, t + 1, c.$1, c.$2),
+        // Not characters usually read another way: they would be heard in the wrong tone.
+        if (c != null && c.$2.isNotEmpty && !chartTonesToRecord.contains('$syl${t + 1}')) (syl, t + 1, c.$1, c.$2),
   ]..shuffle(r);
   final seen = <String>{};
   final out = <TbChoice>[];

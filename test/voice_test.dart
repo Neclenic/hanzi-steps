@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hanzi_steps/data/course.dart';
@@ -6,7 +7,10 @@ import 'package:hanzi_steps/data/dialogues.dart';
 import 'package:hanzi_steps/data/idioms.dart';
 import 'package:hanzi_steps/data/pinyin_chart.dart';
 import 'package:hanzi_steps/data/survival.dart';
+import 'package:hanzi_steps/logic/exercises.dart';
+import 'package:hanzi_steps/logic/pinyin_quiz.dart';
 import 'package:hanzi_steps/logic/speech.dart';
+import 'package:hanzi_steps/logic/textbook.dart';
 
 import 'spoken_texts.dart';
 
@@ -43,5 +47,40 @@ void main() {
           if (t != null && !index.contains(clipName(t.$1))) t.$1,
     ];
     expect(missing, isEmpty, reason: 'run python3 tool/make_voice.py to record new text');
+  });
+
+  test('tone audio names a tone recording and still shows the plain character', () {
+    expect(toneClip('bei', 1), 'py-bei1');
+    expect(toneAudio('背', 'bei', 1), '背|bei1');
+    expect(shownText(toneAudio('背', 'bei', 1)), '背');
+    expect(shownText('我是学生'), '我是学生');
+    expect(toneSyllableAudio(const ToneSyllable('lǜ', 4, hanzi: '绿')), '绿|lv4');
+  });
+
+  test('no chart cell or tone drill is ever heard in the wrong tone', () {
+    // Without its own tone recording, a cell is played with the ordinary recording of its character.
+    // That is fine unless the character is usually read another way: those cells stay silent.
+    final silent = <String>{}, missing = <String>[];
+    for (final MapEntry(key: syl, value: tones) in pinyinChart.entries) {
+      for (final (i, t) in tones.indexed) {
+        if (t == null || index.contains(toneClip(syl, i + 1))) continue;
+        if (chartTonesToRecord.contains('$syl${i + 1}')) {
+          silent.add('$syl${i + 1}');
+        } else if (!index.contains(clipName(t.$1))) {
+          missing.add(t.$1);
+        }
+      }
+    }
+    expect(missing, isEmpty);
+    expect(silent, hasLength(lessThanOrEqualTo(26)));
+    expect(chartTonesToRecord.where((c) => pinyinChart[c.substring(0, c.length - 1)]?[int.parse(c[c.length - 1]) - 1] == null),
+        isEmpty, reason: 'a cell on the list that is not in the chart');
+    // The tone quiz never asks about them either: the character alone would suggest the other tone.
+    for (var seed = 0; seed < 40; seed++) {
+      for (final q in buildToneQuiz(random: Random(seed)).whereType<TbChoice>()) {
+        final (char, tone) = (q.prompt, q.correct + 1);
+        expect(chartTonesToRecord.any((c) => c.endsWith('$tone') && pinyinChart[c.substring(0, c.length - 1)]![tone - 1]!.$1 == char), isFalse);
+      }
+    }
   });
 }
