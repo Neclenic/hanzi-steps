@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../data/char_stories.dart';
 import '../data/textbook.dart';
+import '../logic/dictionary.dart';
+import '../logic/integrated_chinese.dart' show IcTypedCheck, checkIcTranslation;
+import '../logic/pinyin_input.dart' show numberedToMarked;
 import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
@@ -11,6 +14,7 @@ import '../logic/textbook.dart';
 import '../widgets/anim.dart';
 import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/quiz_parts.dart';
 import '../widgets/word_sheet.dart';
 
@@ -778,17 +782,63 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
   int _right = 0;
   bool _done = false;
   int _xp = 0;
+  final _typed = TextEditingController();
+  FocusNode _typing = FocusNode();
+  String? _note; // about a typed answer: its tones
+
+  @override
+  void initState() {
+    super.initState();
+    _typed.addListener(() => setState(() {}));
+    if (_qs.any((q) => q is TbTyped) && !Dictionary.instance.isLoaded) {
+      Dictionary.instance.load().ignore(); // to accept traditional characters
+    }
+    _newQuestion();
+  }
+
+  @override
+  void dispose() {
+    _typed.dispose();
+    _typing.dispose();
+    super.dispose();
+  }
+
+  void _newQuestion() {
+    _typed.clear();
+    _hear();
+    if (_q is TbTyped) {
+      // Each question has a new text field. With the focus of the last one it would look ready, but
+      // the keyboard would not reach it.
+      final last = _typing;
+      _typing = FocusNode();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        last.dispose();
+        if (mounted) _typing.requestFocus();
+      });
+    }
+  }
+
+  /// Reads out a question that is asked by ear.
+  void _hear({bool slow = false}) {
+    final q = _q;
+    if (q is TbChoice && q.listen) Speech.instance.say(q.speak!, slow: slow);
+  }
+
+  IcTypedCheck get _typedCheck => checkIcTranslation(_typed.text, (_q as TbTyped).task,
+      simplify: (s) => Dictionary.instance.isLoaded ? s.split('').map(Dictionary.instance.simplified).join() : s);
 
   TbQuestion get _q => _qs[_i];
 
   bool get _canCheck => switch (_q) {
         TbChoice _ => _picked != null,
         TbBuild b => _built.length == b.bank.length,
+        TbTyped _ => _typed.text.trim().isNotEmpty,
       };
 
   bool get _isRight => switch (_q) {
         TbChoice c => _picked == c.correct,
         TbBuild b => b.isRight([for (final i in _built) b.bank[i]]),
+        TbTyped _ => _typedCheck.ok,
       };
 
   Future<void> _press() async {
@@ -797,6 +847,7 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
       if (!_canCheck) return;
       final right = _isRight;
       setState(() {
+        _note = _q is TbTyped ? _typedCheck.note : null;
         _checked = true;
         _wasRight = right;
         if (right) _right++;
@@ -806,6 +857,7 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
       Speech.instance.say(switch (q) {
         TbChoice c => c.speak ?? '',
         TbBuild b => b.answer.join(),
+        TbTyped t => t.model.$1,
       });
       return;
     }
@@ -824,16 +876,26 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
       _built = [];
       _checked = false;
     });
+    _newQuestion();
   }
 
-  void _again() => setState(() {
-        _qs = widget.build();
-        _i = 0;
-        _picked = null;
-        _built = [];
-        _checked = false;
-        _right = 0;
-        _done = false;
+  void _again() {
+    setState(() {
+      _qs = widget.build();
+      _i = 0;
+      _picked = null;
+      _built = [];
+      _checked = false;
+      _right = 0;
+      _done = false;
+    });
+    _newQuestion();
+  }
+
+  /// The learner's own judgement: a translation can be right in more ways than the app knows.
+  void _mineIsFine() => setState(() {
+        _wasRight = true;
+        _right++;
       });
 
   @override
@@ -842,6 +904,7 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
       autofocus: true,
       onKeyEvent: (_, e) {
         if (e is! KeyDownEvent || _done) return KeyEventResult.ignored;
+        if (_q is TbTyped && !_checked) return KeyEventResult.ignored; // the text field handles its keys
         if (e.logicalKey == LogicalKeyboardKey.enter || e.logicalKey == LogicalKeyboardKey.numpadEnter) {
           _press();
           return KeyEventResult.handled;
@@ -871,7 +934,7 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
                       child: ListView(
                         key: ValueKey(_i),
                         padding: const EdgeInsets.all(24),
-                        children: [switch (_q) { TbChoice c => _choice(c), TbBuild b => _build(b) }],
+                        children: [switch (_q) { TbChoice c => _choice(c), TbBuild b => _build(b), TbTyped t => _type(t) }],
                       ),
                     ),
                     QuizBottomBar(
@@ -881,11 +944,16 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
                       correctAnswer: switch (_q) {
                         TbChoice c => c.options[c.correct],
                         TbBuild b => b.answer.join() + b.end,
+                        TbTyped t => '${t.model.$1} · ${t.model.$2}',
                       },
                       explain: switch (_q) {
                         TbChoice c => c.explain,
                         TbBuild b => b.en,
+                        TbTyped t => _note ?? (_wasRight ? '${t.model.$1} · ${t.model.$2}' : null),
                       },
+                      extra: _q is TbTyped && !_wasRight
+                          ? TextButton(onPressed: _mineIsFine, child: const Text('My answer means the same'))
+                          : null,
                       onPressed: _press,
                     ),
                   ]),
@@ -899,18 +967,38 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
 
   Widget _choice(TbChoice c) {
     final scheme = Theme.of(context).colorScheme;
-    final big = c.prompt.length <= 2 || c.promptIsPinyin;
+    // A question asked by ear is written out after checking (or at once if there is no sound).
+    final byEar = c.listen && Speech.instance.available.value;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _heading(c.heading),
       const SizedBox(height: 20),
       PopIn(
         child: Column(children: [
-          if (c.promptIsPinyin)
+          if (byEar) ...[
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              SizedBox.square(
+                dimension: 84,
+                child: IconButton.filled(
+                  tooltip: 'Listen again',
+                  onPressed: _hear,
+                  icon: const Icon(Icons.volume_up_rounded, size: 44),
+                ),
+              ),
+              const SizedBox(width: 12),
+              IconButton.filledTonal(
+                tooltip: 'Listen slowly',
+                onPressed: () => _hear(slow: true),
+                icon: const Icon(Icons.slow_motion_video),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            HanziText(_checked ? c.prompt : ' ', textAlign: TextAlign.center, style: const TextStyle(fontSize: 26)),
+          ] else if (c.promptIsPinyin)
             Text(c.prompt, style: TextStyle(fontSize: 44, color: scheme.primary, fontWeight: FontWeight.w600))
-          else if (big)
+          else if (c.prompt.length == 1)
             TianZiGe(c.prompt, size: 110)
           else
-            Text(c.prompt, textAlign: TextAlign.center, style: const TextStyle(fontSize: 30)),
+            Text(c.prompt, textAlign: TextAlign.center, style: TextStyle(fontSize: c.prompt.length <= 4 ? 44 : 30)),
           if (c.promptSub != null) ...[
             const SizedBox(height: 6),
             Text(c.promptSub!, textAlign: TextAlign.center, style: TextStyle(color: scheme.onSurfaceVariant)),
@@ -932,6 +1020,32 @@ class _TbQuizScreenState extends State<TbQuizScreen> {
             ),
           ),
       ]),
+    ]);
+  }
+
+  Widget _type(TbTyped t) {
+    final typed = _typed.text;
+    final preview = RegExp(r'[a-züv][0-5]', caseSensitive: false).hasMatch(typed) ? numberedToMarked(typed) : null;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _heading('写一写 · Say it in Chinese'),
+      const SizedBox(height: 24),
+      Text(t.task.en, textAlign: TextAlign.center, style: const TextStyle(fontSize: 26)),
+      const SizedBox(height: 28),
+      TextField(
+        key: ValueKey('typed-$_i'),
+        controller: _typed,
+        focusNode: _typing,
+        readOnly: _checked,
+        textInputAction: TextInputAction.done,
+        // Enter checks the answer. Pressed again, it goes on (see onKeyEvent above).
+        onEditingComplete: _press,
+        style: const TextStyle(fontSize: 24),
+        decoration: InputDecoration(
+          border: const OutlineInputBorder(),
+          hintText: '汉字 or pinyin',
+          helperText: preview ?? 'Type characters or pinyin. Tones are optional: wo3 or wǒ.',
+        ),
+      ),
     ]);
   }
 

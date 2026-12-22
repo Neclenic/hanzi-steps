@@ -5,7 +5,6 @@ import 'package:hanzi_steps/data/textbook.dart';
 import 'package:hanzi_steps/logic/progress.dart';
 import 'package:hanzi_steps/logic/settings.dart';
 import 'package:hanzi_steps/logic/speech.dart';
-import 'package:hanzi_steps/logic/textbook.dart';
 import 'package:hanzi_steps/screens/course_tracks.dart';
 import 'package:hanzi_steps/screens/home_screen.dart';
 import 'package:hanzi_steps/widgets/anim.dart';
@@ -69,9 +68,12 @@ void main() {
     expect(find.text('CONTINUE · HSK 3.0'), findsOneWidget);
     expect(find.text('HSK 1 · Meet the four tones'), findsOneWidget);
     expect(find.text('STUDYING'), findsOneWidget);
-    // Integrated Chinese has no lessons yet: no chip for it, and its course card says so.
-    expect(find.widgetWithText(ChoiceChip, 'Integrated Chinese'), findsNothing);
-    expect(find.text('Coming soon'), findsOneWidget);
+    expect(find.text('Coming soon'), findsNothing, reason: 'every course has lessons');
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Integrated Chinese'));
+    await tester.pumpAndSettle();
+    expect(find.text('CONTINUE · INTEGRATED CHINESE'), findsOneWidget);
+    expect(find.text('Lesson 1 · Greetings'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(ChoiceChip, 'School textbook'));
     await tester.pumpAndSettle();
@@ -91,20 +93,22 @@ void main() {
     Settings.instance.activeTrack = 'hsk';
   });
 
-  testWidgets('Integrated Chinese opens its book, waiting for lessons', (tester) async {
+  testWidgets('Integrated Chinese opens its book with its lessons', (tester) async {
     final progress = await _fresh({'placementSeen': true});
     await tester.binding.setSurfaceSize(const Size(1200, 2000));
     await tester.pumpWidget(MaterialApp(home: HomeScreen(progress: progress)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Integrated Chinese'));
+    await tester.tap(find.text('Integrated Chinese').last);
     await tester.pumpAndSettle();
-    expect(find.text('Book 1'), findsOneWidget);
-    expect(find.text('Lessons are on their way'), findsOneWidget);
+    expect(find.text('Volume 1'), findsOneWidget);
+    for (final l in icLessons) {
+      expect(find.text('Lesson ${l.number} · ${l.title}'), findsOneWidget);
+    }
   });
 
-  testWidgets('an active course without lessons falls back to HSK', (tester) async {
+  testWidgets('the active course is remembered', (tester) async {
     await _fresh({'activeTrack': 'ic'});
-    expect(activeTrack().id, icLessons.isEmpty ? 'hsk' : 'ic');
+    expect(activeTrack().id, 'ic');
   });
 
   testWidgets('the back button goes to Learn before leaving the app', (tester) async {
@@ -150,16 +154,8 @@ void main() {
     expect(progress.geoStats, isEmpty);
   });
 
-  test('course tracks have unique ids; Integrated Chinese lessons line up when added', () {
+  test('course tracks have unique ids; all have lessons', () {
     expect(courseTracks.map((t) => t.id).toSet().length, courseTracks.length);
-    final ids = <String>{};
-    for (final l in icLessons) {
-      expect(ids.add(l.id), isTrue, reason: 'duplicate lesson id ${l.id}');
-      for (final t in l.texts) {
-        for (final line in t.lines) {
-          expect(() => rubyWords(line.asTbLine), returnsNormally, reason: line.zh);
-        }
-      }
-    }
+    expect(courseTracks.every((t) => t.hasLessons), isTrue);
   });
 }

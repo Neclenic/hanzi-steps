@@ -195,10 +195,22 @@ Four tabs, a bar at the bottom on phones and a rail on the left on wider screens
 - **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
 
 **My courses** are course tracks followed lesson by lesson: **HSK 3.0** (levels 1–3 complete, 4
-part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; Book 1 lessons are added
-in `lib/data/integrated_chinese.dart`), and the **School textbook** (课本). Pick the one you are
+part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; Lessons 1 and 2 of
+Volume 1 so far, see below), and the **School textbook** (课本). Pick the one you are
 studying under the Continue card; Continue always opens its next lesson. Geography of China sits
 here too. To add another textbook, add a track in `lib/screens/course_tracks.dart`.
+
+### Integrated Chinese
+
+Each lesson follows a chapter of the textbook: the same words and grammar points, in the same order. The
+dialogues, explanations, examples, readings and exercises are written for this app; nothing is copied from the
+book. A lesson has a tab for each of its two dialogues (with words, grammar and notes), one for the reading and
+one for the exercises: words, listening, gap-fill, word order, translation (typed in characters or pinyin) and
+questions about the reading. The words share their review cards with the HSK course.
+
+To add a lesson, make a file like `lib/data/ic/lesson02.dart` and add it to the list in
+`lib/data/integrated_chinese.dart`. `test/integrated_chinese_test.dart` checks that the pinyin is right, that
+only words learned by then are used, and that every question has one right answer.
 
 ## Geography of China
 
@@ -310,7 +322,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | Stroke data and stroke checking | `lib/logic/strokes.dart`, `assets/strokes/` |
 | The writing box | `lib/widgets/character_writer.dart` |
 | Home screen tabs and the Continue card | `lib/screens/home_screen.dart`, `lib/screens/home_tabs.dart`, `lib/widgets/home_cards.dart` |
-| Course tracks (HSK, Integrated Chinese, school textbook) | `lib/screens/course_tracks.dart`, `lib/screens/hsk_path_screen.dart`, `lib/data/integrated_chinese.dart`, `lib/screens/integrated_chinese_screen.dart` |
+| Course tracks (HSK, Integrated Chinese, school textbook) | `lib/screens/course_tracks.dart`, `lib/screens/hsk_path_screen.dart`, `lib/data/integrated_chinese.dart`, `lib/data/ic/`, `lib/logic/integrated_chinese.dart`, `lib/screens/integrated_chinese_screen.dart` |
 | Geography of China (places, modules, question cards) | `lib/data/geography/`, `lib/logic/geography.dart`, `lib/screens/geography_screen.dart`, `lib/screens/geography_quiz_screens.dart` |
 | The map of China | `lib/widgets/china_map.dart`, `assets/geo/china.json`, `tool/make_china_map.py` |
 | Writing practice page | `lib/screens/writing_screen.dart` |
@@ -381,6 +393,6 @@ reads aloud has a natural-voice recording or is on the waiting list (`tool/voice
 
 ## Not in this version yet
 
-Natural-voice recordings for the words and sentences that are new with HSK 3.0 (the computer's voice reads
-them until then). Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
+Natural-voice recordings for the words and sentences that are new with HSK 3.0 and Integrated Chinese (the
+computer's voice reads them until then). Lessons 3 to 10 of Integrated Chinese. Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
 recording of their character is in another tone. Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.

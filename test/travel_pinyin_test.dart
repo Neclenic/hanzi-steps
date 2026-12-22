@@ -131,6 +131,8 @@ void main() {
               expect(c.options.toSet(), hasLength(c.options.length), reason: '${pack.id}: ${c.prompt}');
               final phrase = pack.phrases.firstWhere((p) => p.hanzi == c.prompt || p.en == c.prompt);
               expect(c.options[c.correct], anyOf(phrase.hanzi, phrase.en));
+            case TbTyped _:
+              fail('no typing in these exercises');
             case TbBuild b:
               expect(pack.phrases.map((p) => p.hanzi), contains(b.answer.join() + b.end));
               expect(b.isRight(b.answer), isTrue);

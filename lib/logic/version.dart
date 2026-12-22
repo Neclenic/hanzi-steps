@@ -7,12 +7,12 @@ import 'progress.dart';
 import 'settings.dart';
 
 /// This app's version. Keep it the same as `version:` in pubspec.yaml (a test checks).
-const appVersion = '1.12.1';
+const appVersion = '1.13.0';
 
 const latestReleaseApi = 'https://api.github.com/repos/Neclenic/hanzi-steps/releases/latest';
 const releasesPage = 'https://github.com/Neclenic/hanzi-steps/releases/latest';
 
-/// "v1.12.1" → [1, 12, 1]. Anything that isn't a number counts as 0.
+/// "v1.13.0" → [1, 13, 0]. Anything that isn't a number counts as 0.
 List<int> versionParts(String v) {
   final clean = v.trim().replaceFirst(RegExp('^[vV]'), '').split(RegExp('[-+ ]')).first;
   final parts = [for (final p in clean.split('.')) int.tryParse(p) ?? 0];

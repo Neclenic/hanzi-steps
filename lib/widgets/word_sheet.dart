@@ -4,6 +4,7 @@ import '../data/char_stories.dart';
 import '../data/course.dart';
 import '../data/hsk_levels.dart';
 import '../logic/dictionary.dart';
+import '../logic/integrated_chinese.dart';
 import '../logic/geography.dart' show splitSyllables;
 import '../logic/progress.dart';
 import '../logic/settings.dart';
@@ -176,6 +177,10 @@ class _WordDetailsState extends State<WordDetails> {
     final course = wordFor(hanzi);
     final taught = course != null && sameReading(hanzi, course.pinyin, w.pinyin) ? whereTaught(hanzi) : null;
     final learned = taught != null && widget.progress.isDone(taught.$2);
+    final icLesson = switch (icWordFor(hanzi)) {
+      final x? when sameReading(hanzi, x.pinyin, w.pinyin) => icLessonOf(hanzi),
+      _ => null,
+    };
     final level = hskLevelOf(hanzi);
     final examples = _examples(hanzi);
     final others = hanzi.length > 1 ? const <String>[] : _wordsWith(hanzi);
@@ -196,20 +201,19 @@ class _WordDetailsState extends State<WordDetails> {
         if (widget.canMark && !learned) _knownButton(hanzi),
         MyWordButton(hanzi: hanzi, progress: widget.progress, word: w),
       ]),
-      if (taught != null) ...[
-        const SizedBox(height: 12),
-        Row(children: [
-          Icon(learned ? Icons.check_circle : Icons.school_outlined, size: 18, color: learned ? quizGreen : scheme.outline),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              '${taught.$1.tag.isEmpty ? 'HSK ${taught.$1.level}' : taught.$1.tag} · ${taught.$1.title}\n'
-              'Lesson "${taught.$2.title}"${learned ? ' (done)' : ''}',
-              style: quiet,
-            ),
-          ),
-        ]),
-      ],
+      if (taught != null)
+        _taughtIn(
+          '${taught.$1.tag.isEmpty ? 'HSK ${taught.$1.level}' : taught.$1.tag} · ${taught.$1.title}\n'
+          'Lesson "${taught.$2.title}"',
+          done: learned,
+          style: quiet,
+        ),
+      if (icLesson != null)
+        _taughtIn(
+          'Integrated Chinese · Lesson ${icLesson.number}, ${icLesson.title}',
+          done: widget.progress.trackDone('ic').contains(icLesson.id),
+          style: quiet,
+        ),
       if (hanzi.length > 1) ...[
         const _Heading('Characters'),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -371,6 +375,17 @@ class _WordDetailsState extends State<WordDetails> {
       .where((s) => s.tiles.contains(hanzi))
       .take(2)
       .toList();
+
+  /// Where a lesson teaches the word, and whether that lesson is done.
+  Widget _taughtIn(String text, {required bool done, required TextStyle style}) => Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(children: [
+          Icon(done ? Icons.check_circle : Icons.school_outlined,
+              size: 18, color: done ? quizGreen : Theme.of(context).colorScheme.outline),
+          const SizedBox(width: 6),
+          Expanded(child: Text(done ? '$text (done)' : text, style: style)),
+        ]),
+      );
 
   /// Up to twelve words of the HSK lists that contain a character, the easiest first.
   static List<String> _wordsWith(String c) => [

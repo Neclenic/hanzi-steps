@@ -1,19 +1,21 @@
 import 'dart:math';
 
 import '../data/course.dart';
+import '../data/integrated_chinese.dart' show IcTranslate;
 import '../data/stories.dart';
 import '../data/textbook.dart';
 import 'exercises.dart';
+import 'integrated_chinese.dart' show icWordFor;
 
 /// Looks up a word from a textbook lesson: textbook extras first, then story extras,
-/// then the course. Returns null for punctuation.
+/// then the course, then Integrated Chinese. Returns null for punctuation.
 Word? tbWord(String token) {
   if (tbPunctuation.contains(token)) return null;
   final t = textbookExtras[token];
   if (t != null) return Word(token, t.$1, t.$2);
   final s = storyExtras[token];
   if (s != null) return Word(token, s.$1, s.$2);
-  return wordFor(token);
+  return wordFor(token) ?? icWordFor(token);
 }
 
 /// One word of a line, with the pinyin of each of its characters.
@@ -65,6 +67,7 @@ class TbChoice extends TbQuestion {
   final int correct;
   final String? explain; // shown after checking
   final String? speak; // Chinese read out after checking
+  final bool listen; // the prompt is only heard ([speak]); it is written out after checking
   final bool bigOptions; // options are single characters
   final String? tag; // what the question is about, for drills that keep score
   const TbChoice({
@@ -76,6 +79,7 @@ class TbChoice extends TbQuestion {
     required this.correct,
     this.explain,
     this.speak,
+    this.listen = false,
     this.bigOptions = false,
     this.tag,
   });
@@ -90,6 +94,15 @@ class TbBuild extends TbQuestion {
   const TbBuild(this.answer, this.end, this.bank, this.en);
 
   bool isRight(List<String> built) => built.join() == answer.join();
+}
+
+/// Translate a sentence into Chinese, by typing characters or pinyin.
+class TbTyped extends TbQuestion {
+  final IcTranslate task;
+  const TbTyped(this.task);
+
+  /// The answer that is shown, and its pinyin.
+  (String, String) get model => task.answers.first;
 }
 
 const _hPinyin = '读拼音，选汉字 · Read the pinyin, pick the character';
@@ -199,7 +212,7 @@ ChoiceStep tbReviewStep(TbChar c, Random r) {
 
 // ---------------- Questions from a lesson ----------------
 
-TbQuestion _fillQuestion(TbFill f, Random r) {
+TbQuestion tbFillQuestion(TbFill f, Random r) {
   final opts = [...f.options]..shuffle(r);
   final right = f.options.first;
   return TbChoice(
@@ -214,7 +227,7 @@ TbQuestion _fillQuestion(TbFill f, Random r) {
   );
 }
 
-TbQuestion _askQuestion(TbAsk a, Random r) {
+TbQuestion tbAskQuestion(TbAsk a, Random r) {
   final opts = [for (final o in a.options) tbText(o)]..shuffle(r);
   final right = tbText(a.options.first);
   return TbChoice(
@@ -260,8 +273,8 @@ List<TbQuestion> buildTbExercises(TbLesson lesson, {Random? random}) {
   final start = r.nextInt(3);
   return [
     for (final (i, c) in lesson.chars.indexed) _charQuestion(c, pool, (start + i) % 3, r),
-    for (final f in lesson.fills) _fillQuestion(f, r),
-    for (final a in lesson.asks) _askQuestion(a, r),
+    for (final f in lesson.fills) tbFillQuestion(f, r),
+    for (final a in lesson.asks) tbAskQuestion(a, r),
     for (final o in lesson.orders) _buildQuestion(o, r),
   ];
 }
@@ -277,7 +290,7 @@ List<TbQuestion> buildTbReview(TbUnit unit, {Random? random, int chars = 6}) {
   return [
     for (final (i, c) in picked.indexed) _charQuestion(c, pool, i % 3, r),
     _radicalQuestion(unit.corner.radical, r),
-    for (final f in fills.take(2)) _fillQuestion(f, r),
+    for (final f in fills.take(2)) tbFillQuestion(f, r),
     for (final o in orders.take(1)) _buildQuestion(o, r),
   ];
 }
