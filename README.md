@@ -119,6 +119,9 @@ Mac, and in a web browser, all from the same code.
   pinyin, every meaning in the dictionary, the traditional form, HSK level, its characters, example
   sentences, and a button to add it to the daily review with the sentence you met it in. The dictionary
   (CC-CEDICT, over 125,000 entries) works without internet. Word search finds its words too.
+- **How characters are built**: tap a single character to see it taken apart as a tree, which part gives the
+  meaning and which the sound (请 = 讠 speech + 青 qīng), how close the sound still is, and more characters with the
+  same sound part (情, 晴, 清).
 - **My texts** (Read tab): paste any Chinese text, simplified or traditional, and read it with every word marked
   as known, due / learning, new, or above your level. Each text gets an HSK level and the share of words you
   know. Tap a word for the popup, hold it (or right-click) to mark it as known, or sort all the new words in
@@ -201,7 +204,7 @@ The pen icon at the top of the home screen opens **Writing practice**, where you
 character from your finished lessons, with or without the outline.
 
 Stroke data comes from the free Make Me a Hanzi / Hanzi Writer project and is used under the
-Arphic Public License (see `assets/strokes/ARPHICPL.TXT`).
+Arphic Public License (see `assets/licences/ARPHICPL.TXT`).
 
 ## The home screen
 
@@ -404,6 +407,11 @@ table in `lib/db/database.dart`, raise `schemaVersion`, add a migration step, an
 the versions of the sqlite3 and drift packages (both are on those packages' GitHub release pages).
 
 ## Dictionary
+
+`assets/dict/components.txt` says what characters are built from. It is made from `dictionary.txt` of
+[Make Me a Hanzi](https://github.com/skishore/makemeahanzi), derived from Unihan and CJKlib, and stays under its
+licence, [LGPL 3](assets/licences/LGPL-3.txt). To update it, run `python3 tool/make_components.py`. The licence
+texts are also in the app, under Settings → Licences.
 
 `assets/dict/cedict.txt` is [CC-CEDICT](https://cc-cedict.org), licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with pinyin turned into tone marks and entries

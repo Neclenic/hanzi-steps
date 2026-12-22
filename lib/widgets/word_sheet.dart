@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/char_stories.dart';
 import '../data/course.dart';
 import '../data/hsk_levels.dart';
+import '../logic/components.dart';
 import '../logic/dictionary.dart';
 import '../logic/integrated_chinese.dart';
 import '../logic/geography.dart' show splitSyllables;
@@ -11,6 +12,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../logic/word_lookup.dart';
 import 'char_story_card.dart';
+import 'char_tree.dart';
 import 'hanzi_text.dart';
 import 'quiz_parts.dart';
 import 'speak_button.dart';
@@ -110,6 +112,11 @@ class _WordDetailsState extends State<WordDetails> {
       Dictionary.instance.load().then((_) {
         if (mounted) setState(() {});
       }, onError: (Object e) => debugPrint('No dictionary: $e'));
+    }
+    if (!Components.instance.isLoaded) {
+      Components.instance.load().then((_) {
+        if (mounted) setState(() {});
+      }, onError: (Object e) => debugPrint('No character parts: $e'));
     }
   }
 
@@ -220,6 +227,10 @@ class _WordDetailsState extends State<WordDetails> {
           for (final c in _characters(w)) _part(c.$1, c.$2),
         ]),
       ],
+      if (hanzi.length == 1 && CharTree.has(hanzi)) ...[
+        const _Heading('How it is built'),
+        CharTree(char: hanzi, pinyin: w.pinyin, onOpen: _open),
+      ],
       if (readings.isNotEmpty) ...[
         const _Heading('Dictionary'),
         for (final e in readings) _entry(e, scheme, onlyOne: readings.length == 1),
@@ -266,7 +277,8 @@ class _WordDetailsState extends State<WordDetails> {
       ],
       if (readings.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text('Dictionary: CC-CEDICT, CC BY-SA 4.0', style: TextStyle(fontSize: 11, color: scheme.outline)),
+        Text('Dictionary: CC-CEDICT, CC BY-SA 4.0. Character parts: Make Me a Hanzi, LGPL 3.',
+            style: TextStyle(fontSize: 11, color: scheme.outline)),
       ],
     ];
   }

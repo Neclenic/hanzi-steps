@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import 'logic/components.dart';
 import 'logic/dictionary.dart';
 import 'logic/progress.dart';
 import 'logic/reminders.dart';
@@ -34,11 +37,28 @@ Future<void> main() async {
   BadgeWatcher(progress, navigator).start();
   // Counts minutes in the app for the weekly report.
   TimeTracker(progress).start();
-  // The dictionary for the word popup, in the background.
+  // The dictionary and the parts of characters for the word popup, in the background.
   Dictionary.instance.load().ignore();
+  Components.instance.load().ignore();
+  LicenseRegistry.addLicense(dataLicences);
   // Looks for a newer version on GitHub (once a day, in the background).
   UpdateChecker.instance.check(progress);
   runApp(HanziStepsApp(progress: progress, navigatorKey: navigator));
+}
+
+/// The licences of the data the app comes with, for Settings → Licences.
+Stream<LicenseEntry> dataLicences() async* {
+  Future<String> file(String name) => rootBundle.loadString('assets/licences/$name', cache: false);
+  yield const LicenseEntryWithLineBreaks(['CC-CEDICT (dictionary)'],
+      'CC-CEDICT, https://cc-cedict.org, is licensed under Creative Commons Attribution-ShareAlike 4.0 '
+      '(https://creativecommons.org/licenses/by-sa/4.0/). Changed for this app: pinyin with tone marks, entries sorted.');
+  yield LicenseEntryWithLineBreaks(
+      const ['Make Me a Hanzi (parts of characters)'],
+      'Made from dictionary.txt of https://github.com/skishore/makemeahanzi, which is derived from Unihan and CJKlib. '
+      'You can get the file used here and the script that makes it from the source code of this app.\n\n'
+      '${await file('LGPL-3.txt')}\n\n${await file('GPL-3.txt')}');
+  yield LicenseEntryWithLineBreaks(const ['Make Me a Hanzi (stroke order)'],
+      'Made from graphics.txt of https://github.com/skishore/makemeahanzi.\n\n${await file('ARPHICPL.TXT')}');
 }
 
 /// Fonts for Chinese characters, in order of preference. Without these, a computer set to another

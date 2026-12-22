@@ -131,6 +131,12 @@ class SettingsScreen extends StatelessWidget {
                 subtitle: const Text('Start the course again from the beginning.'),
                 onTap: () => _reset(context),
               ),
+              ListTile(
+                leading: const Icon(Icons.article_outlined),
+                title: const Text('Licences'),
+                subtitle: const Text('The free dictionaries, character data and software this app is built with.'),
+                onTap: () => showLicensePage(context: context, applicationName: 'Hanzi Steps', applicationVersion: appVersion),
+              ),
             ]),
           ),
         ),

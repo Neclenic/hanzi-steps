@@ -5,7 +5,7 @@ With no arguments it scans lib/data/geography/. Every Chinese character in the s
 that has no stroke data yet is added, so it can be written in the handwriting box.
 
 The data comes from Make Me a Hanzi (github.com/skishore/makemeahanzi, Arphic Public License,
-see assets/strokes/ARPHICPL.TXT), the same source as the existing entries, in the same format:
+see assets/licences/ARPHICPL.TXT), the same source as the existing entries, in the same format:
 {"s": stroke outlines as SVG paths, "m": stroke centre lines}.
 """
 import json, os, re, sys, urllib.request
