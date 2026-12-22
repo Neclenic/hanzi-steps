@@ -15,6 +15,7 @@ import '../widgets/char_story_card.dart';
 import '../widgets/character_writer.dart';
 import '../widgets/choice_view.dart';
 import '../widgets/hanzi_text.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/speak_button.dart';
 import '../widgets/tone_shape.dart';
 
@@ -207,16 +208,11 @@ class _LessonScreenState extends State<LessonScreen> {
       _removeTile(_built.last);
       return KeyEventResult.handled;
     }
-    if (k == LogicalKeyboardKey.keyR) {
-      final text = _stepAudio;
-      if (text != null) Speech.instance.say(text);
-      return KeyEventResult.handled;
-    }
     if (k == LogicalKeyboardKey.escape) {
       _quit();
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    return soundKeys(e, _stepAudio);
   }
 
   @override
@@ -376,7 +372,7 @@ class _LessonScreenState extends State<LessonScreen> {
             [
               step is SentenceStep ? 'Tip: press 1–9 to add a word, Backspace to undo' : 'Tip: press 1–4 to choose',
               'Enter to continue',
-              if (Speech.instance.available.value) 'R to hear it again',
+              if (Speech.instance.available.value) 'R to hear it again, S slowly',
             ].join(', '),
             textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
       ]),

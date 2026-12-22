@@ -14,6 +14,7 @@ import '../logic/recorder.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/page_padding.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/tone_shape.dart';
 
 const _green = Color(0xFF2E9E5B);
@@ -219,11 +220,7 @@ class _SpeakingScreenState extends State<SpeakingScreen> {
       _next();
       return KeyEventResult.handled;
     }
-    if (e.logicalKey == LogicalKeyboardKey.keyR) {
-      Speech.instance.say(_item.hanzi);
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
+    return soundKeys(e, _item.hanzi);
   }
 
   @override

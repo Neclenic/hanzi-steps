@@ -11,6 +11,7 @@ import '../widgets/anim.dart';
 import '../widgets/hanzi_text.dart';
 import '../widgets/page_padding.dart';
 import '../widgets/quiz_parts.dart';
+import '../widgets/shortcuts.dart';
 
 /// Characters that are easy to mix up, with a tip for each group and a drill.
 class LookAlikesScreen extends StatelessWidget {
@@ -232,7 +233,7 @@ class _LookAlikeDrillState extends State<LookAlikeDrill> {
           setState(() => _picked = n - 1);
           return KeyEventResult.handled;
         }
-        return KeyEventResult.ignored;
+        return soundKeys(e, _checked ? (_q.gap ? _q.answer.example : _q.answer.char) : null);
       },
       child: Scaffold(
         appBar: AppBar(title: Text(_done ? 'Look-alikes' : 'Look-alikes · ${_i + 1} of ${_qs.length}')),

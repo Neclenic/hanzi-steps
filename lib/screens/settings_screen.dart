@@ -8,6 +8,7 @@ import '../logic/speech.dart';
 import '../logic/version.dart';
 import '../logic/voice_packs.dart';
 import '../widgets/page_padding.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/voice_download.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -124,6 +125,16 @@ class SettingsScreen extends StatelessWidget {
               GoalPicker(progress: progress),
               ReminderSettings(progress: progress),
               const SizedBox(height: 16),
+              if (!onPhone) ...[
+                const _Heading('Keyboard'),
+                ListTile(
+                  leading: const Icon(Icons.keyboard_outlined),
+                  title: const Text('Keyboard shortcuts'),
+                  subtitle: const Text('Every key, by screen. F1 on the home screen shows them too.'),
+                  onTap: () => showShortcuts(context),
+                ),
+                const SizedBox(height: 16),
+              ],
               const _Heading('Progress'),
               ListTile(
                 leading: const Icon(Icons.restart_alt),

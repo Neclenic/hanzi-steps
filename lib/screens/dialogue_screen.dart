@@ -11,6 +11,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/page_padding.dart';
+import '../widgets/shortcuts.dart';
 import '../widgets/word_sheet.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart' show SpeakButton;
@@ -271,7 +272,7 @@ class _DialogueScreenState extends State<DialogueScreen> {
       }
       return KeyEventResult.handled;
     }
-    return KeyEventResult.ignored;
+    return soundKeys(e, _shown > 0 ? _lines[_shown - 1].hanzi : null); // the last line
   }
 
   @override
