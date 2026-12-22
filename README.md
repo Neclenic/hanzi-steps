@@ -119,6 +119,10 @@ A first prototype of a beginner Chinese learning app. It runs on Windows and Mac
   pinyin, every meaning in the dictionary, the traditional form, HSK level, its characters, example
   sentences, and a button to add it to the daily review with the sentence you met it in. The dictionary
   (CC-CEDICT, over 125,000 entries) works without internet. Word search finds its words too.
+- **My texts** (Read tab): paste any Chinese text, simplified or traditional, and read it with every word marked
+  as known, due / learning, new, or above your level. Each text gets an HSK level and the share of words you
+  know. Tap a word for the popup, hold it (or right-click) to mark it as known, or sort all the new words in
+  one list. Added words keep the sentence they came from. Texts stay on your device.
 - **Settings** (gear icon): choose light, dark or automatic colours, hide pinyin in questions to practise
   reading, choose slow or normal speech, test the voice, or reset your progress.
 - **Mistakes come back**: anything you get wrong is asked again at the end.
@@ -187,7 +191,7 @@ Four tabs, a bar at the bottom on phones and a rail on the left on wider screens
 - **Learn 学**: today's goal and challenge, a big **Continue** card for the course you are
   studying, **My courses**, and level tests (mini exam, placement test).
 - **Practice 练**: drills grouped as tones & pinyin, listening & speaking, characters & words, and games.
-- **Read 读**: stories, dialogues, idiom stories, HSK 4–5 articles and culture notes.
+- **Read 读**: your own texts, stories, dialogues, idiom stories, HSK 4–5 articles and culture notes.
 - **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
 
 **My courses** are course tracks followed lesson by lesson: **HSK 3.0** (levels 1–3 complete, 4
@@ -265,6 +269,7 @@ Chrome installed, `flutter run -d chrome` opens the same app in a browser window
 | The official HSK 3.0 word lists | `lib/data/hsk_levels.dart` |
 | Saved progress (a SQLite database on the learner's own computer) | `lib/db/database.dart` (tables), `lib/db/progress_store.dart` (reading, saving, bringing over older progress), `lib/logic/progress.dart` |
 | Review schedule (FSRS) and the daily review | `lib/logic/srs.dart`, `lib/logic/daily_review.dart`, `lib/screens/daily_review_screen.dart` |
+| Reader for your own texts (splitting, known words, grading) | `lib/logic/reader.dart`, `lib/screens/my_texts_screen.dart`, `lib/screens/text_reader_screen.dart` |
 | Dictionary and tapping words | `lib/logic/dictionary.dart`, `lib/widgets/hanzi_text.dart`, `lib/widgets/word_sheet.dart`, `assets/dict/cedict.txt`, `tool/make_dictionary.py` |
 | Keeping progress from before HSK 3.0 | `lib/data/hsk3_moves.dart`, `carryOverToHsk3` in `lib/logic/progress.dart` |
 | Text still waiting for a recording | `tool/voice_pending.txt` |
@@ -336,9 +341,24 @@ the versions of the sqlite3 and drift packages (both are on those packages' GitH
 
 `assets/dict/cedict.txt` is [CC-CEDICT](https://cc-cedict.org), licensed under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with pinyin turned into tone marks and entries
-sorted. The file stays under that licence. To update it, run `python3 tool/make_dictionary.py`.
+sorted. The file stays under that licence. It also says how often each word is used, from
+[jieba](https://github.com/fxsjy/jieba) (MIT licence), which is how texts are split into words. To update it, run `python3 tool/make_dictionary.py`.
 
 To make a Chinese text tappable, use `HanziText('…')` instead of `Text('…')`.
+
+## Which words count as known in the reader
+
+In this order:
+
+1. Words you marked as known.
+2. Due today: *learning*.
+3. Remembered for a week or more (FSRS stability of 7 days): *known*.
+4. From a finished lesson and never forgotten since: *known*.
+5. Anything else on the review list: *learning*.
+6. Everything else is *new* if it is at your HSK level or below, and *above your level* otherwise.
+
+A word that is on no HSK list and says no more than its parts (回家, 生日快乐, 听不懂) counts as well as the part you
+know least. People's names are left out.
 
 ## Checks
 

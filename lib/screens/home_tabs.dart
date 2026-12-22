@@ -25,6 +25,7 @@ import 'listening_screen.dart';
 import 'look_alikes_screen.dart';
 import 'measure_words_screen.dart';
 import 'memory_writing_screen.dart';
+import 'my_texts_screen.dart';
 import 'my_words_screen.dart';
 import 'numbers_screen.dart';
 import 'pinyin_chart_screen.dart';
@@ -239,6 +240,20 @@ class ReadTab extends StatelessWidget {
     listenable: progress,
     builder: (context, _) => TabPage(
       children: [
+        SectionHeader('Your own texts', hanzi: '我的文章', note: 'Paste anything in Chinese and read it with help.'),
+        ActivityGrid(
+          tiles: [
+            ActivityTile(
+              icon: Icons.content_paste_go,
+              color: const Color(0xFF00796B),
+              title: 'My texts',
+              subtitle: progress.texts.isEmpty
+                  ? 'Messages, articles, class notes'
+                  : '${progress.texts.length} ${progress.texts.length == 1 ? 'text' : 'texts'}',
+              onTap: () => _push(context, MyTextsScreen(progress: progress)),
+            ),
+          ],
+        ),
         SectionHeader('Stories & dialogues', hanzi: '故事·对话', note: 'Graded stories and everyday conversations.'),
         ActivityGrid(
           tiles: [

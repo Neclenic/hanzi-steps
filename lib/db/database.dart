@@ -92,7 +92,16 @@ class SavedWords extends Table {
   Set<Column> get primaryKey => {item};
 }
 
-@DriftDatabase(tables: [ReviewCards, SavedWords, ReviewAnswers, Scores, Tallies, DayTotals, ListItems, SavedValues])
+/// Texts the learner pasted into the reader.
+class ImportedTexts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text()();
+  TextColumn get content => text()();
+  IntColumn get added => integer()(); // the day, counted from 1970
+  BoolColumn get finished => boolean().withDefault(const Constant(false))();
+}
+
+@DriftDatabase(tables: [ReviewCards, SavedWords, ImportedTexts, ReviewAnswers, Scores, Tallies, DayTotals, ListItems, SavedValues])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -105,13 +114,14 @@ class AppDatabase extends _$AppDatabase {
         ));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, from, to) async {
           if (from < 2) await _boxesToFsrs(m);
           if (from < 3) await m.createTable(savedWords);
+          if (from < 4) await m.createTable(importedTexts);
         },
       );
 

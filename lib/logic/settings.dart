@@ -67,6 +67,20 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The HSK level the reader compares your own texts with. Follows the course until it is changed.
+  int get readerLevel => _prefs?.getInt('readerLevel') ?? level;
+  set readerLevel(int v) {
+    _prefs?.setInt('readerLevel', v);
+    notifyListeners();
+  }
+
+  /// Pinyin in the reader: 0 = none, 1 = over words you don't know yet, 2 = over every word.
+  int get readerPinyin => _prefs?.getInt('readerPinyin') ?? 1;
+  set readerPinyin(int v) {
+    _prefs?.setInt('readerPinyin', v);
+    notifyListeners();
+  }
+
   /// Daily reminder on or off, and its time.
   bool get reminderOn => _prefs?.getBool('reminderOn') ?? false;
   set reminderOn(bool v) {

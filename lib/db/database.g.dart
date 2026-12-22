@@ -861,6 +861,349 @@ class SavedWordsCompanion extends UpdateCompanion<SavedWord> {
   }
 }
 
+class $ImportedTextsTable extends ImportedTexts
+    with TableInfo<$ImportedTextsTable, ImportedText> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ImportedTextsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentMeta = const VerificationMeta(
+    'content',
+  );
+  @override
+  late final GeneratedColumn<String> content = GeneratedColumn<String>(
+    'content',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _addedMeta = const VerificationMeta('added');
+  @override
+  late final GeneratedColumn<int> added = GeneratedColumn<int>(
+    'added',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedMeta = const VerificationMeta(
+    'finished',
+  );
+  @override
+  late final GeneratedColumn<bool> finished = GeneratedColumn<bool>(
+    'finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("finished" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, title, content, added, finished];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'imported_texts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ImportedText> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('content')) {
+      context.handle(
+        _contentMeta,
+        content.isAcceptableOrUnknown(data['content']!, _contentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentMeta);
+    }
+    if (data.containsKey('added')) {
+      context.handle(
+        _addedMeta,
+        added.isAcceptableOrUnknown(data['added']!, _addedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_addedMeta);
+    }
+    if (data.containsKey('finished')) {
+      context.handle(
+        _finishedMeta,
+        finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ImportedText map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ImportedText(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      content: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content'],
+      )!,
+      added: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added'],
+      )!,
+      finished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}finished'],
+      )!,
+    );
+  }
+
+  @override
+  $ImportedTextsTable createAlias(String alias) {
+    return $ImportedTextsTable(attachedDatabase, alias);
+  }
+}
+
+class ImportedText extends DataClass implements Insertable<ImportedText> {
+  final int id;
+  final String title;
+  final String content;
+  final int added;
+  final bool finished;
+  const ImportedText({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.added,
+    required this.finished,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['content'] = Variable<String>(content);
+    map['added'] = Variable<int>(added);
+    map['finished'] = Variable<bool>(finished);
+    return map;
+  }
+
+  ImportedTextsCompanion toCompanion(bool nullToAbsent) {
+    return ImportedTextsCompanion(
+      id: Value(id),
+      title: Value(title),
+      content: Value(content),
+      added: Value(added),
+      finished: Value(finished),
+    );
+  }
+
+  factory ImportedText.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ImportedText(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      content: serializer.fromJson<String>(json['content']),
+      added: serializer.fromJson<int>(json['added']),
+      finished: serializer.fromJson<bool>(json['finished']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'content': serializer.toJson<String>(content),
+      'added': serializer.toJson<int>(added),
+      'finished': serializer.toJson<bool>(finished),
+    };
+  }
+
+  ImportedText copyWith({
+    int? id,
+    String? title,
+    String? content,
+    int? added,
+    bool? finished,
+  }) => ImportedText(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    content: content ?? this.content,
+    added: added ?? this.added,
+    finished: finished ?? this.finished,
+  );
+  ImportedText copyWithCompanion(ImportedTextsCompanion data) {
+    return ImportedText(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      content: data.content.present ? data.content.value : this.content,
+      added: data.added.present ? data.added.value : this.added,
+      finished: data.finished.present ? data.finished.value : this.finished,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportedText(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('added: $added, ')
+          ..write('finished: $finished')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, title, content, added, finished);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ImportedText &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.content == this.content &&
+          other.added == this.added &&
+          other.finished == this.finished);
+}
+
+class ImportedTextsCompanion extends UpdateCompanion<ImportedText> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> content;
+  final Value<int> added;
+  final Value<bool> finished;
+  const ImportedTextsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.content = const Value.absent(),
+    this.added = const Value.absent(),
+    this.finished = const Value.absent(),
+  });
+  ImportedTextsCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    required String content,
+    required int added,
+    this.finished = const Value.absent(),
+  }) : title = Value(title),
+       content = Value(content),
+       added = Value(added);
+  static Insertable<ImportedText> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? content,
+    Expression<int>? added,
+    Expression<bool>? finished,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (content != null) 'content': content,
+      if (added != null) 'added': added,
+      if (finished != null) 'finished': finished,
+    });
+  }
+
+  ImportedTextsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? content,
+    Value<int>? added,
+    Value<bool>? finished,
+  }) {
+    return ImportedTextsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      content: content ?? this.content,
+      added: added ?? this.added,
+      finished: finished ?? this.finished,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (content.present) {
+      map['content'] = Variable<String>(content.value);
+    }
+    if (added.present) {
+      map['added'] = Variable<int>(added.value);
+    }
+    if (finished.present) {
+      map['finished'] = Variable<bool>(finished.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ImportedTextsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('content: $content, ')
+          ..write('added: $added, ')
+          ..write('finished: $finished')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ReviewAnswersTable extends ReviewAnswers
     with TableInfo<$ReviewAnswersTable, ReviewAnswer> {
   @override
@@ -2496,6 +2839,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ReviewCardsTable reviewCards = $ReviewCardsTable(this);
   late final $SavedWordsTable savedWords = $SavedWordsTable(this);
+  late final $ImportedTextsTable importedTexts = $ImportedTextsTable(this);
   late final $ReviewAnswersTable reviewAnswers = $ReviewAnswersTable(this);
   late final $ScoresTable scores = $ScoresTable(this);
   late final $TalliesTable tallies = $TalliesTable(this);
@@ -2509,6 +2853,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     reviewCards,
     savedWords,
+    importedTexts,
     reviewAnswers,
     scores,
     tallies,
@@ -2988,6 +3333,209 @@ typedef $$SavedWordsTableProcessedTableManager =
       $$SavedWordsTableUpdateCompanionBuilder,
       (SavedWord, BaseReferences<_$AppDatabase, $SavedWordsTable, SavedWord>),
       SavedWord,
+      PrefetchHooks Function()
+    >;
+typedef $$ImportedTextsTableCreateCompanionBuilder =
+    ImportedTextsCompanion Function({
+      Value<int> id,
+      required String title,
+      required String content,
+      required int added,
+      Value<bool> finished,
+    });
+typedef $$ImportedTextsTableUpdateCompanionBuilder =
+    ImportedTextsCompanion Function({
+      Value<int> id,
+      Value<String> title,
+      Value<String> content,
+      Value<int> added,
+      Value<bool> finished,
+    });
+
+class $$ImportedTextsTableFilterComposer
+    extends Composer<_$AppDatabase, $ImportedTextsTable> {
+  $$ImportedTextsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get added => $composableBuilder(
+    column: $table.added,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ImportedTextsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ImportedTextsTable> {
+  $$ImportedTextsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get content => $composableBuilder(
+    column: $table.content,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get added => $composableBuilder(
+    column: $table.added,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get finished => $composableBuilder(
+    column: $table.finished,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ImportedTextsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ImportedTextsTable> {
+  $$ImportedTextsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get content =>
+      $composableBuilder(column: $table.content, builder: (column) => column);
+
+  GeneratedColumn<int> get added =>
+      $composableBuilder(column: $table.added, builder: (column) => column);
+
+  GeneratedColumn<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => column);
+}
+
+class $$ImportedTextsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ImportedTextsTable,
+          ImportedText,
+          $$ImportedTextsTableFilterComposer,
+          $$ImportedTextsTableOrderingComposer,
+          $$ImportedTextsTableAnnotationComposer,
+          $$ImportedTextsTableCreateCompanionBuilder,
+          $$ImportedTextsTableUpdateCompanionBuilder,
+          (
+            ImportedText,
+            BaseReferences<_$AppDatabase, $ImportedTextsTable, ImportedText>,
+          ),
+          ImportedText,
+          PrefetchHooks Function()
+        > {
+  $$ImportedTextsTableTableManager(_$AppDatabase db, $ImportedTextsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ImportedTextsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ImportedTextsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ImportedTextsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> content = const Value.absent(),
+                Value<int> added = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+              }) => ImportedTextsCompanion(
+                id: id,
+                title: title,
+                content: content,
+                added: added,
+                finished: finished,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                required String content,
+                required int added,
+                Value<bool> finished = const Value.absent(),
+              }) => ImportedTextsCompanion.insert(
+                id: id,
+                title: title,
+                content: content,
+                added: added,
+                finished: finished,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ImportedTextsTable, ImportedText>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $ImportedTextsTable,
+                    ImportedText
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ImportedTextsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ImportedTextsTable,
+      ImportedText,
+      $$ImportedTextsTableFilterComposer,
+      $$ImportedTextsTableOrderingComposer,
+      $$ImportedTextsTableAnnotationComposer,
+      $$ImportedTextsTableCreateCompanionBuilder,
+      $$ImportedTextsTableUpdateCompanionBuilder,
+      (
+        ImportedText,
+        BaseReferences<_$AppDatabase, $ImportedTextsTable, ImportedText>,
+      ),
+      ImportedText,
       PrefetchHooks Function()
     >;
 typedef $$ReviewAnswersTableCreateCompanionBuilder =
@@ -4021,6 +4569,8 @@ class $AppDatabaseManager {
       $$ReviewCardsTableTableManager(_db, _db.reviewCards);
   $$SavedWordsTableTableManager get savedWords =>
       $$SavedWordsTableTableManager(_db, _db.savedWords);
+  $$ImportedTextsTableTableManager get importedTexts =>
+      $$ImportedTextsTableTableManager(_db, _db.importedTexts);
   $$ReviewAnswersTableTableManager get reviewAnswers =>
       $$ReviewAnswersTableTableManager(_db, _db.reviewAnswers);
   $$ScoresTableTableManager get scores =>

@@ -11,8 +11,11 @@ class StoryWord {
   final Word? courseWord; // the course word, if the course teaches it
   const StoryWord(this.hanzi, this.pinyin, this.meaning, this.courseWord);
 
-  /// The HSK 3.0 level of this word, or null for an extra word of the story or one on no list.
-  int? get hskLevel => courseWord == null ? null : hskLevelOf(hanzi);
+  /// The HSK 3.0 level of this word (1 to 6), or null for an extra word of the story or a harder one.
+  int? get hskLevel => switch (hskLevelOf(hanzi)) {
+        final l? when courseWord != null && l < hskAdvanced => l,
+        _ => null,
+      };
 
   bool get isHsk1 => hskLevel == 1;
 }
