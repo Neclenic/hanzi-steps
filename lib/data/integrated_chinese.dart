@@ -10,6 +10,14 @@
 
 import 'ic/lesson01.dart';
 import 'ic/lesson02.dart';
+import 'ic/lesson03.dart';
+import 'ic/lesson04.dart';
+import 'ic/lesson05.dart';
+import 'ic/lesson06.dart';
+import 'ic/lesson07.dart';
+import 'ic/lesson08.dart';
+import 'ic/lesson09.dart';
+import 'ic/lesson10.dart';
 import 'textbook.dart' show TbAsk, TbFill, TbLine, TbOrder;
 
 /// One line of a dialogue, said by [speaker] (empty for a reading or an example).
@@ -127,26 +135,23 @@ class IcBook {
 }
 
 const integratedChineseBooks = <IcBook>[
-  IcBook(1, 'Volume 1', [icLesson01, icLesson02], coming: [
-    'Lesson 3 · Time and Date',
-    'Lesson 4 · Hobbies',
-    'Lesson 5 · Visiting Friends',
-    'Lesson 6 · Making Appointments',
-    'Lesson 7 · Studying Chinese',
-    'Lesson 8 · School Life',
-    'Lesson 9 · Shopping',
-    'Lesson 10 · Transportation',
+  IcBook(1, 'Volume 1', [
+    icLesson01, icLesson02, icLesson03, icLesson04, icLesson05, //
+    icLesson06, icLesson07, icLesson08, icLesson09, icLesson10,
   ]),
+  IcBook(2, 'Volume 2', [], coming: ['Lessons 11–20']),
 ];
 
 /// Every lesson of the track, book by book.
 List<IcLesson> get icLessons => [for (final b in integratedChineseBooks) ...b.lessons];
 
-/// The people in the app's own dialogues.
+/// The people in the app's own dialogues, as they are written there.
 const icPeople = <String, (String, String)>{
   '林月': ('Lín Yuè', 'Lin Yue, a student from Beijing'),
   '陈明': ('Chén Míng', 'Chen Ming, a student'),
   '安娜': ('Ānnà', 'Anna, a student from New York'),
+  '陈老师': ('Chén lǎoshī', 'Teacher Chen'),
+  '售货员': ('shòuhuòyuán', 'a shop assistant'),
   '林': ('Lín', 'a family name'),
   '陈': ('Chén', 'a family name'),
 };

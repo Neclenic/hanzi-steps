@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../data/course.dart';
 import '../data/integrated_chinese.dart';
+import 'dictionary.dart';
 import 'pinyin_input.dart';
 import 'textbook.dart';
 
@@ -25,6 +26,21 @@ Word? icWordFor(String token) {
   if (_words[token] case final w?) return w.asWord;
   if (icPeople[token] case (final pinyin, final who)?) return Word(token, pinyin, who);
   return null;
+}
+
+/// A word with the reading it has in [line]: 得 is děi in 我得走, and de in 说得好. Numbers, dates
+/// and other words the lessons use without teaching them come from the dictionary.
+Word? icWordIn(IcLine line, String token) {
+  final said = rubyWords(line.asTbLine).where((w) => w.$1 == token).firstOrNull?.$2.join();
+  if (said == null || said.isEmpty) return null;
+  final meant = [
+    ?tbWord(token),
+    for (final l in icLessons)
+      for (final w in l.vocab)
+        if (w.hanzi == token) w.asWord,
+    for (final e in Dictionary.instance.lookup(token)) Word(token, e.pinyin, e.shortMeaning),
+  ].where((w) => sameReading(token, w.pinyin, said)).firstOrNull;
+  return meant ?? tbWord(token);
 }
 
 /// The lesson of Integrated Chinese that teaches a word first, or null.

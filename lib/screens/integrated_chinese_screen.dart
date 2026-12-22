@@ -32,11 +32,12 @@ class IntegratedChineseScreen extends StatelessWidget {
               for (final book in integratedChineseBooks) ...[
                 Text(book.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
-                Text(
-                  'The words and grammar follow the textbook, lesson by lesson. The dialogues, explanations and '
-                  'exercises are written for this app, so you can use them next to the book.',
-                  style: TextStyle(color: scheme.onSurfaceVariant),
-                ),
+                if (book.lessons.isNotEmpty)
+                  Text(
+                    'The words and grammar follow the textbook, lesson by lesson. The dialogues, explanations and '
+                    'exercises are written for this app, so you can use them next to the book.',
+                    style: TextStyle(color: scheme.onSurfaceVariant),
+                  ),
                 const SizedBox(height: 12),
                 for (final l in book.lessons) _LessonCard(progress: progress, lesson: l),
                 if (book.coming.isNotEmpty) ...[
@@ -182,9 +183,15 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
     Speech.instance.say(text);
   }
 
-  void _word(String token, {String? sentence}) {
+  /// Opens the sheet for a word, with the reading it has in [line].
+  void _word(String token, IcLine line) {
     if (_playing != null) _stop();
-    showTbWord(context, _p, token, sentence: sentence);
+    showTbWord(context, _p, token, word: icWordIn(line, token), sentence: line.asTbLine.text);
+  }
+
+  void _vocab(IcWord w) {
+    if (_playing != null) _stop();
+    showTbWord(context, _p, w.hanzi, word: w.asWord);
   }
 
   // ---- Exercises ----
@@ -326,7 +333,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
           pinyin: _pinyin,
           english: _english,
           playing: identical(_playing?.$1, p.lines) && _playing!.$2 == n,
-          onWord: (t) => _word(t, sentence: line.asTbLine.text),
+          onWord: (t) => _word(t, line),
           onSay: () => _say(line.asTbLine.text),
         ),
       Text('Tap a word to see what it means.', style: TextStyle(fontSize: 12, color: scheme.outline)),
@@ -346,7 +353,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
             if (!w.isPerson)
               SizedBox(
                 width: (c.maxWidth - 12 * (columns - 1)) / columns,
-                child: _WordRow(w, onTap: () => _word(w.hanzi), onSay: () => _say(w.hanzi)),
+                child: _WordRow(w, onTap: () => _vocab(w), onSay: () => _say(w.hanzi)),
               ),
         ]);
       }),
@@ -400,7 +407,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    RubyLine(e.asTbLine, pinyin: _pinyin, size: 21, onWord: (t) => _word(t, sentence: e.asTbLine.text)),
+                    RubyLine(e.asTbLine, pinyin: _pinyin, size: 21, onWord: (t) => _word(t, e)),
                     Text(e.en, style: TextStyle(color: scheme.onSurfaceVariant)),
                   ]),
                 ),
@@ -465,7 +472,7 @@ class _IcLessonScreenState extends State<IcLessonScreen> {
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    RubyLine(line.asTbLine, pinyin: _readingPinyin, size: 25, onWord: (t) => _word(t, sentence: line.asTbLine.text)),
+                    RubyLine(line.asTbLine, pinyin: _readingPinyin, size: 25, onWord: (t) => _word(t, line)),
                     if (_english) Text(line.en, style: TextStyle(color: scheme.onSurfaceVariant)),
                   ]),
                 ),

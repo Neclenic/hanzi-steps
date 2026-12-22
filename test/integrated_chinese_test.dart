@@ -27,12 +27,24 @@ Future<Progress> _fresh() async {
 Iterable<String> _words(String zh) =>
     zh.split(' ').where((t) => t.isNotEmpty && t != '＿' && !tbPunctuation.contains(t));
 
-/// Words that lessons use without listing them: the numbers (explained in a note of Lesson 2) and
-/// 没有, which is 没 and 有.
+/// Words that lessons use without listing them: the numbers (explained in a note of Lesson 2),
+/// 没有 (没 and 有), words made of parts that are known, and words a grammar point explains.
 const _alsoKnown = {
   1: <String>{},
   2: {'一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '没有'},
+  3: {'你们', '他们', '她们', '了', '星期天'},
+  4: {'歌', '唱', '舞', '跳', '打', '球', '睡', '觉'},
+  5: {'一点儿'},
+  6: {'回', '回去', '进去', '年'},
+  7: {'有点儿', '考'},
+  8: {'洗', '澡', '以外'},
+  9: {'的话', '长', '付', '零'},
+  10: {'学会', '发', '开', '上', '快要', '久等'},
 };
+
+/// Numbers, months and days of the week, explained in Lesson 3.
+final _madeOfNumbers = RegExp(r'^([一二三四五六七八九十]{2,}|[一二三四五六七八九十]{1,2}月|星期[一二三四五六])$');
+bool _known(Set<String> known, int lesson, String w) => known.contains(w) || lesson >= 3 && _madeOfNumbers.hasMatch(w);
 
 /// Every line with pinyin in a lesson.
 Iterable<IcLine> _lines(IcLesson l) => [
@@ -69,11 +81,12 @@ void main() {
     });
 
     test('the lessons have the words and grammar points of the book', () {
-      final [one, two, ...] = icLessons;
-      expect(one.parts.map((p) => p.vocab.length), [17, 11]);
-      expect(two.parts.map((p) => p.vocab.length), [22, 18]);
-      expect(one.parts.map((p) => p.grammar.length), [4, 4]);
-      expect(two.parts.map((p) => p.grammar.length), [4, 3]);
+      expect([for (final l in icLessons) [for (final p in l.parts) p.vocab.length]], [
+        [17, 11], [22, 18], [29, 14], [20, 12], [27, 7], [30, 12], [25, 15], [22, 14], [29, 19], [26, 18], //
+      ]);
+      expect([for (final l in icLessons) [for (final p in l.parts) p.grammar.length]], [
+        [4, 4], [4, 3], [6, 2], [5, 2], [4, 2], [3, 3], [6, 3], [7, 3], [5, 2], [4, 2], //
+      ]);
     });
 
     test('every character has its syllable, and the pinyin is right', () {
@@ -86,6 +99,8 @@ void main() {
               ?icWordFor(token)?.pinyin,
               ?wordFor(token)?.pinyin,
               for (final e in dict.lookup(token)) e.pinyin,
+              // 二十五 is not in the dictionary, its digits are.
+              if (_madeOfNumbers.hasMatch(token)) [for (final c in token.split('')) dict.lookup(c).first.pinyin].join(),
             ];
             expect(readings.any((r) => sameReading(token, r, said)), isTrue, reason: '$token $said in ${line.zh}: $readings');
           }
@@ -103,8 +118,14 @@ void main() {
             final next = _fourth(syl[i + 1]);
             // Not across a comma or a full stop.
             final joined = line.asTbLine.text.contains('$c${chars[i + 1]}');
-            if (c == '不' && joined) expect(syl[i], next ? 'bú' : 'bù', reason: line.zh);
-            if (c == '一' && joined) expect(syl[i], next ? 'yí' : 'yì', reason: line.zh);
+            // 对不起 is said with a light 不.
+            if (c == '不' && joined && (i == 0 || chars[i - 1] != '对')) expect(syl[i], next ? 'bú' : 'bù', reason: line.zh);
+            if (c == '一' && joined) {
+              // In numbers, dates and "first" it keeps its own tone: 十一, 一月, 星期一, 第一.
+              final before = i == 0 ? '' : chars[i - 1], after = chars[i + 1];
+              final number = '一二三四五六七八九十'.contains(after) || after == '月' && syl[i] == 'yī';
+              if (!number && !'十期第'.contains(before)) expect(syl[i], next ? 'yí' : 'yì', reason: line.zh);
+            }
           }
         }
       }
@@ -130,11 +151,11 @@ void main() {
         for (final p in l.parts) {
           known.addAll(p.vocab.map((w) => w.hanzi));
           for (final line in [...p.lines, for (final g in p.grammar) ...g.examples]) {
-            expect(_words(line.zh).where((w) => !known.contains(w)), isEmpty, reason: 'Lesson ${l.number}, ${line.zh}');
+            expect(_words(line.zh).where((w) => !_known(known, l.number, w)), isEmpty, reason: 'Lesson ${l.number}, ${line.zh}');
           }
         }
         for (final zh in [for (final x in l.reading) x.zh, ..._exerciseTexts(l), for (final f in l.fills) ...f.options]) {
-          expect(_words(zh).where((w) => !known.contains(w)), isEmpty, reason: 'Lesson ${l.number}, $zh');
+          expect(_words(zh).where((w) => !_known(known, l.number, w)), isEmpty, reason: 'Lesson ${l.number}, $zh');
         }
       }
     });
@@ -146,12 +167,30 @@ void main() {
           for (final zh in _exerciseTexts(l)) ..._words(zh),
           for (final t in l.translations) ...t.answers.first.$1.split(''),
         };
-        // 没 is met inside 没有, 李 and 王 in the translations, 大学 inside 大学生.
-        const inside = {'没', '大学'};
+        // 没 is met inside 没有, 李 and 王 in the translations, 大学 inside 大学生, 公共 inside 公共汽车…
+        const inside = {'没', '大学', '公共', '出租', '电子', '高速', '公路'};
         expect(l.vocab.where((w) => !w.isPerson && !used.contains(w.hanzi) && !inside.contains(w.hanzi)).map((w) => w.hanzi),
             isEmpty, reason: 'Lesson ${l.number}');
       }
     });
+  });
+
+  test('a word opens with the reading it has in the sentence', () {
+    Word? tap(int lesson, String zh, String token) =>
+        icWordIn(_lines(icLessons[lesson - 1]).firstWhere((l) => l.zh.contains(zh)), token);
+    expect(tap(6, '我 现在 得 回家', '得')?.pinyin, 'děi');
+    expect(tap(7, '写 得 真 漂亮', '得')?.pinyin, 'de');
+    expect(tap(8, '还 得 练习', '得')?.pinyin, 'děi');
+    expect(tap(3, '十月 十七 号', '十月')?.meaning, isNotEmpty, reason: 'dates come from the dictionary');
+    // Every word of every text says something when it is tapped.
+    for (final l in icLessons) {
+      for (final line in _lines(l)) {
+        for (final w in _words(line.zh)) {
+          final word = icWordIn(line, w);
+          if (word == null) expect(_madeOfNumbers.hasMatch(w), isTrue, reason: '$w in ${line.zh}');
+        }
+      }
+    }
   });
 
   group('exercises', () {
@@ -351,7 +390,7 @@ void main() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await tester.binding.setSurfaceSize(const Size(900, 1200));
       await tester.pumpWidget(MaterialApp(home: IntegratedChineseScreen(progress: p)));
-      expect(find.text('Lesson 3 · Time and Date'), findsOneWidget, reason: 'the lessons still to come are listed');
+      expect(find.text('Lesson 3 · Time and Date'), findsOneWidget);
       await tester.tap(find.text('Lesson 1 · Greetings'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Exercises'));

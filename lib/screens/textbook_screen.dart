@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/char_stories.dart';
+import '../data/course.dart' show Word;
 import '../data/textbook.dart';
 import '../logic/dictionary.dart';
 import '../logic/integrated_chinese.dart' show IcTypedCheck, checkIcTranslation;
@@ -310,9 +311,9 @@ class RubyLine extends StatelessWidget {
   }
 }
 
-/// Opens the sheet for a word in a textbook text.
-void showTbWord(BuildContext context, Progress progress, String token, {String? sentence}) {
-  final w = tbWord(token);
+/// Opens the sheet for a word in a textbook text. [word] says which reading of it is meant.
+void showTbWord(BuildContext context, Progress progress, String token, {Word? word, String? sentence}) {
+  final w = word ?? tbWord(token);
   if (w == null) return;
   Speech.instance.say(token);
   showWordSheet(context, progress, token, reading: w, sentence: sentence);
