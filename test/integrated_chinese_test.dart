@@ -359,6 +359,7 @@ void main() {
       await tester.tap(find.textContaining('Finish the lesson'));
       await tester.pumpAndSettle();
       expect(p.trackDone('ic'), {'ic1-01'});
+      expect(p.count('textbookRuns'), 1, reason: 'it counts for the challenge "Finish a textbook lesson"');
       expect(find.byType(IcLessonScreen), findsNothing);
       expect(find.textContaining('26 more words are in your daily review'), findsOneWidget);
       expect(p.dueWords, hasLength(10), reason: 'ten a day');

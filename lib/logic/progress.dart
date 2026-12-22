@@ -355,6 +355,7 @@ class Progress extends ChangeNotifier {
       {List<(Word, String?)> words = const []}) async {
     await _store.addToList('trackDone_$track', [lessonId]);
     if (words.isNotEmpty) await addAllToReview(words);
+    await _count('textbookRuns'); // for the daily challenge
     await _addXp(earnedXp);
     notifyListeners();
   }
