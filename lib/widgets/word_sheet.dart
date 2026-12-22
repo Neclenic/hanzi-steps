@@ -175,14 +175,16 @@ class _WordDetailsState extends State<WordDetails> {
     ];
     final traditional = {for (final e in readings) ?e.traditional};
     final course = wordFor(hanzi);
-    final taught = course != null && sameReading(hanzi, course.pinyin, w.pinyin) ? whereTaught(hanzi) : null;
+    // The HSK course teaches 得 as de. Its level and examples don't fit when děi is meant.
+    final otherReading = course != null && !sameReading(hanzi, course.pinyin, w.pinyin);
+    final taught = course != null && !otherReading ? whereTaught(hanzi) : null;
     final learned = taught != null && widget.progress.isDone(taught.$2);
     final icLesson = switch (icWordFor(hanzi)) {
       final x? when sameReading(hanzi, x.pinyin, w.pinyin) => icLessonOf(hanzi),
       _ => null,
     };
-    final level = hskLevelOf(hanzi);
-    final examples = _examples(hanzi);
+    final level = otherReading ? null : hskLevelOf(hanzi);
+    final examples = otherReading ? const <Never>[] : _examples(hanzi);
     final others = hanzi.length > 1 ? const <String>[] : _wordsWith(hanzi);
     return [
       _title(hanzi, w),

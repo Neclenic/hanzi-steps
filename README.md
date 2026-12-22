@@ -214,8 +214,8 @@ Four tabs, a bar at the bottom on phones and a rail on the left on wider screens
 - **Me 我**: daily goal and week, the panda, stats & badges, saved words, word search, weekly report, settings.
 
 **My courses** are course tracks followed lesson by lesson: **HSK 3.0** (levels 1–3 complete, 4
-part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; Lessons 1 and 2 of
-Volume 1 so far, see below), and the **School textbook** (课本). Pick the one you are
+part-way, on the 2025 syllabus), **Integrated Chinese** (the university textbook; all ten
+lessons of Volume 1, see below), and the **School textbook** (课本). Pick the one you are
 studying under the Continue card; Continue always opens its next lesson. Geography of China sits
 here too. To add another textbook, add a track in `lib/screens/course_tracks.dart`.
 
@@ -448,5 +448,5 @@ reads aloud has a natural-voice recording or is on the waiting list (`tool/voice
 ## Not in this version yet
 
 Natural-voice recordings for the words and sentences that are new with HSK 3.0 and Integrated Chinese (the
-computer's voice reads them until then). Lessons 3 to 10 of Integrated Chinese. Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
+computer's voice reads them until then). Volume 2 of Integrated Chinese. Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
 recording of their character is in another tone. Accounts. Speaking practice checks tones only, not whole pronunciation.

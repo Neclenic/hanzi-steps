@@ -104,7 +104,7 @@ class IntegratedChineseTrack extends CourseTrack {
   @override
   Color get color => const Color(0xFF1565C0);
   @override
-  String get about => 'The university textbook: dialogues, words and grammar. Lessons 1–2 are ready.';
+  String get about => 'The university textbook: dialogues, words and grammar. Volume 1, Lessons 1–10.';
   @override
   bool get hasLessons => icLessons.isNotEmpty;
   @override
