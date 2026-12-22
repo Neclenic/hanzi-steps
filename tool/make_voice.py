@@ -43,9 +43,9 @@ def clip_name(text):
     return hashlib.sha1(re.sub(r'\s', '', text).encode()).hexdigest()[:12]
 
 
-def find_texts(extra=None):
+def find_texts(extra=None, waiting=False):
     texts = set()
-    for f in glob.glob('lib/**/*.dart', recursive=True):
+    for f in [] if waiting else glob.glob('lib/**/*.dart', recursive=True):
         if f.endswith('hsk_levels.dart'):
             continue  # word lists, not text to read aloud
         src = open(f, encoding='utf-8').read()
@@ -53,7 +53,7 @@ def find_texts(extra=None):
             t = m.group(1) or m.group(2) or ''
             if '$' not in t and CJK.search(t) and ONLY_CHINESE.match(t):
                 texts.add(t)
-    chart = open('lib/data/pinyin_chart.dart', encoding='utf-8').read()
+    chart = '' if waiting else open('lib/data/pinyin_chart.dart', encoding='utf-8').read()
     for m in re.finditer(r"^  '(\w+)': \[(.*)\],$", chart, re.M):
         texts.add('，'.join(re.findall(r"\('(.)',", m.group(2))))
     for f in (extra, PENDING):
@@ -169,10 +169,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--extra', help='a file with more text to record, one per line')
     ap.add_argument('--pieces', help='a file of number pieces (see splitIntoPieces in lib/logic/speech.dart)')
+    ap.add_argument('--waiting', action='store_true',
+                    help='only what the app is known to read aloud: the waiting list and --extra, not every text in lib/')
     ap.add_argument('--list', action='store_true', help='only show what would be recorded')
     ap.add_argument('--redo-tones', action='store_true', help='record the tone recordings again')
     args = ap.parse_args()
-    texts = find_texts(args.extra)
+    texts = find_texts(args.extra, args.waiting)
     os.makedirs(OUT, exist_ok=True)
     todo = [t for t in texts if not os.path.exists(f'{OUT}/{clip_name(t)}.mp3')]
     tones = find_tone_clips()

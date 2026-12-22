@@ -1,9 +1,14 @@
-# Builds ready-to-use Windows and Mac versions of the app.
+# Builds ready-to-use Windows, Mac, Android and iPhone versions of the app.
 #
-# - Every push to main: runs the tests and builds both apps. The files appear under
-#   "Artifacts" on the workflow run's page (Actions tab).
+# - Every push to main and every pull request: runs the tests and builds the apps. The files
+#   appear under "Artifacts" on the workflow run's page (Actions tab).
 # - Pushing a tag like v1.0.0: also publishes them on the repository's Releases page,
 #   which is the easy place to download them from.
+#
+# Android needs a signing key to make updates install over the version before. It is read from two
+# repository secrets, ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (see "Phones" in the
+# README). Without them the app is still built, but as a test version that is not published.
+# The iPhone app is not signed: that needs an Apple developer account.
 name: Build apps
 
 on:
@@ -15,6 +20,11 @@ on:
 
 permissions:
   contents: write # needed to publish a release on tags
+
+# A newer push to a pull request replaces the build that is still running for it.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: '3.50.0'
@@ -31,6 +41,29 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
+      - name: Check that every recording is in a pack for phones
+        run: python3 tool/make_voice_packs.py --check
+
+  # The recordings that phones download: put into the release called "voices", which is not a version
+  # of the app. Packs are never changed or deleted there, so older versions keep finding theirs.
+  voices:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tool/make_voice_packs.py --out packs
+      - name: Upload the new packs
+        run: |
+          gh release view voices > /dev/null 2>&1 || gh release create voices --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "Voice recordings" \
+            --notes "The natural voice for the phone app, which downloads it from here. This is not a version of the app: the newest version is under Releases, marked Latest."
+          gh release view voices --json assets --jq '.assets[].name' > have.txt
+          for f in packs/*.bin; do
+            grep -qxF "$(basename "$f")" have.txt || gh release upload voices "$f"
+          done
 
   windows:
     needs: test
@@ -87,3 +120,76 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: HanziSteps-Mac.zip
+
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get the signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::warning::No Android signing key in the repository's secrets: building a test version, which will not be published."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE" | tr -d ' \r\n' | base64 -d > android/release.keystore
+          {
+            echo "storeFile=release.keystore"
+            echo "storePassword=$PASSWORD"
+            echo "keyAlias=hanzisteps"
+            echo "keyPassword=$PASSWORD"
+          } > android/key.properties
+          echo "SIGNED=yes" >> "$GITHUB_ENV"
+      # One file for each kind of processor, so nobody downloads the other one's code.
+      - run: flutter build apk --release --split-per-abi --target-platform android-arm64,android-arm
+      - name: Name the files
+        run: |
+          kind=$([ "$SIGNED" = yes ] && echo Android || echo Android-TEST)
+          out=build/app/outputs/flutter-apk
+          mv $out/app-arm64-v8a-release.apk HanziSteps-$kind.apk
+          mv $out/app-armeabi-v7a-release.apk HanziSteps-$kind-older-phones.apk
+          ls -lh *.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs HanziSteps-$kind.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziSteps-Android
+          path: '*.apk'
+      - name: Publish release files
+        if: startsWith(github.ref, 'refs/tags/v') && env.SIGNED == 'yes'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.apk'
+
+  ios:
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter build ios --release --no-codesign
+      - name: Pack the app
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry HanziSteps-iPhone-unsigned.ipa Payload
+          ls -lh *.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziSteps-iPhone-unsigned
+          path: HanziSteps-iPhone-unsigned.ipa

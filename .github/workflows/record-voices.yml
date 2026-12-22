@@ -1,0 +1,68 @@
+# Records what has no natural-voice recording yet (tool/voice_pending.txt and anything new) with
+# Azure, packs it for phones, and puts the result on a branch.
+#
+# Start it by hand: Actions → Record voices → Run workflow. It needs an Azure Speech key as the
+# repository secret AZURE_SPEECH_KEY; the free tier is enough. If the key's region isn't
+# swedencentral, save the region as the repository variable AZURE_SPEECH_REGION.
+name: Record voices
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the key
+        env:
+          KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error::Save your Azure Speech key as the repository secret AZURE_SPEECH_KEY first (Settings, Secrets and variables, Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: flutter pub get
+      - name: List what has no recording
+        # This test fails when something is missing, after writing it to build/.
+        run: flutter test test/voice_coverage_test.dart || true
+      - name: Record it
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ vars.AZURE_SPEECH_REGION || 'swedencentral' }}
+        run: |
+          extra=()
+          [ -s build/voice_missing.txt ] && extra+=(--extra build/voice_missing.txt)
+          [ -s build/voice_pieces.txt ] && extra+=(--pieces build/voice_pieces.txt)
+          python3 tool/make_voice.py --waiting "${extra[@]}"
+      - name: Pitch lines for shadowing, and packs for phones
+        run: |
+          dart run tool/make_pitch.dart
+          python3 tool/make_voice_packs.py
+      - name: Put it on a branch
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Everything has a recording already." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="voices/recordings-$GITHUB_RUN_NUMBER"
+          new=$(git status --porcelain --untracked-files=all assets/voice | grep -c '\.mp3$' || true)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add assets tool
+          git commit -m "Record $new new voices"
+          git push origin "$branch"
+          echo "$new new recordings. [Open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
