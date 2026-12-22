@@ -120,6 +120,18 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: HanziSteps-Mac.zip
+      # The iPhone app is built here too: GitHub has few Macs, and a second job waits for a second one.
+      - run: flutter build ios --release --no-codesign
+      - name: Pack the iPhone app
+        run: |
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qry HanziSteps-iPhone-unsigned.ipa Payload
+          ls -lh *.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HanziSteps-iPhone-unsigned
+          path: HanziSteps-iPhone-unsigned.ipa
 
   android:
     needs: test
@@ -192,6 +204,8 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-35;google_apis;x86_64"
           (yes || true) | "$tools/sdkmanager" --install emulator "$image" > /dev/null
@@ -210,25 +224,3 @@ jobs:
           path: |
             screenshots
             emulator.log
-
-  ios:
-    needs: test
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          channel: stable
-          cache: true
-      - run: flutter build ios --release --no-codesign
-      - name: Pack the app
-        run: |
-          mkdir Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qry HanziSteps-iPhone-unsigned.ipa Payload
-          ls -lh *.ipa
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HanziSteps-iPhone-unsigned
-          path: HanziSteps-iPhone-unsigned.ipa
