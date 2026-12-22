@@ -49,7 +49,7 @@ class _PinyinChartScreenState extends State<PinyinChartScreen> {
             TextField(
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'Find a syllable, like zhong or lü (type v for ü)',
+                hintText: 'Like zhong, or lv for lü',
                 border: OutlineInputBorder(),
                 isDense: true,
               ),

@@ -222,7 +222,9 @@ class Speech {
     final player = _player ??= AudioPlayer();
     for (final (f, rate) in files) {
       if (mine != _sequence) return;
-      final done = player.onPlayerComplete.first.timeout(const Duration(seconds: 3), onTimeout: () {});
+      // The .then is needed: the stream really carries events, and without it the empty onTimeout
+      // has the wrong type, which stops everything before the first recording.
+      final done = player.onPlayerComplete.first.then<void>((_) {}).timeout(const Duration(seconds: 3), onTimeout: () {});
       await _start(_recording(f), rate);
       await done;
     }
