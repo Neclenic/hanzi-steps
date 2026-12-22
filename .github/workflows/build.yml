@@ -184,7 +184,7 @@ jobs:
         with:
           files: '*.apk'
 
-  # Starts the app on a real Android system and taps through it. The screenshots are kept.
+  # Starts the app on a real Android system and uses it. The screenshots are kept.
   android-start:
     needs: test
     runs-on: ubuntu-latest
@@ -216,7 +216,7 @@ jobs:
             'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          tool/android_smoke_test.sh build/app/outputs/flutter-apk/app-release.apk screenshots
+          python3 tool/android_smoke_test.py build/app/outputs/flutter-apk/app-release.apk screenshots
       - uses: actions/upload-artifact@v4
         if: always()
         with:
