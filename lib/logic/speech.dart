@@ -156,14 +156,17 @@ class Speech {
   int _sequence = 0;
 
   /// Starts playing [source] at [rate] (1.0 is natural speed).
-  /// The file is loaded first and the speed set after it: loading a new file resets the
-  /// speed to 1.0 on Windows and in browsers, so setting it before had no effect.
+  ///
+  /// Loading a file resets the speed to 1.0, on Windows and in browsers. So the speed is set after
+  /// loading, and once more after starting: a player that let go of the file loads it again then.
   Future<void> _start(Source source, double rate) async {
     final player = _player ??= AudioPlayer();
+    await player.setReleaseMode(ReleaseMode.stop); // keep the file, for when it is played again
     await player.stop();
     await player.setSource(source);
     await player.setPlaybackRate(rate);
     await player.resume();
+    await player.setPlaybackRate(rate);
   }
 
   /// Plays recordings (file names without .mp3, each with its speed) one after another. Saying

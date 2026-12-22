@@ -382,4 +382,5 @@ reads aloud has a natural-voice recording or is on the waiting list (`tool/voice
 ## Not in this version yet
 
 Natural-voice recordings for the words and sentences that are new with HSK 3.0 (the computer's voice reads
-them until then). Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.
+them until then). Tone recordings for the pinyin chart: 26 rare cells are silent until then, because the only
+recording of their character is in another tone. Accounts and phone versions. Speaking practice checks tones only, not whole pronunciation.
