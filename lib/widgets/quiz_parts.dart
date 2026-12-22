@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'anim.dart';
+import 'hanzi_text.dart';
 
 const quizGreen = Color(0xFF2E9E5B);
 const quizRed = Color(0xFFD7263D);
@@ -116,7 +117,7 @@ class QuizBottomBar extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text('Correct answer: $correctAnswer', style: const TextStyle(fontWeight: FontWeight.w600)),
               ],
-              if (explain != null) ...[const SizedBox(height: 4), Text(explain!)],
+              if (explain != null) ...[const SizedBox(height: 4), HanziText(explain!)],
               ?extra,
             ]),
           ),

@@ -8,6 +8,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/quiz_parts.dart';
 import 'lesson_screen.dart' show SpeakButton;
 
@@ -68,7 +69,7 @@ class SynonymsScreen extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(w.zh, style: const TextStyle(fontSize: 26)),
+                                HanziText(w.zh, words: [w.zh], style: const TextStyle(fontSize: 26)),
                                 SpeakButton(w.zh, size: 22),
                                 const SizedBox(width: 4),
                                 Expanded(
@@ -84,7 +85,7 @@ class SynonymsScreen extends StatelessWidget {
                             ),
                             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               const Text('💡 '),
-                              Expanded(child: Text(p.tip)),
+                              Expanded(child: HanziText(p.tip)),
                             ]),
                           ),
                           const SizedBox(height: 10),
@@ -99,7 +100,7 @@ class SynonymsScreen extends StatelessWidget {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                      Text(e.zh, style: const TextStyle(fontSize: 18)),
+                                      HanziText(e.zh, onOther: () => Speech.instance.say(e.zh), style: const TextStyle(fontSize: 18)),
                                       if (showPinyin)
                                         Text(e.pinyin, style: TextStyle(fontSize: 13, color: scheme.primary)),
                                       Text(e.en, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),

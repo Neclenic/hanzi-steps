@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 
 import '../data/course.dart';
 import '../data/dialogues.dart';
+import '../logic/dictionary.dart';
 import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
-import '../logic/word_lookup.dart';
 import '../widgets/anim.dart';
 import '../widgets/word_sheet.dart';
 import '../widgets/quiz_parts.dart';
@@ -383,10 +383,10 @@ class _DialogueScreenState extends State<DialogueScreen> {
           Flexible(
             child: Wrap(children: [
               for (final t in line.zh.split(' '))
-                if (lookupWord(t) case final w?)
+                if (isChinese(t[0]))
                   InkWell(
                     borderRadius: BorderRadius.circular(4),
-                    onTap: () => showWordSheet(context, widget.progress, w),
+                    onTap: () => showWordSheet(context, widget.progress, t, sentence: line.hanzi),
                     child: Text(t, style: const TextStyle(fontSize: 22)),
                   )
                 else

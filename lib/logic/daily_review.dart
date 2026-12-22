@@ -11,12 +11,13 @@ sealed class ReviewItem {
   String get item;
 }
 
-/// A word from the HSK course (or one added from a story).
+/// A word from the HSK course, or one the learner added.
 class WordReview extends ReviewItem {
   @override
   final String item;
   final ChoiceStep step;
-  WordReview(this.item, this.step);
+  final String? sentence; // where the learner met it, shown after answering
+  WordReview(this.item, this.step, {this.sentence});
 }
 
 /// A character from the school textbook.
@@ -56,7 +57,7 @@ List<ReviewItem> dailyReview(Progress p, {int n = reviewRoundSize, Random? rando
     for (final c in chars.take(share(chars.length))) TextbookReview(c.char, tbReviewStep(c, rnd)),
   ];
   for (final w in words.take(max(0, min(words.length, n - round.length)))) {
-    round.add(WordReview(w.hanzi, reviewStep(w, words, rnd, withAudio: withAudio)));
+    round.add(WordReview(p.cardFor(w), reviewStep(w, words, rnd, withAudio: withAudio), sentence: p.sentenceFor(w)));
   }
   return round..shuffle(rnd);
 }

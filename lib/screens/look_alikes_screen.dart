@@ -8,6 +8,7 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/quiz_parts.dart';
 
 /// Characters that are easy to mix up, with a tip for each group and a drill.
@@ -83,7 +84,7 @@ class LookAlikesScreen extends StatelessWidget {
                             ),
                             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               const Text('💡 '),
-                              Expanded(child: Text(g.tip)),
+                              Expanded(child: HanziText(g.tip)),
                             ]),
                           ),
                           const SizedBox(height: 8),

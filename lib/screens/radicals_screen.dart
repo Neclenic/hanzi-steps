@@ -7,6 +7,7 @@ import '../logic/progress.dart';
 import '../logic/radical_quiz.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/quiz_parts.dart';
 import 'textbook_screen.dart';
 
@@ -116,7 +117,7 @@ class RadicalDetailScreen extends StatelessWidget {
                   Text('${r.name} · ${r.namePinyin}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                   Text(r.meaning, style: TextStyle(fontSize: 16, color: scheme.primary)),
                   const SizedBox(height: 4),
-                  Text(r.note),
+                  HanziText(r.note),
                 ]),
               ),
             ]),

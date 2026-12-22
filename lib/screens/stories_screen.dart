@@ -6,8 +6,8 @@ import '../logic/progress.dart';
 import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../logic/story_words.dart';
-import '../logic/word_lookup.dart';
 import '../widgets/anim.dart';
+import '../widgets/hanzi_text.dart';
 import '../widgets/word_sheet.dart';
 
 const _green = Color(0xFF2E9E5B);
@@ -139,14 +139,30 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
   late bool _pinyin = Settings.instance.showPinyin;
   final Set<int> _showEnglish = {};
 
-  void _tapWord(String token) {
+  void _tapWord(String token, String sentence) {
     final w = lookupStoryWord(token);
     if (w == null) return;
     Speech.instance.say(w.hanzi);
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (c) => _WordSheet(word: w, progress: widget.progress),
+    showWordSheet(
+      context,
+      widget.progress,
+      w.hanzi,
+      reading: w.courseWord ?? Word(w.hanzi, w.pinyin, w.meaning),
+      sentence: sentence,
     );
+  }
+
+  /// The sentence of a paragraph that a word belongs to.
+  static String _sentenceOf(List<String> tokens, int at) {
+    bool ends(String t) => t == '。' || t == '？' || t == '！';
+    var start = at, end = at;
+    while (start > 0 && !ends(tokens[start - 1])) {
+      start--;
+    }
+    while (end < tokens.length - 1 && !ends(tokens[end])) {
+      end++;
+    }
+    return tokens.sublist(start, end + 1).join().replaceAll(RegExp('^[”“]+'), '');
   }
 
   @override
@@ -189,7 +205,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
                   child: Wrap(runSpacing: 10, children: [
-                    for (final g in _groups(p.tokens)) _group(g, learned, scheme),
+                    for (final (g, sentence) in _withSentences(p.tokens)) _group(g, sentence, learned, scheme),
                   ]),
                 ),
                 Column(children: [
@@ -253,12 +269,23 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     return out;
   }
 
-  Widget _group(List<String> g, Set<String> learned, ColorScheme scheme) =>
+  /// The groups, each with the sentence it is part of.
+  List<(List<String>, String)> _withSentences(List<String> tokens) {
+    var at = 0;
+    final out = <(List<String>, String)>[];
+    for (final g in _groups(tokens)) {
+      out.add((g, _sentenceOf(tokens, at)));
+      at += g.length;
+    }
+    return out;
+  }
+
+  Widget _group(List<String> g, String sentence, Set<String> learned, ColorScheme scheme) =>
       Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-        for (final t in g) _token(t, learned, scheme),
+        for (final t in g) _token(t, sentence, learned, scheme),
       ]);
 
-  Widget _token(String t, Set<String> learned, ColorScheme scheme) {
+  Widget _token(String t, String sentence, Set<String> learned, ColorScheme scheme) {
     final w = lookupStoryWord(t);
     if (w == null) {
       // Punctuation.
@@ -267,7 +294,7 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
     final isNew = !learned.contains(t);
     return InkWell(
       borderRadius: BorderRadius.circular(6),
-      onTap: () => _tapWord(t),
+      onTap: () => _tapWord(t, sentence),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -283,73 +310,6 @@ class _StoryReaderScreenState extends State<StoryReaderScreen> {
           ),
         ]),
       ),
-    );
-  }
-}
-
-class _WordSheet extends StatefulWidget {
-  final StoryWord word;
-  final Progress progress;
-  const _WordSheet({required this.word, required this.progress});
-
-  @override
-  State<_WordSheet> createState() => _WordSheetState();
-}
-
-class _WordSheetState extends State<_WordSheet> {
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final w = widget.word;
-    final course = w.courseWord;
-    final inReview = course != null && widget.progress.isInReview(course);
-    final learned = course != null && widget.progress.learnedWords.contains(course);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(w.hanzi, style: const TextStyle(fontSize: 44)),
-          const SizedBox(width: 12),
-          ValueListenableBuilder<bool>(
-            valueListenable: Speech.instance.available,
-            builder: (context, ok, _) => ok
-                ? IconButton(icon: const Icon(Icons.volume_up), onPressed: () => Speech.instance.say(w.hanzi))
-                : const SizedBox.shrink(),
-          ),
-          const Spacer(),
-          if (lookupWord(w.hanzi) != null) MyWordButton(hanzi: w.hanzi, progress: widget.progress),
-        ]),
-        Text(w.pinyin, style: TextStyle(fontSize: 20, color: scheme.primary, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        Text(w.meaning, style: const TextStyle(fontSize: 18)),
-        const SizedBox(height: 8),
-        Text(
-          w.hskLevel != null
-              ? 'HSK ${w.hskLevel} word'
-              : course != null
-                  ? 'Extra word from the course'
-                  : 'Extra word from the story',
-          style: TextStyle(color: scheme.onSurfaceVariant),
-        ),
-        if (course != null) ...[
-          const SizedBox(height: 16),
-          if (learned || inReview)
-            Row(children: [
-              const Icon(Icons.check, color: _green),
-              const SizedBox(width: 6),
-              Text(learned ? 'You learned this word in a lesson' : 'On your review list'),
-            ])
-          else
-            FilledButton.icon(
-              onPressed: () async {
-                await widget.progress.addToReview(course);
-                if (mounted) setState(() {});
-              },
-              icon: const Icon(Icons.add),
-              label: const Text('Add to my review list'),
-            ),
-        ],
-      ]),
     );
   }
 }
@@ -411,7 +371,7 @@ class _StoryQuizScreenState extends State<StoryQuizScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('Question ${_q + 1} of ${widget.story.questions.length}', style: TextStyle(color: scheme.onSurfaceVariant)),
       const SizedBox(height: 12),
-      Text(q.zh.replaceAll(' ', ''), style: const TextStyle(fontSize: 28)),
+      HanziText(q.zh.replaceAll(' ', ''), words: q.zh.split(' '), style: const TextStyle(fontSize: 28)),
       const SizedBox(height: 4),
       Text(q.en, style: TextStyle(fontSize: 16, color: scheme.onSurfaceVariant)),
       const SizedBox(height: 24),

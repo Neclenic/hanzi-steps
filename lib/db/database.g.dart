@@ -499,6 +499,368 @@ class ReviewCardsCompanion extends UpdateCompanion<ReviewCard> {
   }
 }
 
+class $SavedWordsTable extends SavedWords
+    with TableInfo<$SavedWordsTable, SavedWord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SavedWordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemMeta = const VerificationMeta('item');
+  @override
+  late final GeneratedColumn<String> item = GeneratedColumn<String>(
+    'item',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hanziMeta = const VerificationMeta('hanzi');
+  @override
+  late final GeneratedColumn<String> hanzi = GeneratedColumn<String>(
+    'hanzi',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pinyinMeta = const VerificationMeta('pinyin');
+  @override
+  late final GeneratedColumn<String> pinyin = GeneratedColumn<String>(
+    'pinyin',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _meaningMeta = const VerificationMeta(
+    'meaning',
+  );
+  @override
+  late final GeneratedColumn<String> meaning = GeneratedColumn<String>(
+    'meaning',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sentenceMeta = const VerificationMeta(
+    'sentence',
+  );
+  @override
+  late final GeneratedColumn<String> sentence = GeneratedColumn<String>(
+    'sentence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    item,
+    hanzi,
+    pinyin,
+    meaning,
+    sentence,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'saved_words';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SavedWord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item')) {
+      context.handle(
+        _itemMeta,
+        item.isAcceptableOrUnknown(data['item']!, _itemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemMeta);
+    }
+    if (data.containsKey('hanzi')) {
+      context.handle(
+        _hanziMeta,
+        hanzi.isAcceptableOrUnknown(data['hanzi']!, _hanziMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hanziMeta);
+    }
+    if (data.containsKey('pinyin')) {
+      context.handle(
+        _pinyinMeta,
+        pinyin.isAcceptableOrUnknown(data['pinyin']!, _pinyinMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pinyinMeta);
+    }
+    if (data.containsKey('meaning')) {
+      context.handle(
+        _meaningMeta,
+        meaning.isAcceptableOrUnknown(data['meaning']!, _meaningMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_meaningMeta);
+    }
+    if (data.containsKey('sentence')) {
+      context.handle(
+        _sentenceMeta,
+        sentence.isAcceptableOrUnknown(data['sentence']!, _sentenceMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {item};
+  @override
+  SavedWord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SavedWord(
+      item: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item'],
+      )!,
+      hanzi: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hanzi'],
+      )!,
+      pinyin: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pinyin'],
+      )!,
+      meaning: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}meaning'],
+      )!,
+      sentence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sentence'],
+      ),
+    );
+  }
+
+  @override
+  $SavedWordsTable createAlias(String alias) {
+    return $SavedWordsTable(attachedDatabase, alias);
+  }
+}
+
+class SavedWord extends DataClass implements Insertable<SavedWord> {
+  final String item;
+  final String hanzi;
+  final String pinyin;
+  final String meaning;
+  final String? sentence;
+  const SavedWord({
+    required this.item,
+    required this.hanzi,
+    required this.pinyin,
+    required this.meaning,
+    this.sentence,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item'] = Variable<String>(item);
+    map['hanzi'] = Variable<String>(hanzi);
+    map['pinyin'] = Variable<String>(pinyin);
+    map['meaning'] = Variable<String>(meaning);
+    if (!nullToAbsent || sentence != null) {
+      map['sentence'] = Variable<String>(sentence);
+    }
+    return map;
+  }
+
+  SavedWordsCompanion toCompanion(bool nullToAbsent) {
+    return SavedWordsCompanion(
+      item: Value(item),
+      hanzi: Value(hanzi),
+      pinyin: Value(pinyin),
+      meaning: Value(meaning),
+      sentence: sentence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sentence),
+    );
+  }
+
+  factory SavedWord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SavedWord(
+      item: serializer.fromJson<String>(json['item']),
+      hanzi: serializer.fromJson<String>(json['hanzi']),
+      pinyin: serializer.fromJson<String>(json['pinyin']),
+      meaning: serializer.fromJson<String>(json['meaning']),
+      sentence: serializer.fromJson<String?>(json['sentence']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'item': serializer.toJson<String>(item),
+      'hanzi': serializer.toJson<String>(hanzi),
+      'pinyin': serializer.toJson<String>(pinyin),
+      'meaning': serializer.toJson<String>(meaning),
+      'sentence': serializer.toJson<String?>(sentence),
+    };
+  }
+
+  SavedWord copyWith({
+    String? item,
+    String? hanzi,
+    String? pinyin,
+    String? meaning,
+    Value<String?> sentence = const Value.absent(),
+  }) => SavedWord(
+    item: item ?? this.item,
+    hanzi: hanzi ?? this.hanzi,
+    pinyin: pinyin ?? this.pinyin,
+    meaning: meaning ?? this.meaning,
+    sentence: sentence.present ? sentence.value : this.sentence,
+  );
+  SavedWord copyWithCompanion(SavedWordsCompanion data) {
+    return SavedWord(
+      item: data.item.present ? data.item.value : this.item,
+      hanzi: data.hanzi.present ? data.hanzi.value : this.hanzi,
+      pinyin: data.pinyin.present ? data.pinyin.value : this.pinyin,
+      meaning: data.meaning.present ? data.meaning.value : this.meaning,
+      sentence: data.sentence.present ? data.sentence.value : this.sentence,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedWord(')
+          ..write('item: $item, ')
+          ..write('hanzi: $hanzi, ')
+          ..write('pinyin: $pinyin, ')
+          ..write('meaning: $meaning, ')
+          ..write('sentence: $sentence')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(item, hanzi, pinyin, meaning, sentence);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SavedWord &&
+          other.item == this.item &&
+          other.hanzi == this.hanzi &&
+          other.pinyin == this.pinyin &&
+          other.meaning == this.meaning &&
+          other.sentence == this.sentence);
+}
+
+class SavedWordsCompanion extends UpdateCompanion<SavedWord> {
+  final Value<String> item;
+  final Value<String> hanzi;
+  final Value<String> pinyin;
+  final Value<String> meaning;
+  final Value<String?> sentence;
+  final Value<int> rowid;
+  const SavedWordsCompanion({
+    this.item = const Value.absent(),
+    this.hanzi = const Value.absent(),
+    this.pinyin = const Value.absent(),
+    this.meaning = const Value.absent(),
+    this.sentence = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SavedWordsCompanion.insert({
+    required String item,
+    required String hanzi,
+    required String pinyin,
+    required String meaning,
+    this.sentence = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : item = Value(item),
+       hanzi = Value(hanzi),
+       pinyin = Value(pinyin),
+       meaning = Value(meaning);
+  static Insertable<SavedWord> custom({
+    Expression<String>? item,
+    Expression<String>? hanzi,
+    Expression<String>? pinyin,
+    Expression<String>? meaning,
+    Expression<String>? sentence,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (item != null) 'item': item,
+      if (hanzi != null) 'hanzi': hanzi,
+      if (pinyin != null) 'pinyin': pinyin,
+      if (meaning != null) 'meaning': meaning,
+      if (sentence != null) 'sentence': sentence,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SavedWordsCompanion copyWith({
+    Value<String>? item,
+    Value<String>? hanzi,
+    Value<String>? pinyin,
+    Value<String>? meaning,
+    Value<String?>? sentence,
+    Value<int>? rowid,
+  }) {
+    return SavedWordsCompanion(
+      item: item ?? this.item,
+      hanzi: hanzi ?? this.hanzi,
+      pinyin: pinyin ?? this.pinyin,
+      meaning: meaning ?? this.meaning,
+      sentence: sentence ?? this.sentence,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (item.present) {
+      map['item'] = Variable<String>(item.value);
+    }
+    if (hanzi.present) {
+      map['hanzi'] = Variable<String>(hanzi.value);
+    }
+    if (pinyin.present) {
+      map['pinyin'] = Variable<String>(pinyin.value);
+    }
+    if (meaning.present) {
+      map['meaning'] = Variable<String>(meaning.value);
+    }
+    if (sentence.present) {
+      map['sentence'] = Variable<String>(sentence.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SavedWordsCompanion(')
+          ..write('item: $item, ')
+          ..write('hanzi: $hanzi, ')
+          ..write('pinyin: $pinyin, ')
+          ..write('meaning: $meaning, ')
+          ..write('sentence: $sentence, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ReviewAnswersTable extends ReviewAnswers
     with TableInfo<$ReviewAnswersTable, ReviewAnswer> {
   @override
@@ -2133,6 +2495,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ReviewCardsTable reviewCards = $ReviewCardsTable(this);
+  late final $SavedWordsTable savedWords = $SavedWordsTable(this);
   late final $ReviewAnswersTable reviewAnswers = $ReviewAnswersTable(this);
   late final $ScoresTable scores = $ScoresTable(this);
   late final $TalliesTable tallies = $TalliesTable(this);
@@ -2145,6 +2508,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     reviewCards,
+    savedWords,
     reviewAnswers,
     scores,
     tallies,
@@ -2420,6 +2784,210 @@ typedef $$ReviewCardsTableProcessedTableManager =
         BaseReferences<_$AppDatabase, $ReviewCardsTable, ReviewCard>,
       ),
       ReviewCard,
+      PrefetchHooks Function()
+    >;
+typedef $$SavedWordsTableCreateCompanionBuilder = SavedWordsCompanion Function({
+  required String item,
+  required String hanzi,
+  required String pinyin,
+  required String meaning,
+  Value<String?> sentence,
+  Value<int> rowid,
+});
+typedef $$SavedWordsTableUpdateCompanionBuilder = SavedWordsCompanion Function({
+  Value<String> item,
+  Value<String> hanzi,
+  Value<String> pinyin,
+  Value<String> meaning,
+  Value<String?> sentence,
+  Value<int> rowid,
+});
+
+class $$SavedWordsTableFilterComposer
+    extends Composer<_$AppDatabase, $SavedWordsTable> {
+  $$SavedWordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get item => $composableBuilder(
+    column: $table.item,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hanzi => $composableBuilder(
+    column: $table.hanzi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pinyin => $composableBuilder(
+    column: $table.pinyin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sentence => $composableBuilder(
+    column: $table.sentence,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SavedWordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SavedWordsTable> {
+  $$SavedWordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get item => $composableBuilder(
+    column: $table.item,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hanzi => $composableBuilder(
+    column: $table.hanzi,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pinyin => $composableBuilder(
+    column: $table.pinyin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get meaning => $composableBuilder(
+    column: $table.meaning,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sentence => $composableBuilder(
+    column: $table.sentence,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SavedWordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SavedWordsTable> {
+  $$SavedWordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get item =>
+      $composableBuilder(column: $table.item, builder: (column) => column);
+
+  GeneratedColumn<String> get hanzi =>
+      $composableBuilder(column: $table.hanzi, builder: (column) => column);
+
+  GeneratedColumn<String> get pinyin =>
+      $composableBuilder(column: $table.pinyin, builder: (column) => column);
+
+  GeneratedColumn<String> get meaning =>
+      $composableBuilder(column: $table.meaning, builder: (column) => column);
+
+  GeneratedColumn<String> get sentence =>
+      $composableBuilder(column: $table.sentence, builder: (column) => column);
+}
+
+class $$SavedWordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SavedWordsTable,
+          SavedWord,
+          $$SavedWordsTableFilterComposer,
+          $$SavedWordsTableOrderingComposer,
+          $$SavedWordsTableAnnotationComposer,
+          $$SavedWordsTableCreateCompanionBuilder,
+          $$SavedWordsTableUpdateCompanionBuilder,
+          (
+            SavedWord,
+            BaseReferences<_$AppDatabase, $SavedWordsTable, SavedWord>,
+          ),
+          SavedWord,
+          PrefetchHooks Function()
+        > {
+  $$SavedWordsTableTableManager(_$AppDatabase db, $SavedWordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SavedWordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SavedWordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SavedWordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> item = const Value.absent(),
+                Value<String> hanzi = const Value.absent(),
+                Value<String> pinyin = const Value.absent(),
+                Value<String> meaning = const Value.absent(),
+                Value<String?> sentence = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedWordsCompanion(
+                item: item,
+                hanzi: hanzi,
+                pinyin: pinyin,
+                meaning: meaning,
+                sentence: sentence,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String item,
+                required String hanzi,
+                required String pinyin,
+                required String meaning,
+                Value<String?> sentence = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SavedWordsCompanion.insert(
+                item: item,
+                hanzi: hanzi,
+                pinyin: pinyin,
+                meaning: meaning,
+                sentence: sentence,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SavedWordsTable, SavedWord>(table),
+                  BaseReferences<_$AppDatabase, $SavedWordsTable, SavedWord>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SavedWordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SavedWordsTable,
+      SavedWord,
+      $$SavedWordsTableFilterComposer,
+      $$SavedWordsTableOrderingComposer,
+      $$SavedWordsTableAnnotationComposer,
+      $$SavedWordsTableCreateCompanionBuilder,
+      $$SavedWordsTableUpdateCompanionBuilder,
+      (SavedWord, BaseReferences<_$AppDatabase, $SavedWordsTable, SavedWord>),
+      SavedWord,
       PrefetchHooks Function()
     >;
 typedef $$ReviewAnswersTableCreateCompanionBuilder =
@@ -3451,6 +4019,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$ReviewCardsTableTableManager get reviewCards =>
       $$ReviewCardsTableTableManager(_db, _db.reviewCards);
+  $$SavedWordsTableTableManager get savedWords =>
+      $$SavedWordsTableTableManager(_db, _db.savedWords);
   $$ReviewAnswersTableTableManager get reviewAnswers =>
       $$ReviewAnswersTableTableManager(_db, _db.reviewAnswers);
   $$ScoresTableTableManager get scores =>

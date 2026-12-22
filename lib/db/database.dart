@@ -80,7 +80,19 @@ class SavedValues extends Table {
   Set<Column> get primaryKey => {name};
 }
 
-@DriftDatabase(tables: [ReviewCards, ReviewAnswers, Scores, Tallies, DayTotals, ListItems, SavedValues])
+/// Words the learner added that the course doesn't teach, from the dictionary or a text. The review
+/// card of the same name says when they are due.
+class SavedWords extends Table {
+  TextColumn get item => text()(); // the word, or 只[zhī] when the course teaches another reading
+  TextColumn get hanzi => text()();
+  TextColumn get pinyin => text()();
+  TextColumn get meaning => text()();
+  TextColumn get sentence => text().nullable()(); // where the learner met it
+  @override
+  Set<Column> get primaryKey => {item};
+}
+
+@DriftDatabase(tables: [ReviewCards, SavedWords, ReviewAnswers, Scores, Tallies, DayTotals, ListItems, SavedValues])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 
@@ -93,12 +105,13 @@ class AppDatabase extends _$AppDatabase {
         ));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onUpgrade: (m, from, to) async {
           if (from < 2) await _boxesToFsrs(m);
+          if (from < 3) await m.createTable(savedWords);
         },
       );
 

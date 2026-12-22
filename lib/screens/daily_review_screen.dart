@@ -224,7 +224,10 @@ class DailyReviewScreenState extends State<DailyReviewScreen> {
               right: _wasRight,
               canPress: _checked || _selected != null,
               correctAnswer: step.options[step.correct].label,
-              explain: step.explain,
+              explain: [
+                ?step.explain,
+                if (_queue[_i] case WordReview(:final sentence?)) 'You met it in: $sentence',
+              ].join('\n'),
               onPressed: _press,
             ),
           ]),

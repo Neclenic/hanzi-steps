@@ -5,6 +5,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import 'anim.dart';
 import 'hanzi_answer.dart';
+import 'hanzi_text.dart';
 import 'quiz_parts.dart';
 
 /// The question, the answer box, and after answering: right or wrong, the answer and a note.
@@ -105,7 +106,7 @@ class _GeoQuestionPanelState extends State<GeoQuestionPanel> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Flexible(
-                          child: Text(
+                          child: HanziText(
                             q.answer.hanzi,
                             style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w600),
                           ),
@@ -123,7 +124,7 @@ class _GeoQuestionPanelState extends State<GeoQuestionPanel> {
                     ),
                     Text(q.answer.english),
                     const SizedBox(height: 8),
-                    Text(q.explain),
+                    HanziText(q.explain),
                   ],
                 ),
               ),

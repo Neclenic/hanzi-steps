@@ -7,6 +7,7 @@ import '../logic/settings.dart';
 import '../logic/speech.dart';
 import '../widgets/anim.dart';
 import '../widgets/china_map.dart';
+import '../widgets/hanzi_text.dart';
 import 'geography_quiz_screens.dart';
 
 /// Geography of China: map practice (explore, identify & write, label the map) and the course's
@@ -320,7 +321,7 @@ class GeoPlaceCard extends StatelessWidget {
           Text('Full name: ${p.full}', style: TextStyle(color: scheme.onSurfaceVariant)),
         ],
         const SizedBox(height: 8),
-        Text(p.note),
+        HanziText(p.note),
         if (approx) ...[
           const SizedBox(height: 8),
           Text(
