@@ -426,5 +426,8 @@ const hskAdvanced = 7;
 /// The HSK 3.0 level of a word: 1 to 6, [hskAdvanced] for levels 7 to 9, or null if it is on no list.
 int? hskLevelOf(String hanzi) => _levelOf[hanzi];
 
+/// Every word of the HSK lists with its level.
+Iterable<(String, int)> get hskWordLevels => _levelOf.entries.map((e) => (e.key, e.value));
+
 /// "HSK 3", or "HSK 7–9".
 String hskLabel(int level) => level >= hskAdvanced ? 'HSK 7–9' : 'HSK $level';

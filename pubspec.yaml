@@ -78,6 +78,8 @@ flutter:
     - assets/strokes/strokes.json
     - assets/geo/china.json
     - assets/dict/cedict.txt
+    - assets/dict/components.txt
+    - assets/licences/
     - assets/pitch.json
     - assets/voice_packs.json
     # The recordings. Phones download them instead (tool/make_voice_packs.py).

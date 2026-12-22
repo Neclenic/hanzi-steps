@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 /// Stroke-order data for one character.
 ///
 /// Comes from the free "Make Me a Hanzi" / Hanzi Writer data (Arphic Public
-/// License, see assets/strokes/ARPHICPL.TXT). Everything is in a 1024 × 1024
+/// License, see assets/licences/ARPHICPL.TXT). Everything is in a 1024 × 1024
 /// box with y pointing down, like the screen.
 class CharStrokes {
   final String char;
